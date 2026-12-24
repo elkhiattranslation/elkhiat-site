@@ -1,7 +1,7 @@
-import { MAX_FILE_BYTES, extension, isValidContact, validateFile } from '../../shared/quote.js';
+import { MAX_FILE_BYTES, extension, normalizePhone, isValidEmail, validateFile } from '../../shared/quote.js';
 
 const MAX_BODY = MAX_FILE_BYTES + 64 * 1024;
-const fields = new Set(['name', 'contact', 'service', 'target', 'notes', 'lang', 'consent', 'website', 'document']);
+const fields = new Set(['name', 'phone', 'email', 'contact', 'service', 'target', 'notes', 'lang', 'consent', 'website', 'document']);
 const services = new Map([
   ['embassy', 'السفارات'], ['legal', 'القانونية'], ['academic', 'الأكاديمية'],
   ['medical', 'الطبية'], ['financial', 'المالية'], ['other', 'أخرى']
@@ -39,9 +39,10 @@ function entry(name, blob, time) {
 function archive(id, date, data, document) {
   const details = [
     'مرجع طلب التسعير', id, date.toISOString(), '',
-    'الاسم', data.name, 'وسيلة التواصل', data.contact,
+    'الاسم', data.name, 'رقم واتساب أو الهاتف', data.phone,
     'الخدمة', services.get(data.service), 'اللغة المطلوبة', data.target,
     'لغة النموذج', data.lang, 'الموافقة على استخدام البيانات للتسعير', 'نعم',
+    ...(data.email ? ['البريد الإلكتروني', data.email] : []),
     'ملاحظات العميل', data.notes || '—'
   ].join('\r\n');
   return new Blob([
@@ -110,7 +111,11 @@ async function receiveQuote({ request, env, waitUntil }) {
   }
   if (data.website) return fail('forbidden', 403);
   if (data.consent !== 'yes') return fail('consent');
-  if (!isValidContact(data.contact)) return fail('contact');
+  // A form left open before deployment used "contact" for both kinds of input.
+  if ('contact' in data && 'phone' in data) return fail('fields');
+  data.phone = normalizePhone(data.phone ?? data.contact);
+  if (!data.phone) return fail('contact' in data ? 'contact' : 'phone');
+  if (data.email && !isValidEmail(data.email)) return fail('email');
   if (!['ar', 'en'].includes(data.lang) || !services.has(data.service)
     || !data.name || data.name.length > 100 || !data.target || data.target.length > 80
     || data.notes?.length > 1000 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(data.name + data.target)
@@ -153,9 +158,13 @@ export async function onRequest(context) {
   const heading = ok ? 'We received your request' : 'We could not confirm your request';
   const ar = ok ? 'احتفظ برقم الطلب للمتابعة. سنتواصل معك بعد مراجعة المستند.' :
     code === 'unavailable' ? 'حاول لاحقًا أو اتصل بالمكتب.' :
+    code === 'phone' || code === 'contact' ? 'أدخل رقم واتساب أو هاتف صحيحًا. البريد الإلكتروني اختياري.' :
+    code === 'email' ? 'صحّح البريد الإلكتروني أو اترك الخانة فارغة.' :
     'تحقق من وسيلة التواصل وموافقة الخصوصية وأرفق ملفًا واحدًا صالحًا بحجم يصل إلى ٨ ميجابايت.';
   const en = ok ? 'Keep this reference for follow-up. We will contact you after reviewing the document.' :
     code === 'unavailable' ? 'Please try again later or contact our office.' :
+    code === 'phone' || code === 'contact' ? 'Enter a valid WhatsApp or phone number. Email is optional.' :
+    code === 'email' ? 'Correct your email address or leave it blank.' :
     'Check your contact details, privacy consent and attachment. Send one PDF, JPEG, PNG or WebP file up to 8 MB.';
   return new Response(`<!doctype html><html lang="ar" dir="rtl">
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
