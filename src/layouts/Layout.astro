@@ -38,7 +38,8 @@ const schema={'@context':'https://schema.org','@graph':[
   ...(faq.length?[{'@type':'FAQPage','@id':canonical+'#faq',inLanguage:lang,mainEntity:faq.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]:[])
 ]};
 const gsc=import.meta.env.PUBLIC_GSC_TOKEN;
-const GA=import.meta.env.PUBLIC_GA_ID||'', pixel=import.meta.env.PUBLIC_META_PIXEL_ID||'';
+const GA=import.meta.env.PUBLIC_GA_ID || 'G-8TGP3L5Q5L';
+const pixel=import.meta.env.PUBLIC_META_PIXEL_ID||'';
 ---
 <!doctype html>
 <html lang={lang} dir={t('rtl','ltr')}>
@@ -75,26 +76,135 @@ const GA=import.meta.env.PUBLIC_GA_ID||'', pixel=import.meta.env.PUBLIC_META_PIX
 <body class:list={{'has-dock':page!=='quote'}}>
   <a class="skip" href="#main">{t('تخطّ إلى المحتوى','Skip to content')}</a>
   <Header {lang} {page} {service}/>
-  <main id="main" tabindex="-1"><slot/></main>
+  <main id="main" tabindex="-1">
+    <slot/>
+    {page==='privacy'&&<section class="wrap reading analytics-privacy">
+      <h2>{t('قياس الزيارات اختياري','Optional website analytics')}</h2>
+      <p>{t('إذا سمحت بالقياس، تستخدم إحصاءات Google ملفات تعريف الارتباط لمعرفة مصدر الزيارة والصفحات التي تتصفحها. نقيس النقر على أزرار التواصل وطلب السعر ونجاح إرسال الطلب. لا نرسل حقول النموذج أو المستندات أو رقم الطلب إلى إحصاءات Google.','If you allow analytics, Google Analytics uses cookies to measure traffic sources and pages visited. We count clicks on contact and quote buttons and successful quote requests. We do not send form fields, files or request numbers to Google Analytics.')}</p>
+      <p>{t('يمكنك رفض القياس واستخدام جميع الخدمات. نحفظ اختيارك على هذا المتصفح لمدة ستة أشهر. لتغيير اختيارك، استخدم زر إعدادات القياس أسفل أي صفحة.','All services work if you decline. We remember your choice in this browser for six months. To change it, select Analytics settings in the footer of any page.')}</p>
+    </section>}
+  </main>
   <Footer {lang} {page} {service}/>
-  {(GA||pixel)&&<script is:inline define:vars={{GA,pixel}}>
-    // Only activate after the host's consent manager signals consent.
+  <button hidden id="analytics-options" type="button" aria-controls="analytics-choice">{t('إعدادات القياس','Analytics settings')}</button>
+  <aside hidden id="analytics-choice" aria-labelledby="analytics-title" aria-describedby="analytics-info">
+    <div>
+      <strong id="analytics-title">{t('هل تسمح بقياس الزيارات؟','Allow website analytics?')}</strong>
+      <p id="analytics-info">{t('نستخدم ملفات تعريف الارتباط من Google Analytics لمعرفة كيف وصلت إلينا وقياس الاهتمام بخدماتنا. لا نشارك بيانات طلبك أو ملفاتك معها.','Google Analytics cookies help us understand how you found us and which services you visit. We never share form fields or files with Analytics.')} <a href={path(lang,'privacy')}>{t('الخصوصية','Privacy')}</a></p>
+    </div>
+    <div class="choice-buttons">
+      <button type="button" id="analytics-allow">{t('السماح','Allow')}</button>
+      <button type="button" id="analytics-decline">{t('رفض','Decline')}</button>
+    </div>
+  </aside>
+  <style is:inline>
+    .analytics-privacy{padding-bottom:2rem;margin-top:-1rem}
+    #analytics-options{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:0;font-weight:600}
+    #analytics-choice{position:fixed;z-index:12;inset-inline-end:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));width:min(26rem,100% - 2rem);max-height:50vh;overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:1rem 1.15rem;box-shadow:0 5px 32px #0b29432b;font-size:.92rem;line-height:1.6}
+    #analytics-choice strong{font-size:1.04rem}
+    #analytics-choice p{margin:.36rem 0 .8rem;color:var(--body)}
+    #analytics-choice a{color:var(--teal);text-decoration:underline;font-weight:700}
+    #analytics-choice .choice-buttons{display:flex;gap:.6rem}
+    #analytics-choice button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--teal);color:var(--teal);background:#fff;font-weight:800}
+    #analytics-choice button:hover,#analytics-choice button:focus-visible{color:white;background:var(--teal)}
+    @media(max-width:600px){
+      #analytics-choice{inset-inline:.6rem;width:auto;padding:.72rem .88rem;font-size:.85rem}
+      .has-dock #analytics-choice{bottom:calc(68px + env(safe-area-inset-bottom))}
+    }
+  </style>
+  <script is:inline define:vars={{GA,canonical,lang,root}}>
+    const choice=document.getElementById('analytics-choice');
+    const settings=document.getElementById('analytics-options');
+    const allow=document.getElementById('analytics-allow');
+    const decline=document.getElementById('analytics-decline');
+    const key='elkhiat.analytics.v1';
+    const here=new URL(canonical);
+    const live=location.origin===root && /^G-[A-Z0-9]+$/.test(GA);
+    let loaded=false, permitted=false;
+    function readChoice(){
+      try{
+        const saved=JSON.parse(localStorage.getItem(key));
+        if(saved?.until>Date.now() && typeof saved.yes==='boolean')return saved.yes;
+      }catch{}
+      return null;
+    }
+    function applyChoice(value){
+      choice.hidden=value!==null;
+      settings.setAttribute('aria-expanded',String(!choice.hidden));
+      permitted=live && value===true;
+      if(!live)return;
+      window['ga-disable-'+GA]=!permitted;
+      if(!permitted){
+        if(loaded)window.gtag('consent','update',{analytics_storage:'denied'});
+        if(value===false){
+          for(const name of ['_ga','_ga_'+GA.slice(2)]){
+            for(const domain of ['','; Domain='+here.hostname]){
+              document.cookie=name+'=; Max-Age=0; Path=/; Secure; SameSite=Lax'+domain;
+            }
+          }
+        }
+        return;
+      }
+      if(loaded){window.gtag('consent','update',{analytics_storage:'granted'});return}
+      loaded=true;
+      window.dataLayer=window.dataLayer||[];
+      window.gtag=function(){window.dataLayer.push(arguments)};
+      window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+      window.gtag('js',new Date());
+      // Only send the static canonical page and the referring site, never a raw query or fragment.
+      let referrer='';
+      try{const u=new URL(document.referrer); if(/^https?:$/.test(u.protocol))referrer=u.origin+'/'}catch{}
+      const config={page_location:canonical,page_referrer:referrer,language:lang,
+        allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:15552000};
+      const params=new URLSearchParams(location.search);
+      const source=params.get('utm_source')?.toLowerCase();
+      const medium=params.get('utm_medium')?.toLowerCase();
+      if(['google','bing','facebook','instagram','linkedin','whatsapp','x','newsletter','youtube','google_maps'].includes(source)
+        && ['cpc','ppc','social','paid_social','organic','referral','email','messaging'].includes(medium)){
+        config.campaign_source=source;config.campaign_medium=medium;
+      }
+      window.gtag('config',GA,config);
+      const script=document.createElement('script');
+      script.src='https://www.googletagmanager.com/gtag/js?id='+GA;
+      script.async=true;script.referrerPolicy='origin';document.head.append(script);
+    }
+    function save(yes){
+      const until=new Date();until.setMonth(until.getMonth()+6);
+      try{localStorage.setItem(key,JSON.stringify({yes,until:until.getTime()}))}catch{}
+      applyChoice(yes);
+    }
+    document.querySelector('#contact .legal')?.prepend(settings);
+    settings.hidden=false;
+    settings.addEventListener('click',()=>{
+      choice.hidden=false;settings.setAttribute('aria-expanded','true');allow.focus({preventScroll:true});
+    });
+    allow.addEventListener('click',()=>save(true));
+    decline.addEventListener('click',()=>save(false));
+    window.addEventListener('storage',e=>{if(e.key===key || e.key===null)applyChoice(readChoice())});
+    window.addEventListener('pageshow',e=>{if(e.persisted)applyChoice(readChoice())});
+    const events={call:'phone_click',whatsapp:'whatsapp_click',email:'email_click',quote_start:'quote_click'};
+    document.addEventListener('click',e=>{
+      if(!permitted)return;
+      const method=e.target.closest('a[data-track]')?.dataset.track;
+      if(Object.hasOwn(events,method))window.gtag('event',events[method],{page_location:canonical});
+    });
+    document.addEventListener('quote:success',()=>{
+      if(permitted && /\/(?:en\/)?quote\/$/.test(here.pathname))window.gtag('event','generate_lead',{method:'quote',page_location:canonical});
+    });
+    applyChoice(readChoice());
+  </script>
+  {pixel&&<script is:inline define:vars={{pixel}}>
+    // A separate host consent signal is required for the optional advertising pixel.
     document.addEventListener('analytics:consent',()=>{
       const load=url=>{const script=document.createElement('script');script.src=url;script.async=true;document.head.append(script)};
-      if(/^G-[A-Z0-9]+$/.test(GA)){
-        window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
-        gtag('js',new Date());gtag('config',GA,{allow_google_signals:false});load('https://www.googletagmanager.com/gtag/js?id='+GA)
-      }
       if(/^\d+$/.test(pixel)){
         const f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments)};
         f.queue=[]; f.loaded=true;f.version='2.0'; f('init',pixel);f('track','PageView');load('https://connect.facebook.net/en_US/fbevents.js');
       }
       document.addEventListener('click',e=>{let a=e.target.closest('[data-track]');if(!a)return;
         const method=a.dataset.track,placement=a.dataset.loc;
-        window.gtag?.('event',method==='quote_start'?'quote_start':'contact_click',{method,placement});
         if(method!=='quote_start')window.fbq?.('track','Contact',{method,placement});
       });
-      document.addEventListener('quote:success',()=>{window.gtag?.('event','generate_lead',{method:'quote'});window.fbq?.('track','Lead')});
+      document.addEventListener('quote:success',()=>{window.fbq?.('track','Lead')});
     },{once:true})
   </script>}
 </body>
