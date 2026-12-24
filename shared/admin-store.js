@@ -27,11 +27,14 @@ async function details(bucket,id) {
   const first=header(0);
   if(first.name!=='request.txt'||first.size>10000)throw new InvalidArchive();
   const lines=text(bytes.slice(512,512+first.size)).split('\r\n');
-  if(lines[1]!==id.slice(11)||lines[16]!=='ملاحظات العميل'||!Number.isFinite(Date.parse(lines[2])))throw new InvalidArchive();
+  // Original archives have one contact and go directly to the notes.
+  const hasEmail=lines[16]==='البريد الإلكتروني';
+  const notesIndex=hasEmail?18:16;
+  if(lines[1]!==id.slice(11)||lines[notesIndex]!=='ملاحظات العميل'||!Number.isFinite(Date.parse(lines[2])))throw new InvalidArchive();
   const start=512+Math.ceil(first.size/512)*512;
   const {name,size}=header(start), ext=name.split('.')[1];
   if(!/^document\.(pdf|jpg|jpeg|png|webp)$/.test(name)||size<1||size>8388608||start+512+size>obj.size)throw new InvalidArchive();
-  return {id,name:lines[5],contact:lines[7],service:lines[9],target:lines[11],notes:lines.slice(17).join('\n'),
+  return {id,name:lines[5],contact:lines[7],email:hasEmail?lines[17]:'',service:lines[9],target:lines[11],notes:lines.slice(notesIndex+1).join('\n'),
     received:lines[2],ext,size,offset:start+512};
 }
 export async function rows(bucket,ids) {

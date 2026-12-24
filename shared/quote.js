@@ -1,14 +1,22 @@
 // This module runs both in the browser and in the Pages Function.
 export const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
-export function isValidContact(value) {
-  if (typeof value !== 'string') return false;
-  const contact = value.trim();
-  if (!contact || contact.length > 150 || /[\p{Cc}\p{Cf}]/u.test(contact)) return false;
-  if (contact.includes('@')) {
-    return /^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/.test(contact);
-  }
-  return /^\+?[0-9٠-٩۰-۹]{7,15}$/.test(contact.replace(/[ ()-]/g, ''));
+// Keep local leading zeroes. A pasted international number may start with 00.
+export function normalizePhone(value) {
+  if (typeof value !== 'string' || value.length > 40) return '';
+  const phone = value.trim()
+    .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) % 16))
+    .replace(/[ ()\u00a0\u202f\u200e\u200f-]/g, '')
+    .replace(/^00/, '+');
+  if (!/^(?:\+[1-9]\d{6,14}|\d{7,15})$/.test(phone) || !/[1-9]/.test(phone)) return '';
+  if (/^01[0125]/.test(phone) && phone.length !== 11) return '';
+  return phone;
+}
+
+export function isValidEmail(value) {
+  return typeof value === 'string' && value.length <= 150 &&
+    !/[\p{Cc}\p{Cf}]/u.test(value) &&
+    /^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/.test(value);
 }
 
 const fileTypes = new Map([
