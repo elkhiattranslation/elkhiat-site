@@ -52,8 +52,12 @@ function archive(id, date, data, document) {
 }
 
 async function notify(env, key) {
-  // Send only a random reference and storage path. No document, URL or user input.
+  // The fragment selects a request after Access sign-in. No file link or client details.
   try {
+    const adminLink=env.ADMIN_TEAM && env.ADMIN_AUD &&
+      env.ADMIN_EMAIL?.trim().toLowerCase()===env.QUOTE_TO.trim().toLowerCase()
+      ? 'افتح الطلب في لوحة المكتب بعد تسجيل الدخول.\nhttps://elkhiattranslation.com/admin/#request='+key.split('/').pop().slice(0,-4)+'\n\n'
+      : '';
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
@@ -61,7 +65,7 @@ async function notify(env, key) {
         from: env.QUOTE_FROM,
         to: [env.QUOTE_TO],
         subject: 'طلب تسعير ترجمة جديد',
-        text: 'يوجد طلب جديد في مخزن الطلبات الخاص. افتح لوحة Cloudflare R2 وابحث عن الملف التالي.\n' + key
+        text: adminLink+'يوجد طلب جديد في مخزن الطلبات الخاص. افتح لوحة Cloudflare R2 وابحث عن الملف التالي.\n' + key
       }),
       signal: AbortSignal.timeout(8000)
     });
