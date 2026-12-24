@@ -25,7 +25,7 @@ function notify(elem,message,warn=false){
   elem.classList.toggle('warn',warn);
 }
 const clean=s=>s.toLowerCase().replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)%16))
-  .replace(/[\s\u064b-\u065f-]/g,'').replace(/[أإآ]/g,'ا');
+  .replace(/[\s()\u064b-\u065f-]/g,'').replace(/[أإآ]/g,'ا');
 const when=stamp=>new Date(stamp).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
 function node(tag,text='',cls=''){
   const n=document.createElement(tag); n.textContent=text; n.className=cls; return n;
@@ -53,7 +53,7 @@ function render(){
     stats.append(b);
   }
   const query=clean($('#search').value).replace(/^#/,'');
-  const list=items.filter(i=>(filter==='all'||i.status===filter)&&[i.id,i.name,i.contact,i.service,i.target].some(v=>clean(v).includes(query)));
+  const list=items.filter(i=>(filter==='all'||i.status===filter)&&[i.id,i.name,i.contact,i.email||'',i.service,i.target].some(v=>clean(v).includes(query)));
   list.sort((a,b)=>($('#order').value==='due'?(a.due||'9999').localeCompare(b.due||'9999'):0)||b.received.localeCompare(a.received));
   const body=$('tbody');body.replaceChildren();
   index=Math.max(0,Math.min(index,Math.ceil(list.length/limit)-1));
@@ -110,13 +110,19 @@ async function load(){
   }catch(e){items=[];render();notify($('#message'),e.message||'تعذّر تحميل الطلبات.',true)}
   finally{$('#reload').disabled=false}
 }
-function displayContact(raw){
+function displayContact(raw,address){
   const c=$('#contact');c.replaceChildren();
-  if(raw.includes('@')){
-    const email=link(raw,'mailto:'+encodeURIComponent(raw).replace('%40','@'));email.dir='ltr';c.append(email);return;
-  }
+  // Email-only requests from before the phone field was introduced.
+  const legacy=raw.includes('@');
+  if(!legacy)displayPhone(c,raw);
+  const mail=legacy?raw:address;
+  if(!mail)return;
+  const email=link(mail,'mailto:'+encodeURIComponent(mail).replace('%40','@'));email.dir='ltr';c.append(email);
+}
+function displayPhone(c,raw){
   const n=raw.replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)%16)).replace(/[ ()-]/g,'');
-  const tel=link(raw,'tel:'+n);tel.dir='ltr';c.append(tel);
+  const dial=/^201[0125]\d{8}$/.test(n)?'+'+n:n;
+  const tel=link(raw,'tel:'+dial);tel.dir='ltr';tel.setAttribute('aria-label','اتصال بالعميل '+raw);c.append(tel);
   let num=n.replace(/^\+|^00/,'');
   if(/^01[0125]\d{8}$/.test(n))num='20'+n.slice(1);
   else if(!/^(\+|00)/.test(n)&&!/^201[0125]\d{8}$/.test(n))return;
@@ -131,7 +137,7 @@ function show(i){
   $('#suffix').textContent=i.id.slice(-6);
   $('#received').textContent=date.format(new Date(i.received))+' · '+when(i.received);
   $('#service').textContent=i.service+' · '+i.target;$('#notes').textContent=i.notes;
-  displayContact(i.contact);
+  displayContact(i.contact,i.email);
   $('#fileinfo').textContent=i.ext.toUpperCase()+' · '+fmt.format(Math.ceil(i.size/1024))+' ك.ب';
   const src='/admin/file?id='+encodeURIComponent(i.id);
   $('#download').href=src+'&download=1';hidePreview();

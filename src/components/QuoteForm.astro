@@ -17,9 +17,14 @@ const ar = lang === 'ar';
         <label>{ar ? 'الاسم' : 'Name'}
           <input name="name" dir="auto" required autocomplete="name" maxlength="100" />
         </label>
-        <label>{ar ? 'البريد الإلكتروني أو الهاتف' : 'Email or phone'}
-          <input name="contact" dir="ltr" required maxlength="150" spellcheck="false" autocapitalize="none"
-            placeholder={ar ? 'name@example.com' : 'Email or international number'} />
+        <label>{ar ? 'رقم واتساب أو الهاتف (مطلوب)' : 'WhatsApp or phone number (required)'}
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required
+            maxlength="40" placeholder="010 XXXX XXXX" aria-describedby="phone-hint" />
+          <small id="phone-hint">{ar ? 'لو رقمك من خارج مصر، أضف مفتاح الدولة.' : 'For numbers outside Egypt, include the country code.'}</small>
+        </label>
+        <label class="email">{ar ? 'البريد الإلكتروني (اختياري)' : 'Email (optional)'}
+          <input name="email" type="email" autocomplete="email" dir="ltr" maxlength="150"
+            spellcheck="false" autocapitalize="none" placeholder="name@example.com" />
         </label>
         <label>{ar ? 'نوع الترجمة' : 'Translation service'}
           <select name="service" required>
@@ -83,7 +88,7 @@ const ar = lang === 'ar';
 </div>
 
 <script>
-  import { validateFile, isValidContact } from '../../shared/quote.js';
+  import { validateFile, normalizePhone, isValidEmail } from '../../shared/quote.js';
 
   function prepare(box: HTMLElement) {
     const ar = box.dataset.quote === 'ar';
@@ -105,7 +110,8 @@ const ar = lang === 'ar';
     chooseService();
     const messages = {
       name: ar ? 'اكتب اسمك.' : 'Enter your name.',
-      contact: ar ? 'اكتب بريدًا إلكترونيًا صحيحًا أو رقم هاتف من ٧ إلى ١٥ رقمًا.' : 'Enter a valid email or a phone number with 7 to 15 digits.',
+      phone: ar ? 'أدخل رقم واتساب أو هاتف صحيحًا. رقم المحمول المصري يتكوّن من ١١ رقمًا.' : 'Enter a valid WhatsApp or phone number. Egyptian mobile numbers have 11 digits.',
+      email: ar ? 'صحّح البريد الإلكتروني أو اترك الخانة فارغة.' : 'Enter a valid email address or leave this field blank.',
       service: ar ? 'اختر خدمة الترجمة المطلوبة.' : 'Select a translation service.',
       target: ar ? 'اكتب اللغة التي تريد الترجمة إليها.' : 'Enter the language you need the document translated into.',
       file_required: ar ? 'أرفق مستندًا واحدًا غير فارغ.' : 'Attach one non-empty document.',
@@ -182,7 +188,8 @@ const ar = lang === 'ar';
       const data = new FormData(form);
       const value = (field: string) => String(data.get(field) ?? '').trim();
       if (!value('name')) return report('name');
-      if (!isValidContact(value('contact'))) return report('contact');
+      if (!normalizePhone(value('phone'))) return report('phone');
+      if (value('email') && !isValidEmail(value('email'))) return report('email');
       if (!value('service')) return report('service');
       if (!value('target')) return report('target');
       if (!file.files?.length) return report('file_required');
@@ -243,7 +250,9 @@ const ar = lang === 'ar';
   fieldset { padding: 0; margin: 0; border: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   label { display: grid; gap: 6px; font-size: .95rem; font-weight: 700; min-width: 0; }
-  input:not([type]), select, textarea {
+  .email { grid-column: 1 / -1; }
+  #phone-hint { display: block; }
+  input:not([type]), input[type=tel], input[type=email], select, textarea {
     width: 100%; min-width: 0; padding: 10px 13px; min-height: 48px;
     font: inherit; font-size: 1rem; font-weight: 500; line-height: 1.6;
     color: var(--ink); background: #fff; border: 1px solid #8699a6; border-radius: 10px;

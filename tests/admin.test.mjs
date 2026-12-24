@@ -41,11 +41,11 @@ function fakeBucket() {
     async delete(paths){for(const key of paths)data.delete(key)}
   };
 }
-async function fixture(notes,env={}){
+async function fixture(notes,env={},contact={}){
   const bucket=fakeBucket();
   const png=readFileSync(new URL('../public/icon-192.png',import.meta.url));
   const body=new FormData();
-  for(const [k,v] of Object.entries({name:'طلب تجريبي',contact:'٠١٠١٠٠٥٨٠٥٠',service:'academic',target:'الإيطالية',lang:'ar',consent:'yes',notes}))body.set(k,v);
+  for(const [k,v] of Object.entries({name:'طلب تجريبي',phone:'٠١٠١٢٣٤٥٦٧٨',service:'academic',target:'الإيطالية',lang:'ar',consent:'yes',notes,...contact}))body.set(k,v);
   body.append('document',new File([png],'private.png',{type:'image/png'}));
   const jobs=[];
   const request=new Request(origin+'/api/quote',{method:'POST',headers:{Origin:origin},body});
@@ -103,16 +103,37 @@ test('Dashboard cannot enumerate data from another site or request arbitrary key
   assert.deepEqual((await (await admin(bucket,{action:'list'})).json()).entries,[]);
 });
 
-test('Old and new TAR requests can be opened, downloaded and updated without resetting retention',async()=>{
+test('phone-only archives and earlier email-only requests stay readable',async()=>{
+  const {bucket,id,key}=await fixture('ملاحظات');
+  const read=async()=> (await (await admin(bucket,{action:'rows',ids:[id]})).json())[0];
+  const row=await read();
+  assert.equal(row.contact,'01012345678');
+  assert.equal(row.email,'');
+  const stored=bucket.data.get(key).bytes;
+  const original=Buffer.from('رقم واتساب أو الهاتف\r\n01012345678');
+  const offset=stored.indexOf(original);
+  assert.ok(offset>=512);
+  const olderLabel='وسيلة التواصل\r\n';
+  const suffix='@example.org';
+  const oldEmail='a'.repeat(original.length-Buffer.byteLength(olderLabel+suffix))+suffix;
+  stored.write(olderLabel+oldEmail,offset);
+  const old=await read();
+  assert.equal(old.contact,oldEmail);
+  assert.equal(old.email,'');
+  assert.equal(old.notes,'ملاحظات');
+});
+
+test('Requests with both phone and email can be opened, downloaded and updated without resetting retention',async()=>{
   const notes='سطر أول\nسطر آخر\n'+'ع'.repeat(780);
-  const {bucket,id,png,key}=await fixture(notes);
+  const {bucket,id,png,key}=await fixture(notes,{}, {email:'demo@example.org'});
   const archive=bucket.data.get(key);
   const get=async()=> (await (await admin(bucket,{action:'rows',ids:[id]})).json())[0];
   const [entry]=(await (await admin(bucket,{action:'list'})).json()).entries;
   assert.equal(entry.id,id);
   const row=await get();
   assert.equal(row.name,'طلب تجريبي');assert.equal(row.notes,notes);
-  assert.equal(row.service,'الأكاديمية');assert.equal(row.contact,'٠١٠١٠٠٥٨٠٥٠');
+  assert.equal(row.service,'الأكاديمية');assert.equal(row.contact,'01012345678');
+  assert.equal(row.email,'demo@example.org');
   assert.equal(row.status,'new');assert.equal(row.price,'');
   for(const dl of [0,1]){
     const file=await admin(bucket,null,{path:'/admin/file?id='+encodeURIComponent(id)+'&download='+dl});
@@ -154,5 +175,5 @@ test('Office alert contains a protected dashboard reference and no customer data
   });
   const {id}=await fixture('سري',{...config,RESEND_API_KEY:'fake',QUOTE_FROM:'noreply@example.org',QUOTE_TO:config.ADMIN_EMAIL});
   assert.ok(body.text.includes(origin+'/admin/#request='+id.slice(11)));
-  assert.doesNotMatch(body.text,/سري|تجريبي|٠١٠١٠٠٥٨٠٥٠|private.png|admin\/file/);
+  assert.doesNotMatch(body.text,/سري|تجريبي|01012345678|١٢٣٤|private.png|admin\/file/);
 });

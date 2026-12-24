@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { onRequest } from '../functions/api/quote.js';
-import { isValidContact, MAX_FILE_BYTES, validateFile } from '../shared/quote.js';
+import { normalizePhone, isValidEmail, MAX_FILE_BYTES, validateFile } from '../shared/quote.js';
 
 const origin = 'https://office.example';
 const url = origin + '/api/quote';
@@ -11,7 +11,7 @@ const sample = new File([png], 'private-name.PNG', { type: 'image/png' });
 function form(changes = {}) {
   const payload = new FormData();
   const values = {
-    name: 'اسم تجريبي', contact: 'demo@example.org', lang: 'ar',
+    name: 'اسم تجريبي', phone: '٠١٠ ١٢٣٤ ٥٦٧٨', email: 'demo@example.org', lang: 'ar',
     service: 'embassy', target: 'الألمانية', notes: 'Test details',
     consent: 'yes', website: '', document: sample, ...changes
   };
@@ -48,6 +48,7 @@ test('one private archive, no user-supplied filename, correct Arabic and origina
   assert.ok(contents.includes(png));
   assert.ok(contents.includes('اسم تجريبي'));
   assert.ok(contents.includes('demo@example.org'));
+  assert.ok(contents.includes('01012345678'));
   assert.ok(contents.includes(result.id));
   // Check interoperability on systems with the standard tar command.
   const extract = spawnSync('tar', ['-xOf', '-', 'document.png'], { input: contents, windowsHide: true });
@@ -86,15 +87,32 @@ test('file limits apply at 8 MiB and to streamed requests without a content leng
   assert.equal((await submit(form(), { headers: { 'Content-Length': '10000000' } })).status, 413);
 });
 
-test('Arabic and international phone numbers, email, and all service options', async () => {
-  for (const contact of ['+20 10 1005 8050', '٠١٠١٠٠٥٨٠٥٠', '۰۱۰۱۰۰۵۸۰۵۰', 'name@example.org']) {
-    assert.equal(isValidContact(contact), true);
+test('phone is mandatory even with email, with support for local and international numbers', async () => {
+  for (const [raw,expected] of [
+    ['+20 10 1234 5678', '+201012345678'], ['٠١٠١٢٣٤٥٦٧٨', '01012345678'],
+    ['۰۱۰۱۲۳۴۵۶۷۸', '01012345678'], ['(057) 123-4567', '0571234567'],
+    ['\u200e+٩٦٦ ٥٠ ١٢٣ ٤٥٦٧', '+966501234567'], ['0044 7700 900123', '+447700900123']
+  ]) assert.equal(normalizePhone(raw), expected);
+  for (const phone of [undefined, '', '111', '00000000', '0101234567', 'name@example.org', '0112aa21', '+012345678', '+1234567890123456']) {
+    assert.equal(normalizePhone(phone), '');
+    assert.equal((await submit(form({ phone }))).result.code,'phone');
   }
-  for (const contact of ['', '111', 'x@', 'a@b.', '0112aa21', 'x @a.com', '+1234567890123456']) {
-    assert.equal(isValidContact(contact), false);
+  assert.equal(isValidEmail('name@example.org'),true);
+  for (const email of ['x@', 'a@b.', 'x @a.com', 'a@b.com\nabc', '01012345678']) {
+    assert.equal((await submit(form({email}))).result.code,'email');
   }
+  assert.equal((await submit(form({email:''}))).status,201);
+  assert.equal((await submit(form({phone:undefined,contact:'name@example.org'}))).result.code,'contact');
+  assert.equal((await submit(form({phone:undefined,contact:'01012345678'}))).status,201);
+  assert.equal((await submit(form({contact:'01012345678'}))).result.code,'fields');
+  const dup = form();
+  dup.append('phone','01012345678');
+  assert.equal((await submit(dup)).result.code,'fields');
+});
+
+test('all services accept phone without an email address', async () => {
   for (const service of ['embassy', 'academic', 'legal', 'medical', 'financial', 'other']) {
-    const { status } = await submit(form({ service, lang: 'en', contact: '٠١٠١٠٠٥٨٠٥٠', notes: undefined }));
+    const { status } = await submit(form({ service, lang: 'en', email: undefined, notes: undefined }));
     assert.equal(status, 201);
   }
 });
@@ -102,7 +120,7 @@ test('Arabic and international phone numbers, email, and all service options', a
 test('rejects bad input and missing consent without storing files', async () => {
   for (const [changes, expected] of [
     [{ website: 'spam' }, 'forbidden'], [{ consent: undefined }, 'consent'],
-    [{ consent: 'no' }, 'consent'], [{ contact: 'abc' }, 'contact'],
+    [{ consent: 'no' }, 'consent'], [{ phone: 'abc' }, 'phone'],
     [{ name: '  ' }, 'fields'], [{ target: 'A\nB' }, 'fields'], [{ lang: 'fr' }, 'fields'],
     [{ service: 'unknown' }, 'fields'], [{ notes: 'x'.repeat(1001) }, 'fields'],
     [{ document: undefined }, 'file_required'], [{ document: new File([], 'abc.pdf') }, 'file_required'],
@@ -147,7 +165,7 @@ test('Native form submissions give a private bilingual receipt or a readable err
     const body = await response.text();
     assert.match(body, /lang="ar" dir="rtl"/);
     assert.match(body, /lang="en" dir="ltr"/);
-    assert.doesNotMatch(body, /اسم تجريبي|demo@example|private-name/);
+    assert.doesNotMatch(body, /اسم تجريبي|demo@example|private-name|01012345678|١٢٣٤/);
     if (ok) assert.match(body, /<bdi dir="ltr">[0-9a-f-]{36}<\/bdi>/);
     else assert.doesNotMatch(body, /<bdi|استلمنا/);
   }
@@ -165,5 +183,5 @@ test('optional alerts contain no client data and a failed alert cannot lose a qu
   assert.equal(recorder.mock.callCount(), 1);
   const { body } = recorder.mock.calls[0].arguments[1];
   assert.ok(body.includes(result.id));
-  assert.doesNotMatch(body, /اسم تجريبي|demo@example|Test details|private-name|attachments|الألمانية/);
+  assert.doesNotMatch(body, /اسم تجريبي|demo@example|Test details|private-name|attachments|الألمانية|01012345678|١٢٣٤/);
 });

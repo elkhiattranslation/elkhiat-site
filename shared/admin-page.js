@@ -5,7 +5,7 @@ export const page=`<!DOCTYPE html>
 <title>طلبات الترجمة | مكتب الخياط</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/office.css">
-<script src="/office.js" defer></script>
+<script src="/office.js?v=2" defer></script>
 </head>
 <body>
 <header><div class="wrap"><img src="/mark.svg" width="46" height="46" alt=""><b>الخياط للترجمة المعتمدة</b><span>إدارة المكتب</span>
@@ -30,7 +30,7 @@ export const page=`<!DOCTYPE html>
 <div class="facts">
 <div><small>الخدمة واللغة المطلوبة</small><b id="service"></b></div>
 <div><small>وقت الاستلام بتوقيت القاهرة</small><b id="received"></b></div>
-<div><small>وسيلة التواصل</small><div id="contact"></div></div>
+<div><small>بيانات التواصل مع العميل</small><div id="contact"></div></div>
 <div><small>ملاحظات العميل</small><p dir="auto" id="notes"></p></div>
 </div>
 <div class="file"><b id="fileinfo" dir="ltr"></b><button id="view" aria-controls="viewer" aria-expanded="false">معاينة</button><a id="download">تحميل المستند ↓</a></div>
