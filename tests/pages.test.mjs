@@ -185,9 +185,17 @@ for (const { lang, home, route, path } of pages) {
       assert.equal(form.method.toLowerCase(), 'post');
       assert.equal(form.enctype, 'multipart/form-data');
       const inputs = tags(html, 'input');
-      for (const name of ['name', 'contact', 'target', 'document', 'consent']) {
+      for (const name of ['name', 'phone', 'target', 'document', 'consent']) {
         assert.ok('required' in one(inputs.filter(i => i.name === name), name));
       }
+      const tel = one(inputs.filter(i => i.name === 'phone'), 'phone');
+      assert.equal(tel.type, 'tel');
+      assert.equal(tel.autocomplete, 'tel');
+      assert.equal(tel.dir, 'ltr');
+      const email = one(inputs.filter(i => i.name === 'email'), 'email');
+      assert.equal(email.type, 'email');
+      assert.ok(!('required' in email));
+      assert.ok(!inputs.some(i => i.name === 'contact'));
       const file = one(inputs.filter(i => i.type === 'file'), 'document');
       for (const type of ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']) assert.ok(file.accept.split(',').includes(type));
       assert.ok(anchors.some(a => a.href === home + 'privacy/'));
