@@ -1,0 +1,11 @@
+---
+import { FileUp } from '@lucide/astro';
+import { path, copy, whatsapp } from '../config';
+import WhatsApp from './WhatsApp.astro';
+const {lang,service,loc='hero'}=Astro.props;
+const t=copy(lang);
+---
+<div class="actions">
+  <a class="btn primary" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc={loc}><FileUp size={21} />{t('اطلب عرض سعر','Get a quote')}</a>
+  <a class="btn wa" href={whatsapp(lang,service?.[lang]?.heading)} data-track="whatsapp" data-loc={loc} rel="noopener" target="_blank"><WhatsApp />{t('تواصل عبر واتساب','Chat on WhatsApp')}</a>
+</div>

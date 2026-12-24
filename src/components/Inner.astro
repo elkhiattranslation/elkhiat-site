@@ -1,0 +1,89 @@
+---
+import { CircleCheck,ArrowLeft,ArrowRight,Phone,Mail,ExternalLink,Lightbulb } from '@lucide/astro';
+import { SITE,copy,path } from '../config';
+import {services} from '../services.mjs';
+import {info,languages} from '../info.mjs';
+import Actions from './Actions.astro';
+import Faq from './Faq.astro';
+import QuoteForm from './QuoteForm.astro';
+import Layout from '../layouts/Layout.astro';
+const {lang,page,service}=Astro.props;
+const data=service?service[lang]:info[page][lang];
+const {heading,intro,faq,title,description}=data;
+const t=copy(lang);
+const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
+const home=path(lang);
+const isQuote=page==='quote';
+const crumbLabel=service?data.label:({guide:t('دليل التوثيق','Attestation guide'),languages:t('اللغات','Languages'),quote:t('عرض سعر','Quote'),privacy:t('الخصوصية','Privacy')})[page];
+const breadcrumbs=[
+ {label:t('الرئيسية','Home'),href:home},
+ ...(service?[{label:t('الخدمات','Services'),href:home+'#services'}]:[]),
+ {label:crumbLabel,href:path(lang,page)}
+];
+---
+<Layout {lang} {page} {service} {faq} {title} {description} {breadcrumbs}>
+ <div class="subhero">
+  <div class="wrap">
+    <nav aria-label={t('مسار الصفحة','Breadcrumb')} class="crumb">
+     {breadcrumbs.map(({label,href},i)=>i===breadcrumbs.length-1
+        ?<span aria-current="page">{label}</span>
+        :<><a href={href}>{label}</a><span aria-hidden="true">/</span></>)}
+    </nav>
+    <h1>{heading}</h1><p>{intro}</p>
+    {service&&<Actions {lang} {service} loc="service"/>}
+  </div>
+ </div>
+ {service&&<>
+  <section class="section wrap duo service-grid">
+    <div><h2>{t('المستندات التي نترجمها','Documents we translate')}</h2>
+     <ul class="check-list">{data.examples.map(ex=><li><CircleCheck size={20}/>{ex}</li>)}</ul>
+    </div>
+    <div><h2>{t('قبل إرسال المستند','Before you send your file')}</h2>
+     <ol class="prep">{data.prep.map(tip=><li>{tip}</li>)}</ol>
+     <p class="tip"><Lightbulb/>{data.tip}</p>
+    </div>
+  </section>
+  <div class="section tint"><div class="wrap related">
+   <h2>{t('جهّز طلب الترجمة','Plan your translation')}</h2>
+   <a class="link" href={path(lang,'guide')}>{t('دليل التصديقات','Attestation guide')}<Arrow size={18}/></a>
+   <a class="link" href={path(lang,'languages')}>{t('اللغات','Languages')}<Arrow size={18}/></a>
+   <a class="link" href={home+'#pricing'}>{t('الأسعار والمدة','Pricing and timing')}<Arrow size={18}/></a>
+  </div></div>
+ </>}
+ {page==='languages'&&<section class="section wrap">
+   <h2>{t('لغات شائعة حسب وجهة التقديم','Popular languages by destination')}</h2>
+   <div class="language-grid">
+    {languages.map(([code,native,ar,en,detail,english,slug])=><article class="card" id={code}>
+     <h3>{t(ar,en)}{(lang==='ar'||code!=='en')&&<small lang={code} dir="ltr">{native}</small>}</h3>
+     <p>{t(detail,english)}</p>
+     <a class="link" href={path(lang,'services/'+slug)}>{services.find(s=>s.slug===slug)[lang].heading}<Arrow size={17}/></a>
+    </article>)}
+   </div>
+   <h2>{t('هل تحتاج إلى لغة أخرى؟','Looking for another language?')}</h2>
+   <p>{t('نستقبل أيضًا طلبات الروسية والصينية واليابانية والكورية والهندية والبرتغالية واليونانية والهولندية والسويدية والبولندية والرومانية والأوكرانية والعبرية والفارسية والأردية والإندونيسية والسواحيلية والفيتنامية وغيرها.','We also take requests for Russian, Chinese, Japanese, Korean, Hindi, Portuguese, Greek, Dutch, Swedish, Polish, Romanian, Ukrainian, Hebrew, Persian, Urdu, Indonesian, Swahili, Vietnamese and more.')}</p>
+   <Actions {lang} loc="languages"/>
+ </section>}
+ {page==='guide'&&<div class="section wrap reading">
+    <ol class="guide-steps">{data.steps.map(step=><li>
+     <h2>{step.title}</h2><p>{step.text}</p>
+     {step.link&&<a href={step.link.url} class="link" target="_blank" rel="noopener">{step.link.label}<ExternalLink size={16}/></a>}
+    </li>)}</ol>
+    <div class="sources"><h2>{t('مصادر رسمية للمراجعة','Official references')}</h2>
+     {data.sources.map(s=><a class="link" href={s.url} target="_blank" rel="noopener">{s.label}<ExternalLink size={16}/></a>)}
+    </div>
+    <Actions {lang} loc="guide"/>
+ </div>}
+ {isQuote&&<div class="section wrap form-grid">
+  <QuoteForm {lang}/>
+  <aside><h2>{t('تفضّل التحدث معنا؟','Prefer to talk?')}</h2>
+    <p>{t('للمشروعات الكبيرة أو ملفات الشركات، أرسل عدد الصفحات واللغات المطلوبة بالبريد لمناقشة طريقة تسليم الملفات.','For business or multi-file projects, email your page count and language pair to arrange a file transfer.')}</p>
+    <a class="link" href={'mailto:'+SITE.email} data-track="email" data-loc="form"><Mail size={18}/><bdi dir="ltr">{SITE.email}</bdi></a>
+    <a class="link" href={SITE.tel} data-track="call" data-loc="form"><Phone size={18}/><bdi dir="ltr">{lang==='ar'?SITE.phone:SITE.international}</bdi></a>
+  </aside>
+ </div>}
+ {page==='privacy'&&<div class="section wrap reading">
+  {data.sections.map(([title,text])=><section><h2>{title}</h2><p>{text}</p></section>)}
+  <a class="link" dir="ltr" href={'mailto:'+SITE.email}><Mail size={18}/>{SITE.email}</a>
+ </div>}
+ {faq&&<Faq {lang} {faq}/>}
+</Layout>

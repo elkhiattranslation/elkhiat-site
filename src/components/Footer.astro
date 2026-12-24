@@ -1,45 +1,41 @@
 ---
-import { SITE } from '../config';
+import { SITE,path,whatsapp,copy } from '../config';
+import { Phone,Mail,MapPin,Clock,Navigation,FileUp } from '@lucide/astro';
+import WhatsApp from './WhatsApp.astro';
+const {lang,service,page}=Astro.props;
+const t=copy(lang);
+const wa=whatsapp(lang,service?.[lang]?.heading);
+const map='https://www.google.com/maps?q='+SITE.latitude+','+SITE.longitude+'&z=17&hl='+lang+'&output=embed';
 ---
-<footer class="footer" id="contact">
-  <div class="container">
-    <h2>تواصل معنا</h2>
-    <p class="footer__lead">جاهزون لاستقبال مستندك في أي وقت، تواصل معنا بالطريقة الأنسب لك.</p>
-
-    <div class="footer__grid">
-      <div>
-        <h3>الموقع</h3>
-        <address class="footer__addr">{SITE.addressLine}</address>
-        <a class="btn btn--ghost btn--sm" href={SITE.maps} target="_blank" rel="noopener">موقعنا على خرائط جوجل</a>
-      </div>
-      <div>
-        <h3>الهاتف وواتساب</h3>
-        <p><a href={SITE.tel} data-track="call" data-loc="footer"><bdi>{SITE.phoneDisplay}</bdi></a></p>
-      </div>
-      <div>
-        <h3>ساعات العمل</h3>
-        <p><strong>مواعيد العمل الرسمية داخل المؤسسة:</strong> {SITE.hoursOfficial}</p>
-        <p><strong>استقبال الطلبات والمستندات عبر واتساب والرد على الهاتف:</strong> {SITE.hoursWhatsapp}</p>
-      </div>
+<footer id="contact">
+ <div class="wrap">
+  <div class="contact-grid">
+    <div>
+      <h2>{t('تواصل مع مكتب الخياط','Contact Elkhiat')}</h2>
+      <address><MapPin/>{SITE.city[lang]}{t('، ',', ')}{SITE.region[lang]}{t('، مصر',' Governorate, Egypt')}<br/>{SITE.street[lang]}</address>
+      <p><Clock/>{t('السبت إلى الخميس، من 8 صباحًا إلى 4 مساءً','Saturday to Thursday, 8 am to 4 pm')}</p>
+      <p><Phone/><a href={SITE.tel} data-track="call" data-loc="footer" dir="ltr">{lang==='ar'?SITE.phone:SITE.international}</a></p>
+      <p><Mail/>{t('لطلبات الشركات والمؤسسات','Companies and institutions')}<br/><a href={'mailto:'+SITE.email} dir="ltr" data-track="email" data-loc="footer">{SITE.email}</a></p>
+      <a href={wa} class="footwa" data-track="whatsapp" data-loc="footer" target="_blank" rel="noopener"><WhatsApp/>{t('استقبال الطلبات على واتساب طوال اليوم','WhatsApp requests open 24/7')}</a>
     </div>
-
-    <div class="hero__cta">
-      <a class="btn btn--wa" href={SITE.whatsapp} data-track="whatsapp" data-loc="footer" rel="noopener">أرسل مستندك عبر واتساب</a>
-      <a class="btn btn--ghost" href={SITE.tel} data-track="call" data-loc="footer">اتصال هاتفي مباشر</a>
+    <div class="map">
+      <iframe src={map} title={t('خريطة مكتب الخياط بشارع الجيش، كفر سعد','Elkhiat on El Geish Street, Kafr Saad')} width="560" height="278" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <a href={SITE.maps} target="_blank" rel="noopener"><Navigation size={18}/>{t('افتح موقع المكتب في خرائط جوجل','Open the office in Google Maps')}</a>
     </div>
-
-    <p class="footer__social">
-      <span>تابعنا:</span>
-      <a href={SITE.social.facebook} target="_blank" rel="noopener">فيسبوك</a>
-      <a href={SITE.social.instagram} target="_blank" rel="noopener">إنستجرام</a>
-      <a href={SITE.social.x} target="_blank" rel="noopener">منصة X</a>
-    </p>
-
-    <p class="footer__copy">© {new Date().getFullYear()} {SITE.name}. جميع الحقوق محفوظة.</p>
   </div>
+  <div id="registration">
+    {SITE.registration&&<span>{t('السجل التجاري','Commercial register')} <bdi dir="ltr">{SITE.registration}</bdi></span>}
+    {SITE.taxId&&<span>{t('البطاقة الضريبية','Tax ID')} <bdi dir="ltr">{SITE.taxId}</bdi></span>}
+  </div>
+  <div class="legal">
+    <span>© {new Date().getFullYear()} {SITE.name[lang]}</span>
+    <a href={path(lang,'privacy')}>{t('سياسة الخصوصية','Privacy policy')}</a>
+    <div class="social">{SITE.social.map((url,i)=><a href={url} rel="noopener" target="_blank">{[t('فيسبوك','Facebook'),t('إنستجرام','Instagram'),'X'][i]}</a>)}</div>
+  </div>
+ </div>
 </footer>
-
-<div class="mobile-bar">
-  <a class="btn btn--wa" href={SITE.whatsapp} data-track="whatsapp" data-loc="sticky_bar" rel="noopener">أرسل مستندك واتساب</a>
-  <a class="btn btn--call" href={SITE.tel} data-track="call" data-loc="sticky_bar">اتصل</a>
-</div>
+{page!=='quote'&&<nav class="dock" aria-label={t('الطلب السريع','Quick contact')}>
+  <a class="btn primary" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc="dock"><FileUp size={18}/>{t('عرض سعر','Quote')}</a>
+  <a class="btn wa" data-track="whatsapp" data-loc="dock" href={wa}><WhatsApp/>{t('واتساب','WhatsApp')}</a>
+  <a class="btn call" data-track="call" data-loc="dock" href={SITE.tel}><Phone size={17}/>{t('اتصل','Call')}</a>
+</nav>}

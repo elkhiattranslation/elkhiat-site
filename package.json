@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "astro build && node --test"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.0",
     "@fontsource-variable/cairo": "^5.1.0",
+    "@lucide/astro": "^1.95.0",
     "astro": "^5.0.0"
   }
 }

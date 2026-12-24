@@ -1,16 +1,63 @@
 ---
-import { SITE } from '../config';
+import { Globe2,Phone,Menu,X } from '@lucide/astro';
+import { SITE, path, copy } from '../config';
+const {lang,page,service}=Astro.props;
+const t=copy(lang);
+const home=path(lang);
+const other=lang==='ar'?'en':'ar';
+const links=[
+  [home,t('الرئيسية','Home'),!page],
+  [home+'#services',t('خدماتنا','Services'),!!service],
+  [path(lang,'languages'),t('اللغات','Languages'),page==='languages'],
+  [home+'#pricing',t('الأسعار','Pricing')],
+  [path(lang,'guide'),t('دليل التوثيق','Attestation guide'),page==='guide'],
+  ['#contact',t('تواصل معنا','Contact')]
+];
 ---
 <header class="header">
-  <div class="container header__row">
-    <a href="/" class="wordmark">{SITE.name}</a>
-    <nav class="nav" aria-label="التنقل الرئيسي">
-      <a href="#services">الخدمات</a>
-      <a href="#why">لماذا نحن</a>
-      <a href="#about">من نحن</a>
-      <a href="#steps">خطوات الطلب</a>
-      <a href="#contact">تواصل معنا</a>
+  <div class="wrap nav-row">
+    <a class="brand" href={home} aria-label={SITE.name[lang]}>
+      <img src="/mark.svg" width="55" height="55" alt=""/>
+      <span><b>{t('الخياط','Elkhiat')}</b><small>{t('للترجمة المعتمدة','Certified Translation')}</small></span>
+    </a>
+    <nav id="menu" class="nav" aria-label={t('التنقل الرئيسي','Main navigation')}>
+      {links.map(([href,label,current])=><a href={href} aria-current={current?(href===home+'#services'?'location':'page'):undefined}>{label}</a>)}
     </nav>
-    <a class="btn btn--call" href={SITE.tel} data-track="call" data-loc="header">اتصل الآن</a>
+    <div class="tools">
+      <a class="switch" id="switch" lang={other} hreflang={other} dir={t('ltr','rtl')} href={path(other,page)}><Globe2 size={19}/>{t('English','العربية')}</a>
+      <a class="btn primary call" dir="ltr" href={SITE.tel} aria-label={t('اتصل بالمكتب ','Call the office ')+SITE.phone} data-track="call" data-loc="header"><Phone size={18}/><bdi>{SITE.phone}</bdi></a>
+      <button class="toggle" type="button" aria-label={t('القائمة الرئيسية','Main menu')} aria-controls="menu" aria-expanded="false"><Menu/><X/></button>
+    </div>
   </div>
 </header>
+<script is:inline>
+  (()=>{
+    const nav=document.querySelector('.nav'),btn=document.querySelector('.toggle');
+    const first=nav.querySelector('a');
+    function toggle(open){
+      btn.setAttribute('aria-expanded',String(open));
+      nav.classList.toggle('open',open);
+      if(open)first.focus({preventScroll:true});
+    }
+    btn.addEventListener('click',()=>toggle(!nav.classList.contains('open')));
+    document.addEventListener('click',e=>{if(!btn.contains(e.target))toggle(false)});
+    document.addEventListener('keydown',e=>{
+      if(!nav.classList.contains('open'))return;
+      if(e.key==='Escape'||(e.key==='Tab'&&e.shiftKey&&e.target===first)){
+        e.preventDefault();toggle(false);btn.focus();
+      }
+    });
+    document.addEventListener('focusin',e=>{
+      if(!nav.contains(e.target)&&e.target!==btn)toggle(false)
+    });
+    matchMedia('(max-width:1050px)').addEventListener('change',()=>toggle(false));
+    const alt=document.getElementById('switch');
+    const syncFragment=()=>{alt.hash=/^#(services|pricing|about|steps|contact|reviews|sample|languages|why|faq|en|de|it|fr|es|tr)$/.test(location.hash)?location.hash:''};
+    syncFragment();window.addEventListener('hashchange',syncFragment);
+    if(/\/quote\/(index\.html)?$/.test(location.pathname)){
+      const choice=new URLSearchParams(location.search).get('service');
+      if(choice&&/^(embassy|academic|medical|legal|financial|other)$/.test(choice))alt.search='?service='+choice;
+    }
+  })();
+</script>
+<noscript><style is:inline>@media(max-width:1050px){.nav-row{flex-wrap:wrap;height:auto!important}.nav{display:flex!important;position:static!important;order:3;flex-wrap:wrap;flex-direction:row!important}.toggle{display:none!important}.header{position:static!important}}</style></noscript>

@@ -1,0 +1,17 @@
+---
+import {services} from '../services.mjs';
+import {info} from '../info.mjs';
+import Home from '../components/Home.astro';
+import Inner from '../components/Inner.astro';
+export function getStaticPaths(){
+  return [
+    {params:{path:'en'},props:{lang:'en',page:''}},
+    ...['ar','en'].flatMap(lang=>[
+      ...Object.keys(info).map(page=>({page})),
+      ...services.map(service=>({page:'services/'+service.slug,service}))
+    ].map(props=>({params:{path:(lang==='en'?'en/':'')+props.page},props:{lang,...props}})))
+  ];
+}
+const props=Astro.props;
+---
+{props.page?<Inner {...props}/>:<Home lang="en"/>}

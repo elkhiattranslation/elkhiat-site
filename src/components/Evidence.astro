@@ -1,0 +1,39 @@
+---
+import { ArrowLeft,ArrowRight,MapPin,Plane,GraduationCap,Building2,Stamp } from '@lucide/astro';
+import {SITE,copy,path} from '../config';
+const {lang}=Astro.props;
+const t=copy(lang),Arrow=lang==='ar'?ArrowLeft:ArrowRight;
+const examples=[
+ ['travel',Plane,t('السفر والتأشيرات','Travel and visas'),t('عند تجهيز ملف عائلي، نطابق كتابة اسم كل فرد بين شهادة الميلاد والقيد العائلي وجواز السفر.','For a family visa file, we compare spellings across birth certificates, family records and passports.')],
+ ['study',GraduationCap,t('الطلاب والباحثون','Students and researchers'),t('للتقديم على منحة، نراجع أسماء المقررات والدرجات ونحافظ على ترتيب الفصول في كشف الدرجات.','For a scholarship application, we check course names and grades and keep terms in their original order.')],
+ ['trade',Building2,t('الشركات والتجارة','Business and trade'),t('في عقود التصدير، نوحّد اسم الشركة والعملة ووحدات القياس بين العقد والفاتورة وملاحق الشحن.','For export contracts, we keep the company name, currency and units consistent across invoices and shipping documents.')]
+];
+---
+<section class="section wrap duo" id="about">
+ <div id="sample">
+  <h2>{t('كيف تبدو الترجمة المعتمدة؟','What does certification look like?')}</h2>
+  <p>{t('في مكتب الخياط بكفر سعد، نراجع النص المترجم مع الأصل، ثم نضيف إقرار المترجم وختم المكتب. قد تطلب الجهة المستلمة تصديقًا إضافيًا أو مترجمًا من قائمة محددة.','At Elkhiat in Kafr Saad, we check the translation against the original before adding the translator’s declaration and office stamp. Some recipients require extra legalisation or a translator from a specific list.')}</p>
+  <a href={path(lang,'guide')} class="link">{t('اقرأ دليل توثيق الأوراق في مصر','Read the guide to attestation in Egypt')}<Arrow size={19}/></a>
+ </div>
+ <figure class="sample">
+  {SITE.sampleImage?<img width="600" height="420" src={SITE.sampleImage} alt={t('نموذج بعد حجب البيانات والختم','Redacted translation sample')} loading="lazy"/>:
+    <div class="paper" role="img" aria-label={t('رسم توضيحي يتضمن مواضع النص وإقرار المترجم والختم ويخلو من بيانات العملاء','Illustration of translation text, declaration and stamp without client data')}>
+      <div><b>{t('نموذج ترجمة','Sample translation')}</b><i></i><i></i><i></i><small>{t('إقرار المترجم','Translator’s declaration')}</small><i></i></div>
+      <span><Stamp size={28}/>{t('موضع الختم','Stamp area')}</span>
+    </div>}
+  <figcaption>{t('للعرض فقط. لا يصلح للتقديم إلى أي جهة.','For illustration only. Invalid for official use.')}</figcaption>
+ </figure>
+</section>
+<section class="section tint" id="reviews">
+ <div class="wrap">
+  <div class="section-head">
+    <h2>{t('آراء العملاء وتجاربهم','Client experiences')}</h2>
+    <p>{t('نحدّث هذا القسم بمراجعات موثّقة من خرائط جوجل بعد موافقة أصحابها. نعرض أمثلة للطلبات في الفئات التي لم تُنشر لها مراجعات بعد.','We add verified Google Maps reviews with the authors’ permission. Categories without published reviews show examples of typical requests.')}</p>
+  </div>
+  <div class="cases">{examples.map(([audience,Icon,title,body])=>{
+   const review=SITE.reviews.find(r=>r.audience===audience&&r.body&&r.url.startsWith('https://'));
+   return <article><Icon size={26}/><h3>{title}</h3>{review?<><blockquote dir="auto" lang={review.lang}>{review.body}</blockquote><a href={review.url}>{t('المراجعة الأصلية','Original review')}</a></>:<p><b>{t('مثال لطلب ترجمة','Example request')}</b><br/>{body}</p>}</article>
+  })}</div>
+  <div class="center"><a class="link" href={SITE.maps} target="_blank" rel="noopener"><MapPin size={18}/>{t('اطّلع على التقييمات في خرائط جوجل','Read reviews on Google Maps')}</a></div>
+ </div>
+</section>

@@ -1,0 +1,5 @@
+# These packages use their platform-specific binaries from the lockfile.
+# No dependency lifecycle scripts are needed for the static site build.
+allowBuilds:
+  esbuild: false
+  sharp: false

@@ -1,173 +1,101 @@
 ---
 import '@fontsource-variable/cairo';
-import '../styles/global.css';
-import { SITE } from '../config';
-
-interface Props {
-  title: string;
-  description: string;
-  gaId?: string;
-  pixelId?: string;
-  gscVerification?: string;
-  extraSchemas?: object[];
-}
-const { title, description, gaId = '', pixelId = '', gscVerification = '', extraSchemas = [] } = Astro.props;
-const canonical = new URL(Astro.url.pathname, SITE.url).href;
-const ogImage = `${SITE.url}/og-image.jpg`;
-
-const GA = gaId;
-const PIXEL = pixelId;
-const GSC = gscVerification;
-
-const knowsLanguage = [
-  ['Arabic', 'ar'],
-  ['English', 'en'],
-  ['French', 'fr'],
-  ['German', 'de'],
-  ['Italian', 'it'],
-  ['Spanish', 'es'],
-  ['Russian', 'ru'],
-  ['Chinese', 'zh'],
-  ['Turkish', 'tr'],
-  ['Japanese', 'ja'],
-  ['Korean', 'ko'],
-  ['Hindi', 'hi'],
-  ['Portuguese', 'pt'],
-  ['Greek', 'el'],
-  ['Dutch', 'nl'],
-  ['Swedish', 'sv'],
-  ['Polish', 'pl'],
-  ['Romanian', 'ro'],
-  ['Ukrainian', 'uk'],
-  ['Hebrew', 'he'],
-  ['Persian', 'fa'],
-  ['Urdu', 'ur'],
-  ['Indonesian', 'id'],
-  ['Swahili', 'sw'],
-  ['Vietnamese', 'vi'],
-].map(([name, code]) => ({ '@type': 'Language', name, alternateName: code }));
-
-const allWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  '@id': `${SITE.url}/#organization`,
-  name: SITE.name,
-  alternateName: SITE.nameEn,
-  url: SITE.url,
-  logo: `${SITE.url}/logo.png`,
-  image: ogImage,
-  description,
-  telephone: '+201200014211',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'دمياط',
-    addressRegion: 'محافظة دمياط',
-    addressCountry: 'EG',
-  },
-  hasMap: SITE.maps,
-  sameAs: [SITE.social.facebook, SITE.social.instagram, SITE.social.x],
-  areaServed: [
-    { '@type': 'Country', name: 'Egypt' },
-    { '@type': 'Place', name: 'Arab world' },
-    { '@type': 'Place', name: 'Worldwide' },
-  ],
-  knowsLanguage,
-  openingHoursSpecification: [{
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
-    opens: '08:00',
-    closes: '16:00',
-  }],
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+201200014211',
-    contactType: 'customer service',
-    availableLanguage: ['Arabic', 'English'],
-    hoursAvailable: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: allWeek,
-      opens: '00:00',
-      closes: '23:59',
-    },
-  },
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {services} from '../services.mjs';
+import {SITE,path,copy} from '../config';
+const {lang,page='',service,title,description,faq=[],breadcrumbs=[]}=Astro.props;
+const t=copy(lang);
+const root=SITE.url, home=root+path(lang), canonical=root+path(lang,page);
+const brand=SITE.name[lang], ogImage=root+'/og-image.jpg';
+const id=root+'/#office';
+const areaServed=[{'@type':'Country',name:t('مصر','Egypt')},{'@type':'Place',name:t('العالم العربي','Arab world')}];
+const org = {
+  '@type':'LocalBusiness','@id':id,name:SITE.name.ar,alternateName:SITE.name.en,
+  url:root+'/', logo:root+'/logo.png',image:root+'/images/globe-1350.webp',
+  telephone:SITE.international,email:SITE.email,hasMap:SITE.maps,sameAs:SITE.social,
+  description:t('مكتب الخياط للترجمة المعتمدة في كفر سعد بدمياط، للأفراد والشركات في مصر والعالم العربي.','Certified translation office in Kafr Saad, Damietta, serving people and businesses across Egypt and the Arab world.'),
+  address:{'@type':'PostalAddress',streetAddress:SITE.street[lang],addressLocality:SITE.city[lang],addressRegion:SITE.region[lang],addressCountry:'EG'},
+  geo:{'@type':'GeoCoordinates',latitude:SITE.latitude,longitude:SITE.longitude},areaServed,
+  openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'08:00',closes:'16:00'}],
+  contactPoint:{'@type':'ContactPoint',telephone:SITE.international,email:SITE.email,contactType:'customer service',availableLanguage:['Arabic','English']},
+  ...(SITE.taxId?{taxID:SITE.taxId}:{})
 };
-const schemas = [schema, ...extraSchemas];
+const serviceNodes=(service?[service]:!page?services:[]).map(s=>{
+  const url=home+'services/'+s.slug+'/';
+  return {'@type':'Service','@id':url+'#service',name:s[lang].heading,serviceType:s[lang].label,description:s[lang].summary,url,areaServed,provider:{'@id':id}};
+});
+const schema={'@context':'https://schema.org','@graph':[
+  org,{'@type':'WebSite','@id':root+'/#site',name:brand,url:root+'/',publisher:{'@id':id},inLanguage:['ar','en']},
+  {'@type':'WebPage','@id':canonical+'#page',url:canonical,name:title,description,inLanguage:lang,isPartOf:{'@id':root+'/#site'},about:{'@id':service?serviceNodes[0]['@id']:id},
+    ...(breadcrumbs.length?{breadcrumb:{'@id':canonical+'#breadcrumb'}}:{})},
+  ...(breadcrumbs.length?[{
+    '@type':'BreadcrumbList','@id':canonical+'#breadcrumb',
+    itemListElement:breadcrumbs.map(({label,href},i)=>({'@type':'ListItem',position:i+1,name:label,item:root+href}))
+  }]:[]),
+  ...serviceNodes,
+  ...(faq.length?[{'@type':'FAQPage','@id':canonical+'#faq',inLanguage:lang,mainEntity:faq.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]:[])
+]};
+const gsc=import.meta.env.PUBLIC_GSC_TOKEN;
+const GA=import.meta.env.PUBLIC_GA_ID||'', pixel=import.meta.env.PUBLIC_META_PIXEL_ID||'';
 ---
 <!doctype html>
-<html lang="ar" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#0F172A" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    {GSC && <meta name="google-site-verification" content={GSC} />}
-
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ar_EG" />
-    <meta property="og:site_name" content={SITE.name} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={SITE.name} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-
-    {schemas.map((s) => <script is:inline type="application/ld+json" set:html={JSON.stringify(s)} />)}
-
-    {GA && (
-      <>
-        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA}`}></script>
-        <script is:inline define:vars={{ GA }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', GA);
-        </script>
-      </>
-    )}
-
-    {PIXEL && (
-      <script is:inline define:vars={{ PIXEL }}>
-        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-        document,'script','https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', PIXEL);
-        fbq('track', 'PageView');
-      </script>
-    )}
-
-    <!-- تتبع التحويلات: أي عنصر فيه data-track="whatsapp|call" -->
-    <script is:inline>
-      document.addEventListener('click', function (e) {
-        var el = e.target.closest('[data-track]');
-        if (!el) return;
-        var type = el.getAttribute('data-track');
-        var loc = el.getAttribute('data-loc') || 'unknown';
-        if (window.gtag) {
-          gtag('event', 'generate_lead', { method: type, placement: loc });
-        }
-        if (window.fbq) {
-          fbq('track', 'Contact', { method: type, placement: loc });
-        }
+<html lang={lang} dir={t('rtl','ltr')}>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title}</title>
+  <meta name="description" content={description}/>
+  <link rel="canonical" href={canonical}/>
+  <link rel="alternate" hreflang="ar" href={root+path('ar',page)}/>
+  <link rel="alternate" hreflang="en" href={root+path('en',page)}/>
+  <link rel="alternate" hreflang="x-default" href={root+path('ar',page)}/>
+  <meta name="theme-color" content="#0b2a49"/>
+  <link rel="icon" sizes="96x96" type="image/png" href="/favicon-96x96.png"/>
+  <link rel="icon" sizes="192x192" type="image/png" href="/icon-192.png"/>
+  <link rel="icon" type="image/svg+xml" href="/mark.svg"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  {gsc&&<meta name="google-site-verification" content={gsc}/>}
+  <meta property="og:type" content={page==='guide'?'article':'website'}/>
+  <meta property="og:locale" content={t('ar_EG','en_US')}/>
+  <meta property="og:locale:alternate" content={t('en_US','ar_EG')}/>
+  <meta property="og:site_name" content={brand}/>
+  <meta property="og:title" content={title}/>
+  <meta property="og:description" content={description}/>
+  <meta property="og:url" content={canonical}/>
+  <meta property="og:image" content={ogImage}/>
+  <meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content={brand}/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/>
+  <meta name="twitter:image" content={ogImage}/><meta name="twitter:image:alt" content={brand}/>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
+</head>
+<body class:list={{'has-dock':page!=='quote'}}>
+  <a class="skip" href="#main">{t('تخطّ إلى المحتوى','Skip to content')}</a>
+  <Header {lang} {page} {service}/>
+  <main id="main" tabindex="-1"><slot/></main>
+  <Footer {lang} {page} {service}/>
+  {(GA||pixel)&&<script is:inline define:vars={{GA,pixel}}>
+    // Only activate after the host's consent manager signals consent.
+    document.addEventListener('analytics:consent',()=>{
+      const load=url=>{const script=document.createElement('script');script.src=url;script.async=true;document.head.append(script)};
+      if(/^G-[A-Z0-9]+$/.test(GA)){
+        window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+        gtag('js',new Date());gtag('config',GA,{allow_google_signals:false});load('https://www.googletagmanager.com/gtag/js?id='+GA)
+      }
+      if(/^\d+$/.test(pixel)){
+        const f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments)};
+        f.queue=[]; f.loaded=true;f.version='2.0'; f('init',pixel);f('track','PageView');load('https://connect.facebook.net/en_US/fbevents.js');
+      }
+      document.addEventListener('click',e=>{let a=e.target.closest('[data-track]');if(!a)return;
+        const method=a.dataset.track,placement=a.dataset.loc;
+        window.gtag?.('event',method==='quote_start'?'quote_start':'contact_click',{method,placement});
+        if(method!=='quote_start')window.fbq?.('track','Contact',{method,placement});
       });
-    </script>
-  </head>
-  <body>
-    <slot />
-  </body>
+      document.addEventListener('quote:success',()=>{window.gtag?.('event','generate_lead',{method:'quote'});window.fbq?.('track','Lead')});
+    },{once:true})
+  </script>}
+</body>
 </html>

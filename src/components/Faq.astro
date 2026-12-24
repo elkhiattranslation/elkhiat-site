@@ -1,0 +1,10 @@
+---
+import {copy} from '../config';
+import {Plus} from '@lucide/astro';
+const {lang,faq}=Astro.props;
+const t=copy(lang);
+---
+{faq?.length>0&&<section class="section wrap faq" id="faq">
+  <h2>{t('الأسئلة الشائعة','Frequently asked questions')}</h2>
+  {faq.map(({q,a})=><details><summary>{q}<Plus size={20} aria-hidden="true"/></summary><p>{a}</p></details>)}
+</section>}

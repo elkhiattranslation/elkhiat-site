@@ -1,0 +1,219 @@
+// Run after astro build. All assertions use the files destined for the web server.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const dist = new URL('../dist/', import.meta.url);
+const read = path => readFileSync(new URL(path.replace(/^\//, ''), dist), 'utf8');
+const site = 'https://elkhiattranslation.com';
+const phone = '+201010058050';
+const email = 'elkhiattranslation@gmail.com';
+const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
+const routes = ['', 'guide/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
+const languages = { ar: '/', en: '/en/' };
+const pages = Object.entries(languages).flatMap(([lang, home]) =>
+  routes.map(route => ({ lang, home, route, path: home + route })));
+const load = path => read(path + 'index.html');
+
+// Extract only the tags used by these templates, ignoring attribute order.
+function decode(s) {
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+  return s.replace(/&(amp|lt|gt|quot|apos|nbsp|#\d+|#x[\da-f]+);/gi, (_, key) =>
+    entities[key] ?? String.fromCodePoint(key[1] === 'x' ? parseInt(key.slice(2), 16) : Number(key.slice(1))));
+}
+const visible = s => decode(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+function attributes(tag) {
+  return Object.fromEntries(Array.from(tag.matchAll(/\s([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g),
+    ([, name, double, single, bare]) => [name, decode(double ?? single ?? bare ?? '')]));
+}
+function tags(html, name) {
+  return Array.from(html.matchAll(new RegExp('<' + name + '(?=[\\s/>])[^>]*>', 'gi')), m => attributes(m[0]));
+}
+function one(items, label) {
+  assert.equal(items.length, 1, 'Expected one ' + label);
+  return items[0];
+}
+function checkAlternates(links, route) {
+  const alts = links.filter(l => l.rel === 'alternate' && l.hreflang);
+  assert.equal(alts.length, 3);
+  assert.deepEqual(Object.fromEntries(alts.map(l => [l.hreflang, l.href])), {
+    ar: site + '/' + route, en: site + '/en/' + route, 'x-default': site + '/' + route
+  });
+}
+const titleOf = html => visible(one([...html.matchAll(/<title\b[^>]*>(.*?)<\/title>/gs)], 'page title')[1]);
+const meta = (html, key) => one(tags(html, 'meta').filter(m => (m.name ?? m.property) === key), key).content;
+
+test('The build contains 20 indexable pages with unique titles and descriptions', () => {
+  const files = readdirSync(dist, { recursive: true }).filter(s => s.endsWith('.html') && s !== '404.html').map(s => '/' + s.replaceAll('\\', '/'));
+  assert.deepEqual(files.sort(), pages.map(p => p.path + 'index.html').sort());
+  for (const getter of [titleOf, html => meta(html, 'description')]) {
+    assert.equal(new Set(pages.map(p => getter(load(p.path)))).size, pages.length);
+  }
+});
+
+test('Unmatched URLs have a bilingual noindex error page with working routes', () => {
+  const errorPage = read('404.html');
+  assert.match(meta(errorPage, 'robots'), /noindex/);
+  assert.deepEqual(tags(errorPage, 'a').map(a=>a.href), ['/', '/quote/', '/en/', '/en/quote/']);
+  assert.match(errorPage, /الصفحة غير موجودة/);
+  assert.match(errorPage, /Page not found/);
+});
+
+for (const { lang, home, route, path } of pages) {
+  test(path + ' metadata, headings, schema, contact paths and internal links', () => {
+    const html = load(path);
+    const canonical = site + path;
+    const other = lang === 'ar' ? 'en' : 'ar';
+    const root = one(tags(html, 'html'), 'document root');
+    assert.equal(root.lang, lang);
+    assert.equal(root.dir, lang === 'ar' ? 'rtl' : 'ltr');
+    const links = tags(html, 'link');
+    assert.equal(one(links.filter(l => l.rel === 'canonical'), 'canonical URL').href, canonical);
+    checkAlternates(links, route);
+    const title = titleOf(html);
+    const description = meta(html, 'description');
+    assert.ok(title.trim() && description.trim());
+    assert.equal(meta(html, 'og:url'), canonical);
+    for (const prefix of ['og:', 'twitter:']) {
+      assert.equal(meta(html, prefix + 'title'), title);
+      assert.equal(meta(html, prefix + 'description'), description);
+      assert.equal(new URL(meta(html, prefix + 'image')).origin, site);
+    }
+
+    const headings = Array.from(html.matchAll(/<h([1-6])\b[^>]*>(.*?)<\/h\1>/gs), m => ({ level: +m[1], text: visible(m[2]) }));
+    assert.equal(headings[0]?.level, 1);
+    assert.equal(headings.filter(h => h.level === 1).length, 1);
+    assert.equal(new Set(headings.map(h => h.text)).size, headings.length, 'Duplicate heading');
+    headings.forEach(({ level, text }, i) => {
+      assert.ok(text, 'Empty heading');
+      if (i) assert.ok(level <= headings[i - 1].level + 1, 'Skipped heading level at ' + text);
+    });
+
+    const anchors = tags(html, 'a');
+    const toggle = one(anchors.filter(a => a.hreflang === other), 'language switch');
+    assert.equal(toggle.href, languages[other] + route);
+    assert.equal(toggle.lang, other);
+    const calls = anchors.filter(a => a.href?.startsWith('tel:') || a['data-track'] === 'call');
+    const mail = anchors.filter(a => a.href?.startsWith('mailto:') || a['data-track'] === 'email');
+    const chats = anchors.filter(a => a.href?.includes('wa.me/') || a['data-track'] === 'whatsapp');
+    assert.ok(calls.length >= 2 && mail.length && chats.length, 'Missing office contact');
+    for (const a of calls) assert.equal(a.href, 'tel:' + phone);
+    for (const a of mail) assert.equal(a.href, 'mailto:' + email);
+    const messages = chats.map(a => {
+      const wa = new URL(a.href);
+      assert.equal(wa.origin + wa.pathname, 'https://wa.me/' + phone.slice(1));
+      const message = wa.searchParams.get('text');
+      assert.ok(message?.trim(), 'Missing WhatsApp message');
+      return message;
+    });
+    for (const { href } of anchors) {
+      assert.ok(href && href !== '#', 'Empty link');
+      const dest = new URL(href, canonical);
+      if (dest.origin !== site) continue;
+      assert.ok(pages.some(p => p.path === dest.pathname), 'Unknown destination ' + href);
+      if (dest.hash) {
+        const ids = tags(load(dest.pathname), '[a-z][a-z0-9-]*').map(t => t.id);
+        assert.ok(ids.includes(decodeURIComponent(dest.hash.slice(1))), 'Broken fragment ' + href);
+      }
+    }
+
+    const scripts = Array.from(html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs))
+      .filter(m => attributes(m[1]).type === 'application/ld+json').map(m => JSON.parse(m[2]));
+    assert.doesNotMatch(JSON.stringify(scripts), /"aggregateRating"/i);
+    const graph = scripts.flatMap(s => s['@graph'] ?? [s]);
+    const nodes = type => graph.filter(n => n['@type'] === type);
+    const org = one(nodes('LocalBusiness'), 'office');
+    assert.equal(org.name, 'الخياط للترجمة المعتمدة');
+    assert.equal(org.alternateName, 'Elkhiat Certified Translation');
+    for (const node of [org, org.contactPoint]) {
+      assert.equal(node.telephone, phone);
+      assert.equal(node.email, email);
+    }
+    assert.equal(org.address.addressCountry, 'EG');
+    const address = visible(one([...html.matchAll(/<address\b[^>]*>(.*?)<\/address>/gs)], 'office address')[1]);
+    for (const part of ['streetAddress', 'addressLocality', 'addressRegion']) {
+      assert.ok(org.address[part] && address.includes(org.address[part]));
+    }
+    const page = one(nodes('WebPage'), 'page schema');
+    assert.equal(page.url, canonical);
+    assert.equal(page.inLanguage, lang);
+    assert.equal(page.name, title);
+    assert.equal(page.description, description);
+    if (route) {
+      const trail = one(nodes('BreadcrumbList'), 'breadcrumb list');
+      assert.equal(page.breadcrumb['@id'], trail['@id']);
+      assert.equal(trail.itemListElement.at(-1).item, canonical);
+      assert.equal(trail.itemListElement[0].item, site + home);
+      trail.itemListElement.forEach((part, i) => {
+        assert.equal(part.position, i + 1);
+        assert.ok(visible(html).includes(part.name));
+      });
+    } else {
+      const priceList=one([...html.matchAll(/<table\b[^>]*>(.*?)<\/table>/gs)],'price table')[1];
+      for (const slug of services) assert.ok(tags(priceList,'a').some(a=>a.href===home+'quote/?service='+slug));
+    }
+    assert.equal(one(nodes('WebSite'), 'website').name, lang === 'ar' ? org.name : org.alternateName);
+    const slugs = services.filter(s => !route || route === 'services/' + s + '/');
+    assert.equal(nodes('Service').length, slugs.length);
+    for (const slug of slugs) {
+      const target = home + 'services/' + slug + '/';
+      const service = one(nodes('Service').filter(n => n.url === site + target), slug);
+      assert.equal(service.provider['@id'], org['@id']);
+      assert.equal(service.name, visible(load(target).match(/<h1\b[^>]*>(.*?)<\/h1>/s)[1]));
+      assert.ok(messages.some(text => text.includes(service.name)), 'Missing tailored message for ' + slug);
+      if (!route) assert.ok(anchors.some(a => a.href === target));
+      else assert.ok(anchors.some(a => a.href === home + 'quote/?service=' + slug));
+    }
+
+    const visibleFaq = Array.from(html.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>(.*?)<\/summary>\s*<p\b[^>]*>(.*?)<\/p>\s*<\/details>/gs),
+      m => [visible(m[1]), visible(m[2])]);
+    const hasFaq = !['quote/', 'privacy/'].includes(route);
+    assert.equal(visibleFaq.length > 0, hasFaq);
+    assert.equal(nodes('FAQPage').length, Number(hasFaq));
+    if (hasFaq) {
+      const faq = nodes('FAQPage')[0];
+      assert.equal(faq.inLanguage, lang);
+      assert.deepEqual(faq.mainEntity.map(q => {
+        assert.equal(q['@type'], 'Question');
+        assert.equal(q.acceptedAnswer['@type'], 'Answer');
+        return [q.name, q.acceptedAnswer.text];
+      }), visibleFaq);
+    }
+    if (route === 'quote/') {
+      const form = one(tags(html, 'form'), 'quote form');
+      assert.equal(form.action, '/api/quote');
+      assert.equal(form.method.toLowerCase(), 'post');
+      assert.equal(form.enctype, 'multipart/form-data');
+      const inputs = tags(html, 'input');
+      for (const name of ['name', 'contact', 'target', 'document', 'consent']) {
+        assert.ok('required' in one(inputs.filter(i => i.name === name), name));
+      }
+      const file = one(inputs.filter(i => i.type === 'file'), 'document');
+      for (const type of ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']) assert.ok(file.accept.split(',').includes(type));
+      assert.ok(anchors.some(a => a.href === home + 'privacy/'));
+    }
+  });
+}
+
+test('robots and sitemap index expose all and only the bilingual page URLs', () => {
+  const robots = read('robots.txt');
+  assert.match(robots, /^User-agent:\s*\*\s*$/im);
+  assert.match(robots, /^Allow:\s*\/\s*$/im);
+  assert.match(robots, /^Disallow:\s*\/api\/\s*$/im);
+  assert.equal(robots.match(/^Sitemap:\s*(\S+)/im)?.[1], site + '/sitemap-index.xml');
+  const index = read('sitemap-index.xml');
+  const found = [];
+  for (const [, url] of index.matchAll(/<loc>\s*(\S+?)\s*<\/loc>/g)) {
+    const sitemap = new URL(url);
+    assert.equal(sitemap.origin, site);
+    const xml = read(sitemap.pathname);
+    for (const [, entry] of xml.matchAll(/<url\b[^>]*>(.*?)<\/url>/gs)) {
+      const loc = entry.match(/<loc>\s*(\S+?)\s*<\/loc>/)?.[1];
+      const page = pages.find(p => site + p.path === loc);
+      assert.ok(page, 'Unexpected sitemap page ' + loc);
+      checkAlternates(tags(entry, 'xhtml:link'), page.route);
+      found.push(loc);
+    }
+  }
+  assert.deepEqual(found.sort(), pages.map(p => site + p.path).sort());
+});

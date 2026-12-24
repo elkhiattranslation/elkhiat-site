@@ -1,0 +1,35 @@
+---
+import {SITE,copy,path} from '../config';
+import Actions from './Actions.astro';
+const {lang}=Astro.props;
+const t=copy(lang);
+const rows=[
+ ['certificate','embassy',t('شهادة ميلاد أو زواج','Birth or marriage certificate'),t('للوثيقة','per document')],
+ ['transcript','academic',t('شهادة تخرج أو كشف درجات','Diploma or transcript'),t('للصفحة حسب الجداول','per page, based on tables')],
+ ['contract','legal',t('عقد أو توكيل','Contract or power of attorney'),t('للصفحة حسب كثافة النص','per page, based on length')],
+ ['medical','medical',t('تقرير طبي','Medical report'),t('للتقرير حسب التخصص','per report, based on specialty')],
+ ['financial','financial',t('قوائم مالية','Financial statements'),t('للصفحة حسب التنسيق','per page, based on layout')]
+];
+---
+<section class="section tint" id="pricing">
+ <div class="wrap pricing-grid">
+  <div>
+   <h2>{t('أسعار الترجمة ومدة التسليم','Pricing and turnaround')}</h2>
+   <p>{t('نحدد السعر النهائي بالجنيه المصري وموعد التسليم بعد معاينة المستند، حسب اللغة وعدد الصفحات ومتطلبات التصديق. أخبرنا بالموعد المطلوب وأي احتياج للشحن.','We confirm the price in Egyptian pounds and turnaround after reviewing your file, language pair, page count and attestation requirements. Include any deadline or shipping needs.')}</p>
+   <Actions {lang} loc="pricing"/>
+  </div>
+  <div class="table-box">
+    <table><caption class="sr-only">{t('مؤشرات تسعير الترجمة ومدتها','Indicative pricing and delivery')}</caption>
+      <thead><tr><th scope="col">{t('المستند','Document')}</th><th scope="col">{t('المدة التقديرية','Turnaround')}</th><th scope="col">{t('احتساب السعر','Price basis')}</th></tr></thead>
+      <tbody>{rows.map(([key,slug,item,unit])=>{
+        const rate=SITE.pricing[key];
+        return <tr>
+          <th scope="row"><a href={path(lang,'quote')+'?service='+slug} data-track="quote_start" data-loc={'table-'+key} aria-label={t('اطلب سعر ترجمة ','Get a quote for ')+item}>{item}</a></th>
+          <td>{rate[lang]||t('بعد المعاينة','After review')}</td>
+          <td>{rate.egp!==null&&Number.isFinite(rate.egp)&&rate.egp>0&&<b>{t('من ','From ')}<bdi dir="ltr">{rate.egp}</bdi>{t(' ج.م ',' EGP ')}</b>}{unit}</td>
+        </tr>
+      })}</tbody>
+    </table>
+  </div>
+ </div>
+</section>

@@ -1,0 +1,288 @@
+---
+import { CircleCheck, CloudUpload, LockKeyhole, Send } from '@lucide/astro';
+import { services } from '../services.mjs';
+
+interface Props { lang: 'ar' | 'en' }
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+---
+
+<div class="quote-box" data-quote={lang}>
+  <form action="/api/quote" method="post" enctype="multipart/form-data"
+    aria-label={ar ? 'طلب عرض سعر للترجمة' : 'Translation quote request'}>
+    <input type="hidden" name="lang" value={lang} />
+    <label hidden aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    <fieldset>
+      <div class="fields">
+        <label>{ar ? 'الاسم' : 'Name'}
+          <input name="name" dir="auto" required autocomplete="name" maxlength="100" />
+        </label>
+        <label>{ar ? 'البريد الإلكتروني أو الهاتف' : 'Email or phone'}
+          <input name="contact" dir="ltr" required maxlength="150" spellcheck="false" autocapitalize="none"
+            placeholder={ar ? 'name@example.com' : 'Email or international number'} />
+        </label>
+        <label>{ar ? 'نوع الترجمة' : 'Translation service'}
+          <select name="service" required>
+            <option value="">{ar ? 'اختر الخدمة' : 'Select a service'}</option>
+            {services.map(s => <option value={s.slug}>{s[lang].label}</option>)}
+            <option value="other">{ar ? 'خدمة أخرى' : 'Other'}</option>
+          </select>
+        </label>
+        <label>{ar ? 'لغة الترجمة المطلوبة' : 'Translate into'}
+          <input name="target" required dir="auto" maxlength="80" placeholder={ar ? 'مثل الإنجليزية' : 'e.g. Arabic'} />
+        </label>
+      </div>
+      <label>{ar ? 'ملاحظات (اختياري)' : 'Notes (optional)'}
+        <textarea name="notes" dir="auto" rows="2" maxlength="1000"
+          placeholder={ar ? 'اذكر الجهة المستلمة وأي موعد مهم للتسليم.' : 'Who will receive the translation? Do you have a deadline?'}></textarea>
+      </label>
+      <div class="upload">
+        <label class="drop">
+          <CloudUpload size={30} aria-hidden="true" />
+          <span>{ar ? 'اختر مستندًا أو اسحبه هنا' : 'Choose a document or drop it here'}</span>
+          <small id="quote-formats">
+            <bdi dir="ltr" lang="en">PDF · JPG · PNG · WebP</bdi>
+            <span>{ar ? 'ملف واحد حتى ٨ ميجابايت' : 'One file up to 8 MB'}</span>
+          </small>
+          <input type="file" name="document" required accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
+            aria-label={ar ? 'اختر المستند المطلوب ترجمته' : 'Select the document to translate'} aria-describedby="quote-formats" />
+        </label>
+        <div class="file-row" hidden>
+          <bdi dir="auto"></bdi>
+          <button type="button" class="change">{ar ? 'إزالة الملف' : 'Remove file'}</button>
+        </div>
+      </div>
+      <div class="privacy">
+        <LockKeyhole size={19} aria-hidden="true" />
+        <p>
+          {ar ? 'نستخدم مستندك وبياناتك لتقدير التكلفة وموعد التسليم والتواصل معك. يمكنك إخفاء البيانات غير الضرورية قبل الرفع.' : 'We use your file and contact details to estimate the price and delivery time and reply to you. You can redact unnecessary details before uploading.'}
+          {' '}<a href={ar ? '/privacy/' : '/en/privacy/'} target="_blank" rel="noopener">
+            {ar ? 'سياسة الخصوصية' : 'Privacy policy'}
+          </a>
+        </p>
+      </div>
+      <label class="agree">
+        <input type="checkbox" name="consent" value="yes" required />
+        <span>{ar ? 'أوافق على استخدام المستند وبياناتي لطلب التسعير.' : 'I agree to the use of my document and details for this quote.'}</span>
+      </label>
+      <button class="btn primary" type="submit">
+        <Send size={18} aria-hidden="true" />
+        <span>{ar ? 'أرسل طلب التسعير' : 'Send quote request'}</span>
+      </button>
+    </fieldset>
+    <p role="alert" tabindex="-1" id="quote-error"></p>
+    <p role="status" class="progress"></p>
+  </form>
+  <div class="receipt" hidden tabindex="-1" role="status">
+    <CircleCheck size={42} aria-hidden="true" />
+    <strong>{ar ? 'استلمنا طلب التسعير' : 'We received your request'}</strong>
+    <p>{ar ? 'سنتواصل معك بعد مراجعة المستند. احتفظ برقم الطلب للمتابعة.' : 'We’ll contact you after reviewing the document. Keep this reference for follow-up.'}</p>
+    <bdi dir="ltr"></bdi>
+    <button type="button" class="change">{ar ? 'طلب تسعير آخر' : 'Request another quote'}</button>
+  </div>
+</div>
+
+<script>
+  import { validateFile, isValidContact } from '../../shared/quote.js';
+
+  function prepare(box: HTMLElement) {
+    const ar = box.dataset.quote === 'ar';
+    const form = box.querySelector('form')!;
+    const controls = form.querySelector('fieldset')!;
+    const service = form.querySelector('select')!;
+    const file = form.querySelector<HTMLInputElement>('[type=file]')!;
+    const area = form.querySelector<HTMLElement>('.drop')!;
+    const row = form.querySelector<HTMLElement>('.file-row')!;
+    const error = form.querySelector<HTMLElement>('[role=alert]')!;
+    const progress = form.querySelector<HTMLElement>('.progress')!;
+    const receipt = box.querySelector<HTMLElement>('.receipt')!;
+    const selected = new URLSearchParams(location.search).get('service');
+    const chooseService = () => {
+      if (selected && Array.from(service.options).some(option => option.value === selected)) {
+        service.value = selected;
+      }
+    };
+    chooseService();
+    const messages = {
+      name: ar ? 'اكتب اسمك.' : 'Enter your name.',
+      contact: ar ? 'اكتب بريدًا إلكترونيًا صحيحًا أو رقم هاتف من ٧ إلى ١٥ رقمًا.' : 'Enter a valid email or a phone number with 7 to 15 digits.',
+      service: ar ? 'اختر خدمة الترجمة المطلوبة.' : 'Select a translation service.',
+      target: ar ? 'اكتب اللغة التي تريد الترجمة إليها.' : 'Enter the language you need the document translated into.',
+      file_required: ar ? 'أرفق مستندًا واحدًا غير فارغ.' : 'Attach one non-empty document.',
+      file_type: ar ? 'اختر ملفًا صالحًا بصيغة PDF أو JPG أو PNG أو WebP.' : 'Choose a valid PDF, JPG, PNG or WebP file.',
+      file_size: ar ? 'حجم الملف يتجاوز ٨ ميجابايت. اختر نسخة أصغر.' : 'This file exceeds 8 MB. Choose a smaller copy.',
+      consent: ar ? 'يلزم موافقتك على استخدام البيانات لتقديم عرض السعر.' : 'Confirm that we may use your details for the quote.',
+      fields: ar ? 'راجع بيانات الطلب ثم أعد المحاولة.' : 'Check the form details and try again.',
+      forbidden: ar ? 'تعذّر التحقق من مصدر الطلب. افتح النموذج من موقع المكتب مباشرة.' : 'We could not verify this request. Open the form directly on our website.',
+      unavailable: ar ? 'تعذّر تأكيد استلام الطلب. حاول لاحقًا أو اتصل بالمكتب.' : 'We could not confirm receipt. Try again later or call the office.'
+    };
+    let marked: HTMLElement | null = null;
+    function clearError() {
+      marked?.removeAttribute('aria-invalid');
+      marked?.removeAttribute('aria-errormessage');
+      error.textContent = '';
+      marked = null;
+    }
+    function report(code: string) {
+      clearError();
+      error.textContent = Object.hasOwn(messages, code) ? messages[code as keyof typeof messages] : messages.unavailable;
+      const name = code.startsWith('file_') ? 'document' : code;
+      const control = form.elements.namedItem(name);
+      if (control instanceof HTMLElement) {
+        control.setAttribute('aria-invalid', 'true');
+        control.setAttribute('aria-errormessage', error.id);
+        marked = control;
+        (control.closest('.upload') ?? control.closest('label'))?.append(error);
+        control.focus();
+      } else {
+        form.append(error);
+        error.focus();
+      }
+    }
+    form.addEventListener('input',event=>{
+      if(!marked||marked===event.target)clearError();
+    });
+
+    function preview() {
+      const current = file.files?.[0];
+      row.hidden = !current;
+      row.querySelector('bdi')!.textContent = current?.name ?? '';
+    }
+    file.addEventListener('change', async () => {
+      clearError();
+      preview();
+      const current = file.files?.[0];
+      if (!current) return;
+      const problem = await validateFile(current);
+      if (file.files?.[0] === current && problem) report(problem);
+    });
+    row.querySelector('button')!.addEventListener('click', () => {
+      file.value = '';
+      preview();
+      clearError();
+      file.focus();
+    });
+    // The real file input covers the drop zone, so the browser handles file drops.
+    file.addEventListener('dragover', () => area.classList.add('over'));
+    file.addEventListener('dragleave', () => area.classList.remove('over'));
+    file.addEventListener('drop', event => {
+      area.classList.remove('over');
+      if (event.dataTransfer?.files.length !== 1) {
+        event.preventDefault();
+        file.value = '';
+        preview();
+        report('file_required');
+      }
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (controls.disabled) return;
+      clearError();
+      const data = new FormData(form);
+      const value = (field: string) => String(data.get(field) ?? '').trim();
+      if (!value('name')) return report('name');
+      if (!isValidContact(value('contact'))) return report('contact');
+      if (!value('service')) return report('service');
+      if (!value('target')) return report('target');
+      if (!file.files?.length) return report('file_required');
+      if (!value('consent')) return report('consent');
+      controls.disabled = true;
+      progress.textContent = ar ? 'جارٍ إرسال طلبك…' : 'Sending your request…';
+      let problem = '';
+      const abort = new AbortController();
+      const timeout = window.setTimeout(() => abort.abort(), 90000);
+      try {
+        problem = await validateFile(data.get('document')) ?? '';
+        if (!problem) {
+          const response = await fetch(form.action, {
+            method: 'POST', body: data, mode: 'same-origin', redirect: 'error', signal: abort.signal,
+            headers: {Accept:'application/json'}
+          });
+          const result = await response.json();
+          if (response.status === 201 && result.ok && typeof result.id === 'string' && result.id) {
+            form.reset();
+            preview();
+            form.hidden = true;
+            receipt.querySelector('bdi')!.textContent = result.id;
+            receipt.hidden = false;
+            receipt.focus();
+            document.dispatchEvent(new Event('quote:success'));
+          } else {
+            problem = typeof result.code === 'string' && result.code ? result.code : 'unavailable';
+          }
+        }
+      } catch {
+        problem = 'unavailable';
+      } finally {
+        clearTimeout(timeout);
+        controls.disabled = false;
+        progress.textContent = '';
+        if (problem) report(problem);
+      }
+    });
+    receipt.querySelector('button')!.addEventListener('click', () => {
+      receipt.hidden = true;
+      receipt.querySelector('bdi')!.textContent = '';
+      form.hidden = false;
+      chooseService();
+      form.querySelector<HTMLInputElement>('[name=name]')!.focus();
+    });
+    form.noValidate = true;
+    form.classList.add('ready');
+  }
+  document.querySelectorAll<HTMLElement>('[data-quote]').forEach(prepare);
+</script>
+
+<style>
+  .quote-box {
+    width: 100%; min-width: 0; padding: clamp(18px, 4vw, 36px); color: var(--ink);
+    background: white; border: 1px solid var(--line); border-radius: 18px;
+  }
+  [hidden], p:empty { display: none !important; }
+  fieldset { padding: 0; margin: 0; border: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  label { display: grid; gap: 6px; font-size: .95rem; font-weight: 700; min-width: 0; }
+  input:not([type]), select, textarea {
+    width: 100%; min-width: 0; padding: 10px 13px; min-height: 48px;
+    font: inherit; font-size: 1rem; font-weight: 500; line-height: 1.6;
+    color: var(--ink); background: #fff; border: 1px solid #8699a6; border-radius: 10px;
+  }
+  textarea { resize: vertical; }
+  ::placeholder, small { color: var(--muted); opacity: 1; }
+  .drop {
+    position: relative; text-align: center; padding: 18px 10px;
+    border: 1.5px dashed var(--teal); border-radius: 12px; background: var(--mist);
+    justify-items: center; color: var(--teal); cursor: pointer; gap: 4px;
+  }
+  small { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 14px; font-size: .83rem; font-weight: 500; }
+  input[type=file] { max-width: 100%; }
+  .ready input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop:hover, .over { background: #e1f3f0; }
+  .drop:focus-within, input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--teal); outline-offset: 3px;
+  }
+  .file-row, .agree, .privacy { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; font-weight: 500; }
+  .file-row { align-items: center; justify-content: space-between; }
+  .file-row bdi { min-width: 0; overflow-wrap: anywhere; }
+  .privacy { color: var(--muted); line-height: 1.7; }
+  .privacy p, .receipt p { margin: 0; font-size: inherit; color: inherit; }
+  .privacy svg { flex: none; margin-block-start: 3px; color: var(--teal); }
+  .change, .privacy a { font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; color: var(--teal); }
+  .change { flex: none; min-height: 44px; background: none; border: 0; padding: 0; cursor: pointer; }
+  .agree { cursor: pointer; display: grid; grid-template-columns: auto 1fr; }
+  .agree input { flex: none; margin: 4px 0 0; width: 20px; height: 20px; accent-color: var(--teal); }
+  .agree [role=alert] { grid-column: 1 / -1; }
+  .btn { width: 100%; }
+  :disabled { cursor: wait; }
+  [role=alert], .progress { color: #a32724; font-size: .92rem; font-weight: 600; margin: 4px 0 0; }
+  .progress { color: var(--muted); text-align: center; }
+  [aria-invalid=true] { border-color: #a32724 !important; }
+  .receipt { display: grid; justify-items: center; gap: 14px; text-align: center; padding-block: 24px; }
+  .receipt strong { font-size: 1.35rem; }
+  .receipt svg { color: var(--teal); }
+  .receipt bdi { font-family: monospace; font-size: .95rem; overflow-wrap: anywhere; user-select: all; }
+  @media (max-width: 620px) {
+    .fields { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

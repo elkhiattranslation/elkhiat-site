@@ -1,0 +1,84 @@
+---
+import { MapPin, Globe2, Files, Clock3, ShieldCheck, Landmark, Scale, GraduationCap, Stethoscope, ChartNoAxesCombined, ArrowLeft, ArrowRight, LockKeyhole, FileUp, BadgeCheck, Truck, ClipboardList } from '@lucide/astro';
+import { copy,path,whatsapp,homeFAQs } from '../config';
+import { services } from '../services.mjs';
+import Layout from '../layouts/Layout.astro';
+import Actions from './Actions.astro';
+import WhatsApp from './WhatsApp.astro';
+import Faq from './Faq.astro';
+import Pricing from './Pricing.astro';
+import Evidence from './Evidence.astro';
+const {lang}=Astro.props;
+const t=copy(lang);
+const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
+const icons=[Landmark,Scale,GraduationCap,Stethoscope,ChartNoAxesCombined];
+const title=t('مكتب ترجمة معتمدة في دمياط، مصر | الخياط للترجمة المعتمدة','Certified Translation in Damietta, Egypt | Elkhiat');
+const description=t('ترجمة معتمدة للسفارات والشركات والأفراد من مكتب الخياط في كفر سعد بدمياط. ارفع مستندك لمعرفة السعر وموعد التسليم، واستلم الترجمة في مصر أو أونلاين.','Certified translations for visas, study and business in Kafr Saad, Damietta, Egypt. Upload a document for pricing and choose online delivery or office pickup.');
+const faq=homeFAQs[lang];
+const stats=[
+  [Files,t('أكثر من 15,000','15,000+'),t('وثيقة مترجمة ومعتمدة','Certified translations')],
+  [Globe2,t('أكثر من 100 لغة','100+ languages'),t('من العربية وإليها','To and from Arabic')],
+  [Clock3,t('خلال 24 ساعة','Within 24 hours'),t('لأغلب الوثائق الرسمية','For most certificates')],
+  [ShieldCheck,t('حماية الخصوصية','Private handling'),t('تخزين خاص للمستندات','Private file storage')]
+];
+const steps=[
+  [FileUp,t('أرسل مستندك','Send your document'),t('ارفع نسخة واضحة وحدد اللغة والجهة التي ستتسلم الترجمة.','Upload a clear copy and tell us the language and receiving authority.')],
+  [ClipboardList,t('راجع عرض السعر','Review the quote'),t('نوضح التكلفة وموعد التسليم لتوافق عليهما قبل البدء.','We confirm the price and turnaround for your approval before we start.')],
+  [BadgeCheck,t('نترجم ونراجع','Translation and review'),t('نطابق الأسماء والأرقام والتواريخ مع الأصل قبل الختم.','We check names, numbers and dates against the original before stamping.')],
+  [Truck,t('استلم الترجمة','Receive your translation'),t('اختر نسخة إلكترونية أو الشحن أو الاستلام من مكتب كفر سعد.','Choose a PDF, shipping or pickup in Kafr Saad.')]
+];
+---
+<Layout {lang} {title} {description} {faq}>
+ <section class="hero">
+  <div class="wrap hero-grid">
+    <div class="headline">
+      <a class="location" href="#contact"><MapPin size={18}/>{t('كفر سعد، دمياط، مصر','Kafr Saad, Damietta, Egypt')}</a>
+      <h1>{t('ترجمة معتمدة','Certified translation')}{' '}<span>{t('للسفارات والشركات','for visas and business')}</span></h1>
+      <p>{t('نترجم شهاداتك وعقودك وتقاريرك ونراجعها قبل الختم. استلم ترجمتك من مكتبنا في دمياط أو اطلبها أونلاين من مصر والعالم العربي.','We translate, check and stamp your certificates, contracts and reports. Pick up in Damietta or order online from anywhere in Egypt and the Arab world.')}</p>
+      <Actions {lang}/>
+      <small><LockKeyhole size={16}/>{t('نؤكد لك السعر وموعد التسليم قبل البدء.','We confirm the price and delivery date before we start.')}</small>
+    </div>
+    <div class="art" aria-hidden="true">
+      <img alt="" width="1350" height="900" src="/images/globe-1350.webp" srcset="/images/globe-720.webp 720w, /images/globe-1350.webp 1350w" sizes="(max-width: 800px) 100vw, (min-width:1530px) 880px, 58vw" fetchpriority="high"/>
+    </div>
+  </div>
+ </section>
+ <section id="why" class="proof" aria-label={t('خدمات مكتب الخياط بالأرقام','Elkhiat at a glance')}>
+  <ul class="wrap">{stats.map(([Icon,title,label])=><li><Icon size={37} strokeWidth={1.6}/><div><strong>{title}</strong><span>{label}</span></div></li>)}</ul>
+ </section>
+ <section id="services" class="section wrap">
+   <div class="section-head">
+    <h2>{t('خدمات الترجمة المعتمدة','Our translation services')}</h2>
+    <p>{t('اختر نوع مستندك لمعرفة ما تحتاج إليه قبل طلب الترجمة.','Choose a service to see what to prepare before ordering.')}</p>
+   </div>
+   <div class="cards">{services.map((s,i)=>{
+      const Icon=icons[i];const item=s[lang];
+      return <article class="card"><div class="icon"><Icon size={28}/></div>
+       <h3><a href={path(lang,'services/'+s.slug)}>{item.label}</a></h3>
+       <p>{item.summary}</p>
+       <div class="card-bottom">
+        <a class="link" href={path(lang,'services/'+s.slug)} aria-label={t('تفاصيل خدمة ','Details of ')+item.label}>{t('التفاصيل','Details')}<Arrow size={18}/></a>
+        <a class="wa-icon" href={whatsapp(lang,item.heading)} aria-label={t('واتساب لخدمة ','WhatsApp for ')+item.label} target="_blank" rel="noopener" data-track="whatsapp" data-loc={s.slug}><WhatsApp/></a>
+       </div>
+      </article>
+   })}</div>
+ </section>
+ <section id="languages" class="language-band">
+  <div class="wrap duo">
+   <div>
+    <h2>{t('اللغات الأكثر طلبًا','Popular languages')}</h2>
+    <p>{t('حدّد اللغة والبلد الذي ستستخدم فيه ترجمتك لنراجع طريقة كتابة الأسماء ومتطلبات الجهة المستلمة.','Tell us your language pair and destination so we can check name spellings and recipient requirements.')}</p>
+    <a class="link" href={path(lang,'languages')}>{t('استكشف لغات الترجمة','Explore language options')}<Arrow size={19}/></a>
+   </div>
+   <ul class="langs">{[['en','English','الإنجليزية'],['de','Deutsch','الألمانية'],['it','Italiano','الإيطالية'],['fr','Français','الفرنسية'],['es','Español','الإسبانية'],['tr','Türkçe','التركية']].map(([code,native,name])=>
+    <li><a href={path(lang,'languages')+'#'+code}><bdi lang={code} dir="ltr">{native}</bdi>{(lang==='ar'||code!=='en')&&<span>{t(name,({de:'German',it:'Italian',fr:'French',es:'Spanish',tr:'Turkish'})[code])}</span>}</a></li>)}</ul>
+  </div>
+ </section>
+ <section class="section wrap" id="steps">
+  <div class="section-head"><h2>{t('كيف تطلب ترجمتك؟','How to order')}</h2></div>
+  <ol class="steps">{steps.map(([Icon,title,detail],i)=><li><Icon size={28}/><h3>{title}</h3><p>{detail}</p></li>)}</ol>
+ </section>
+ <Pricing {lang}/>
+ <Evidence {lang}/>
+ <Faq {lang} {faq}/>
+</Layout>
