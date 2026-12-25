@@ -39,7 +39,9 @@ const schema={'@context':'https://schema.org','@graph':[
 ]};
 const gsc=import.meta.env.PUBLIC_GSC_TOKEN;
 const GA=import.meta.env.PUBLIC_GA_ID || 'G-8TGP3L5Q5L';
-const pixel=import.meta.env.PUBLIC_META_PIXEL_ID||'';
+// Public ID, owned by the site's funded ad account. An empty override disables it.
+const configuredPixel=(import.meta.env.PUBLIC_META_PIXEL_ID ?? '1879355569769661').trim();
+const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
 ---
 <!doctype html>
 <html lang={lang} dir={t('rtl','ltr')}>
@@ -81,19 +83,23 @@ const pixel=import.meta.env.PUBLIC_META_PIXEL_ID||'';
     {page==='privacy'&&<section class="wrap reading analytics-privacy">
       <h2>{t('قياس الزيارات اختياري','Optional website analytics')}</h2>
       <p>{t('إذا سمحت بالقياس، تستخدم إحصاءات Google ملفات تعريف الارتباط لمعرفة مصدر الزيارة والصفحات التي تتصفحها. نقيس النقر على أزرار التواصل وطلب السعر ونجاح إرسال الطلب. لا نرسل حقول النموذج أو المستندات أو رقم الطلب إلى إحصاءات Google.','If you allow analytics, Google Analytics uses cookies to measure traffic sources and pages visited. We count clicks on contact and quote buttons and successful quote requests. We do not send form fields, files or request numbers to Google Analytics.')}</p>
-      <p>{t('يمكنك رفض القياس واستخدام جميع الخدمات. نحفظ اختيارك على هذا المتصفح لمدة ستة أشهر. لتغيير اختيارك، استخدم زر إعدادات القياس أسفل أي صفحة.','All services work if you decline. We remember your choice in this browser for six months. To change it, select Analytics settings in the footer of any page.')}</p>
+      {pixel&&<p>{t('بموافقة منفصلة، يستخدم Meta Pixel ملفات تعريف الارتباط لربط الزيارات وطلبات التسعير الناجحة بالإعلانات وتحسين عرضها. تتلقى Meta عنوان الإنترنت ومعلومات المتصفح ومعرّفات الزيارة والإعلان وعنوان الصفحة المسموح بها. لا نرسل حقول الطلب أو الملف أو رقم الطلب إلى Meta.','With your separate permission, Meta Pixel uses cookies to attribute visits and successful quotes to ads and improve ad delivery. Meta receives your IP address, browser information, visit and ad identifiers and the eligible page URL. We do not send Meta any form fields, documents or request numbers.')} <a href="https://www.facebook.com/privacy/policy/" rel="noreferrer">{t('سياسة خصوصية Meta','Meta privacy policy')}</a></p>}
+      <p>{t('يمكنك رفض القياس واستخدام جميع الخدمات. نحفظ اختيارك على هذا المتصفح لمدة ستة أشهر. لتغيير اختيارك أو سحب الموافقة، استخدم زر إعدادات القياس أسفل أي صفحة.','All services work if you decline. We remember your choice in this browser for six months. To change or withdraw consent, select Analytics settings in the footer of any page.')}</p>
     </section>}
   </main>
   <Footer {lang} {page} {service}/>
   <button hidden id="analytics-options" type="button" aria-controls="analytics-choice">{t('إعدادات القياس','Analytics settings')}</button>
   <aside hidden id="analytics-choice" aria-labelledby="analytics-title" aria-describedby="analytics-info">
     <div>
-      <strong id="analytics-title">{t('هل تسمح بقياس الزيارات؟','Allow website analytics?')}</strong>
-      <p id="analytics-info">{t('نستخدم ملفات تعريف الارتباط من Google Analytics لمعرفة كيف وصلت إلينا وقياس الاهتمام بخدماتنا. لا نشارك بيانات طلبك أو ملفاتك معها.','Google Analytics cookies help us understand how you found us and which services you visit. We never share form fields or files with Analytics.')} <a href={path(lang,'privacy')}>{t('الخصوصية','Privacy')}</a></p>
+      <strong id="analytics-title">{t('اختيارات ملفات تعريف الارتباط','Cookie preferences')}</strong>
+      <p id="analytics-info">{t('القياس اختياري. يمكنك طلب التسعير حتى مع الرفض. لا نشارك بيانات النموذج أو مستنداتك مع أدوات القياس.','Measurement is optional. You can request a quote even if you decline. We never share your form fields or files with measurement tools.')} <a href={path(lang,'privacy')}>{t('الخصوصية','Privacy')}</a></p>
+      <label><input type="checkbox" id="analytics-google" autocomplete="off"/><span>{t('إحصاءات الزيارات ومصادرها باستخدام Google Analytics','Visit and traffic source statistics with Google Analytics')}</span></label>
+      {pixel&&<label><input type="checkbox" id="analytics-meta" autocomplete="off"/><span>{t('قياس الزيارات والطلبات الناجحة لتحسين الإعلانات باستخدام Meta Pixel','Measure visits and successful quotes to improve ads with Meta Pixel')}</span></label>}
     </div>
     <div class="choice-buttons">
-      <button type="button" id="analytics-allow">{t('السماح','Allow')}</button>
-      <button type="button" id="analytics-decline">{t('رفض','Decline')}</button>
+      <button type="button" id="analytics-allow">{t('قبول الكل','Accept all')}</button>
+      <button type="button" id="analytics-decline">{t('رفض الكل','Decline all')}</button>
+      <button type="button" id="analytics-save">{t('حفظ اختياري','Save choices')}</button>
     </div>
   </aside>
   <style is:inline>
@@ -103,7 +109,9 @@ const pixel=import.meta.env.PUBLIC_META_PIXEL_ID||'';
     #analytics-choice strong{font-size:1.04rem}
     #analytics-choice p{margin:.36rem 0 .8rem;color:var(--body)}
     #analytics-choice a{color:var(--teal);text-decoration:underline;font-weight:700}
-    #analytics-choice .choice-buttons{display:flex;gap:.6rem}
+    #analytics-choice label{display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer}
+    #analytics-choice input{flex:none;width:1.15rem;height:1.15rem;accent-color:var(--teal)}
+    #analytics-choice .choice-buttons{display:flex;gap:.4rem;margin-top:.7rem}
     #analytics-choice button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--teal);color:var(--teal);background:#fff;font-weight:800}
     #analytics-choice button:hover,#analytics-choice button:focus-visible{color:white;background:var(--teal)}
     @media(max-width:600px){
@@ -111,25 +119,26 @@ const pixel=import.meta.env.PUBLIC_META_PIXEL_ID||'';
       .has-dock #analytics-choice{bottom:calc(68px + env(safe-area-inset-bottom))}
     }
   </style>
-  <script is:inline define:vars={{GA,canonical,lang,root}}>
+  <script is:inline define:vars={{GA,canonical,lang,root,pixel}}>
     const choice=document.getElementById('analytics-choice');
     const settings=document.getElementById('analytics-options');
     const allow=document.getElementById('analytics-allow');
     const decline=document.getElementById('analytics-decline');
+    const google=document.getElementById('analytics-google');
+    const meta=document.getElementById('analytics-meta');
     const key='elkhiat.analytics.v1';
+    const adsKey='elkhiat.meta.v1';
     const here=new URL(canonical);
     const live=location.origin===root && /^G-[A-Z0-9]+$/.test(GA);
     let loaded=false, permitted=false;
-    function readChoice(){
+    function readChoice(storageKey){
       try{
-        const saved=JSON.parse(localStorage.getItem(key));
-        if(saved?.until>Date.now() && typeof saved.yes==='boolean')return saved.yes;
+        const saved=JSON.parse(localStorage.getItem(storageKey));
+        if(Number.isFinite(saved?.until) && saved.until>Date.now() && typeof saved.yes==='boolean')return saved.yes;
       }catch{}
       return null;
     }
-    function applyChoice(value){
-      choice.hidden=value!==null;
-      settings.setAttribute('aria-expanded',String(!choice.hidden));
+    function applyGoogle(value){
       permitted=live && value===true;
       if(!live)return;
       window['ga-disable-'+GA]=!permitted;
@@ -167,20 +176,87 @@ const pixel=import.meta.env.PUBLIC_META_PIXEL_ID||'';
       script.src='https://www.googletagmanager.com/gtag/js?id='+GA;
       script.async=true;script.referrerPolicy='origin';document.head.append(script);
     }
-    function save(yes){
-      const until=new Date();until.setMonth(until.getMonth()+6);
-      try{localStorage.setItem(key,JSON.stringify({yes,until:until.getTime()}))}catch{}
-      applyChoice(yes);
+    // Meta reads the URL and referrer itself. Never load its SDK on a private
+    // route, an unrecognized query, a service-specific quote or a preview host.
+    const safePages=/^\/(?:en\/)?(?:quote\/|services\/embassy\/)?$/;
+    const campaign={
+      utm_source:/^(facebook|instagram)$/,utm_medium:/^paid_social$/,
+      utm_campaign:/^eg_translation$/,utm_content:/^passport_names$/,
+      fbclid:/^[A-Za-z0-9_-]{12,600}$/
+    };
+    function eligible(url){
+      return url.origin===root && safePages.test(url.pathname) && !url.hash &&
+        Array.from(url.searchParams).every(([k,v])=>Object.hasOwn(campaign,k) && campaign[k].test(v));
+    }
+    function safeForAds(){
+      if(!pixel || window.top!==window || location.pathname!==here.pathname || !eligible(new URL(location.href)))return false;
+      if(!document.referrer)return true;
+      try{
+        const ref=new URL(document.referrer);
+        return ref.origin===root ? eligible(ref) : ref.pathname==='/' && !ref.search && !ref.hash;
+      }catch{return false}
+    }
+    let adsEnabled=false, pageCounted=false;
+    function applyMeta(yes){
+      if(!pixel || location.origin!==root)return;
+      const enable=yes===true && safeForAds();
+      if(!enable){
+        if(adsEnabled)window.fbq('consent','revoke');
+        adsEnabled=false;
+        if(yes!==true){
+          for(const name of ['_fbp','_fbc']){
+            for(const domain of ['','; Domain='+here.hostname]){
+              document.cookie=name+'=; Max-Age=0; Path=/; Secure; SameSite=Lax'+domain;
+            }
+          }
+        }
+        return;
+      }
+      if(adsEnabled)return;
+      if(!window.fbq){
+        const f=window.fbq=window._fbq=function(){
+          if(f.callMethod)f.callMethod.apply(f,arguments);else f.queue.push(arguments);
+        };
+        f.queue=[];f.push=f;f.loaded=true;f.version='2.0';
+        f('set','autoConfig',false,pixel);
+        f('init',pixel);
+        const sdk=document.createElement('script');
+        sdk.src='https://connect.facebook.net/en_US/fbevents.js';
+        sdk.async=true;sdk.referrerPolicy='no-referrer';document.head.append(sdk);
+      }
+      adsEnabled=true;
+      window.fbq('consent','grant');
+      if(!pageCounted){window.fbq('trackSingle',pixel,'PageView');pageCounted=true}
+    }
+    function applyChoice(stats,ads){
+      google.checked=stats===true;
+      if(meta)meta.checked=ads===true;
+      choice.hidden=stats!==null && (!meta || ads!==null);
+      settings.setAttribute('aria-expanded',String(!choice.hidden));
+      applyGoogle(stats);
+      applyMeta(ads);
+    }
+    function refresh(){applyChoice(readChoice(key),readChoice(adsKey))}
+    function save(stats,ads){
+      const date=new Date();date.setMonth(date.getMonth()+6);
+      const until=date.getTime();
+      try{
+        localStorage.setItem(key,JSON.stringify({yes:stats,until}));
+        if(meta)localStorage.setItem(adsKey,JSON.stringify({yes:ads,until}));
+      }catch{}
+      applyChoice(stats,ads);
+      settings.focus({preventScroll:true});
     }
     document.querySelector('#contact .legal')?.prepend(settings);
     settings.hidden=false;
     settings.addEventListener('click',()=>{
-      choice.hidden=false;settings.setAttribute('aria-expanded','true');allow.focus({preventScroll:true});
+      choice.hidden=false;settings.setAttribute('aria-expanded','true');google.focus({preventScroll:true});
     });
-    allow.addEventListener('click',()=>save(true));
-    decline.addEventListener('click',()=>save(false));
-    window.addEventListener('storage',e=>{if(e.key===key || e.key===null)applyChoice(readChoice())});
-    window.addEventListener('pageshow',e=>{if(e.persisted)applyChoice(readChoice())});
+    allow.addEventListener('click',()=>save(true,true));
+    decline.addEventListener('click',()=>save(false,false));
+    document.getElementById('analytics-save').addEventListener('click',()=>save(google.checked,meta?.checked===true));
+    window.addEventListener('storage',e=>{if([key,adsKey,null].includes(e.key))refresh()});
+    window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
     const events={call:'phone_click',whatsapp:'whatsapp_click',email:'email_click',quote_start:'quote_click'};
     document.addEventListener('click',e=>{
       if(!permitted)return;
@@ -188,24 +264,11 @@ const pixel=import.meta.env.PUBLIC_META_PIXEL_ID||'';
       if(Object.hasOwn(events,method))window.gtag('event',events[method],{page_location:canonical});
     });
     document.addEventListener('quote:success',()=>{
-      if(permitted && /\/(?:en\/)?quote\/$/.test(here.pathname))window.gtag('event','generate_lead',{method:'quote',page_location:canonical});
+      if(!/^\/(?:en\/)?quote\/$/.test(here.pathname))return;
+      if(permitted)window.gtag('event','generate_lead',{method:'quote',page_location:canonical});
+      if(adsEnabled && safeForAds())window.fbq('trackSingle',pixel,'Lead');
     });
-    applyChoice(readChoice());
+    refresh();
   </script>
-  {pixel&&<script is:inline define:vars={{pixel}}>
-    // A separate host consent signal is required for the optional advertising pixel.
-    document.addEventListener('analytics:consent',()=>{
-      const load=url=>{const script=document.createElement('script');script.src=url;script.async=true;document.head.append(script)};
-      if(/^\d+$/.test(pixel)){
-        const f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments)};
-        f.queue=[]; f.loaded=true;f.version='2.0'; f('init',pixel);f('track','PageView');load('https://connect.facebook.net/en_US/fbevents.js');
-      }
-      document.addEventListener('click',e=>{let a=e.target.closest('[data-track]');if(!a)return;
-        const method=a.dataset.track,placement=a.dataset.loc;
-        if(method!=='quote_start')window.fbq?.('track','Contact',{method,placement});
-      });
-      document.addEventListener('quote:success',()=>{window.fbq?.('track','Lead')});
-    },{once:true})
-  </script>}
 </body>
 </html>
