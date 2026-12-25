@@ -11,7 +11,7 @@ export const SITE = {
   region: { ar:'دمياط', en:'Damietta' },
   maps: 'https://maps.app.goo.gl/drFTwguk5m9Fayob9',
   latitude: 31.3551628, longitude: 31.6868686,
-  social: ['https://www.facebook.com/ElkhiatTranslate/', 'https://www.instagram.com/elkhiattranslation', 'https://x.com/elkhiat_tl'],
+  social: ['https://www.facebook.com/Translation.Eg/', 'https://www.instagram.com/elkhiattranslation', 'https://x.com/elkhiat_tl'],
   registration: '', taxId: '',
   // Optional redacted image, with all identifiers, metadata, signatures and seals obscured.
   sampleImage: '',
