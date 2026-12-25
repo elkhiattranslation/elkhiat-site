@@ -1,0 +1,82 @@
+// Test the built script without contacting advertising or analytics services.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const root='https://elkhiattranslation.com';
+const source=route=>readFileSync(new URL('../dist'+route+'index.html',import.meta.url),'utf8');
+const yes=JSON.stringify({yes:true,until:Date.now()+60000});
+const gaKey='elkhiat.analytics.v1', adsKey='elkhiat.meta.v1';
+const pixelEnabled=source('/').includes('id="analytics-meta"');
+function visit(path='/quote/',{referrer='',storage=new Map(),preview=false}={}){
+  const location=new URL(path,preview?'https://preview.pages.dev':root);
+  const html=source(location.pathname);
+  const script=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes(adsKey))[1];
+  const el=()=>Object.assign(new EventTarget(),{setAttribute(){},focus(){},prepend(){}});
+  const elements=new Map([...html.matchAll(/id="(analytics-[^"]+)"/g)].map(m=>[m[1],el()]));
+  const elem=name=>elements.get('analytics-'+name);
+  const window=el(),loaded=[],cookies=[];
+  window.top=window;
+  const document=Object.assign(el(),{referrer,querySelector:el,getElementById:id=>elements.get(id),
+    createElement:el,head:{append:tag=>loaded.push(tag.src)}});
+  Object.defineProperty(document,'cookie',{set:value=>cookies.push(value)});
+  const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+  runInNewContext(script,{window,document,URL,URLSearchParams,location,localStorage});
+  const click=name=>elem(name).dispatchEvent(new Event('click'));
+  const lead=()=>document.dispatchEvent(new Event('quote:success'));
+  const events=()=>Array.from(window.fbq?.queue??[],item=>Array.from(item));
+  return {window,loaded,events,elem,cookies,click,lead,storage};
+}
+test('Both languages link the public Facebook profile in the footer and schema',()=>{
+  for(const route of ['/','/en/','/quote/','/en/quote/']){
+    const html=source(route);
+    assert.match(html,/href="https:\/\/www.facebook.com\/Translation.Eg\/"/);
+    assert.match(html,/"sameAs":\["https:\/\/www.facebook.com\/Translation.Eg\/"/);
+  }
+});
+test('Google consent alone never starts Meta. Decline and expired consent keep it off',()=>{
+  const before=visit();
+  assert.deepEqual(before.loaded,[]);
+  before.click('decline');before.lead();
+  assert.deepEqual(before.events(),[]);
+  assert.deepEqual(before.loaded,[]);
+  const v=visit('/quote/',{storage:new Map([[gaKey,yes],[adsKey,'{"yes":true,"until":1}']])});
+  v.lead();
+  assert.equal(v.loaded.length,1);
+  assert.match(v.loaded[0],/googletagmanager/);
+  assert.deepEqual(v.events(),[]);
+  assert.equal(v.elem('choice').hidden,!pixelEnabled);
+  assert.equal(v.window.dataLayer.at(-1)[1],'generate_lead');
+});
+test('Only permitted paths and public campaign parameters can load the SDK',()=>{
+  for(const [path,options] of [['/quote/?service=medical'],['/quote/?email=demo'],['/quote/#private'],
+    ['/services/medical/'],['/services/financial/'],['/services/legal/'],['/privacy/'],
+    ['/quote/',{referrer:root+'/services/medical/'}],['/quote/',{preview:true}]]){
+    const v=visit(path,options);v.click('allow');v.lead();
+    assert.deepEqual(v.events(),[],path);
+  }
+});
+test('Separate Meta permission, no fields, one view, confirmed quotes only, revocation',{skip:!pixelEnabled},()=>{
+  for(const route of ['/','/quote/','/en/quote/']){
+    const v=visit(route+'?utm_source=facebook&utm_medium=paid_social&utm_campaign=eg_translation&utm_content=passport_names&fbclid=abcdef1234567890');
+    v.elem('meta').checked=true;
+    v.click('save');
+    v.click('options');v.click('save');
+    assert.deepEqual(v.loaded,['https://connect.facebook.net/en_US/fbevents.js']);
+    const id=v.events()[1][1];
+    assert.deepEqual(v.events().slice(0,2),[['set','autoConfig',false,id],['init',id]]);
+    const measured=()=>v.events().filter(e=>e[0]==='trackSingle');
+    const expected=[['trackSingle',id,'PageView']];
+    assert.deepEqual(measured(),expected);
+    v.lead();
+    if(route!=='/')expected.push(['trackSingle',id,'Lead']);
+    assert.deepEqual(measured(),expected);
+    v.storage.clear();
+    v.window.dispatchEvent(Object.assign(new Event('storage'),{key:null}));
+    v.lead();
+    assert.deepEqual(measured(),expected);
+    assert.deepEqual(v.events().at(-1),['consent','revoke']);
+    assert.ok(v.cookies.some(c=>c.startsWith('_fbp=; Max-Age=0')));
+  }
+});
