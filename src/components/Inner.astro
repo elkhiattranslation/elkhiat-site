@@ -32,6 +32,7 @@ const breadcrumbs=[
         :<><a href={href}>{label}</a><span aria-hidden="true">/</span></>)}
     </nav>
     <h1>{heading}</h1><p>{intro}</p>
+    {isQuote&&<Actions {lang} loc="quote"/>}
     {service&&<Actions {lang} {service} loc="service"/>}
   </div>
  </div>

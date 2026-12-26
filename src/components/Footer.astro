@@ -37,7 +37,12 @@ const map='https://www.google.com/maps?q='+SITE.latitude+','+SITE.longitude+'&z=
  </div>
 </footer>
 {page!=='quote'&&<nav class="dock" aria-label={labels.quick[lang]}>
-  <a class="btn primary" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc="dock"><FileUp size={18}/>{labels.quote[lang]}</a>
   <a class="btn wa" data-track="whatsapp" data-loc="dock" href={wa}><WhatsApp/>{labels.chat[lang]}</a>
   <a class="btn call" data-track="call" data-loc="dock" href={SITE.tel}><Phone size={17}/>{labels.call[lang]}</a>
+  <a class="btn" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc="dock"><FileUp size={18}/>{labels.quote[lang]}</a>
 </nav>}
+<style>
+ .dock{grid-template-columns:1.2fr .85fr 1fr}
+ .dock .wa{color:white;background:#126343}
+ .dock [data-track="quote_start"]{color:var(--ink);border-color:var(--line)}
+</style>
