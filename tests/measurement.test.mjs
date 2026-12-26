@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 const root='https://elkhiattranslation.com';
 const source=route=>readFileSync(new URL('../dist'+route+'index.html',import.meta.url),'utf8');
 const yes=JSON.stringify({yes:true,until:Date.now()+60000});
-const gaKey='elkhiat.analytics.v1', adsKey='elkhiat.meta.v1';
+const gaKey='elkhiat.analytics.v1', adsKey='elkhiat.meta.v2';
 const pixelEnabled=source('/').includes('id="analytics-meta"');
 function visit(path='/quote/',{referrer='',storage=new Map(),preview=false}={}){
   const location=new URL(path,preview?'https://preview.pages.dev':root);
@@ -24,9 +24,9 @@ function visit(path='/quote/',{referrer='',storage=new Map(),preview=false}={}){
   const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
   runInNewContext(script,{window,document,URL,URLSearchParams,location,localStorage});
   const click=name=>elem(name).dispatchEvent(new Event('click'));
-  const lead=()=>document.dispatchEvent(new Event('quote:success'));
+  const lead=detail=>document.dispatchEvent(new CustomEvent('quote:success',{detail}));
   const events=()=>Array.from(window.fbq?.queue??[],item=>Array.from(item));
-  return {window,loaded,events,elem,cookies,click,lead,storage};
+  return {window,loaded,events,elem,cookies,click,lead,storage,document};
 }
 test('Both languages link the public Facebook profile in the footer and schema',()=>{
   for(const route of ['/','/en/','/quote/','/en/quote/']){
@@ -79,4 +79,39 @@ test('Separate Meta permission, no fields, one view, confirmed quotes only, revo
     assert.deepEqual(v.events().at(-1),['consent','revoke']);
     assert.ok(v.cookies.some(c=>c.startsWith('_fbp=; Max-Age=0')));
   }
+});
+
+test('Quote events share the opaque server measurement ID and exclude medical', {skip:!pixelEnabled},()=>{
+  const v=visit();
+  const detail={metaAllowed:false};
+  v.document.dispatchEvent(new CustomEvent('quote:measurement',{detail}));
+  assert.equal(detail.metaAllowed,false);
+  v.elem('meta').checked=true;v.click('save');
+  v.document.dispatchEvent(new CustomEvent('quote:measurement',{detail}));
+  assert.equal(detail.metaAllowed,true);
+  const eventId='9ce7c930-884f-498e-8589-fd73552c7501';
+  const measured=()=>v.events().filter(e=>e[0]==='trackSingle' && e[2]==='Lead');
+  v.lead({eventId,suppressMeta:true});
+  assert.equal(measured().length,0);
+  v.lead({eventId});
+  assert.equal(measured().length,1);
+  assert.equal(measured()[0][4].eventID,eventId);
+});
+
+
+test('One compact prompt, then persistent choice; detailed settings remain available',()=>{
+  const v=visit();
+  assert.equal(v.elem('choice').hidden,false);
+  assert.deepEqual(v.loaded,[]);
+  v.click('customize');
+  assert.equal(v.elem('details').hidden,false);
+  v.click('decline');
+  assert.equal(v.elem('details').hidden,true);
+  assert.equal(v.elem('choice').hidden,true);
+  assert.equal(visit('/quote/',{storage:v.storage}).elem('choice').hidden,true);
+  v.click('options');
+  assert.equal(v.elem('choice').hidden,false);
+  assert.equal(v.elem('details').hidden,false);
+  v.lead();
+  assert.deepEqual(v.events(),[]);
 });

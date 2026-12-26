@@ -83,29 +83,32 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     {page==='privacy'&&<section class="wrap reading analytics-privacy">
       <h2>{t('قياس الزيارات اختياري','Optional website analytics')}</h2>
       <p>{t('إذا سمحت بالقياس، تستخدم إحصاءات Google ملفات تعريف الارتباط لمعرفة مصدر الزيارة والصفحات التي تتصفحها. نقيس النقر على أزرار التواصل وطلب السعر ونجاح إرسال الطلب. لا نرسل حقول النموذج أو المستندات أو رقم الطلب إلى إحصاءات Google.','If you allow analytics, Google Analytics uses cookies to measure traffic sources and pages visited. We count clicks on contact and quote buttons and successful quote requests. We do not send form fields, files or request numbers to Google Analytics.')}</p>
-      {pixel&&<p>{t('بموافقة منفصلة، يستخدم Meta Pixel ملفات تعريف الارتباط لربط الزيارات وطلبات التسعير الناجحة بالإعلانات وتحسين عرضها. تتلقى Meta عنوان الإنترنت ومعلومات المتصفح ومعرّفات الزيارة والإعلان وعنوان الصفحة المسموح بها. لا نرسل حقول الطلب أو الملف أو رقم الطلب إلى Meta.','With your separate permission, Meta Pixel uses cookies to attribute visits and successful quotes to ads and improve ad delivery. Meta receives your IP address, browser information, visit and ad identifiers and the eligible page URL. We do not send Meta any form fields, documents or request numbers.')} <a href="https://www.facebook.com/privacy/policy/" rel="noreferrer">{t('سياسة خصوصية Meta','Meta privacy policy')}</a></p>}
+      {pixel&&<p>{t('بموافقة منفصلة، يستخدم Meta Pixel ملفات تعريف الارتباط لقياس الزيارات والطلبات الناجحة. عند تفعيل قياس الخادم، قد يرسل الخادم كذلك حدث نجاح الطلب إلى Meta لنفس الغرض. تتلقى Meta عنوان الإنترنت ومعلومات المتصفح ومعرّفات الزيارة والإعلان وعنوان الصفحة المسموح بها. لا نرسل حقول الطلب أو الملف أو رقم الطلب إلى Meta.','With separate permission, Meta Pixel measures visits and successful quotes. If enabled, our server may also send the successful quote event to Meta for the same purpose. Meta receives your IP address, browser information, visit and ad identifiers and the eligible page URL. We do not send Meta any form fields, documents or request numbers.')} <a href="https://www.facebook.com/privacy/policy/" rel="noreferrer">{t('سياسة خصوصية Meta','Meta privacy policy')}</a></p>}
       <p>{t('يمكنك رفض القياس واستخدام جميع الخدمات. نحفظ اختيارك على هذا المتصفح لمدة ستة أشهر. لتغيير اختيارك أو سحب الموافقة، استخدم زر إعدادات القياس أسفل أي صفحة.','All services work if you decline. We remember your choice in this browser for six months. To change or withdraw consent, select Analytics settings in the footer of any page.')}</p>
     </section>}
   </main>
   <Footer {lang} {page} {service}/>
   <button hidden id="analytics-options" type="button" aria-controls="analytics-choice">{t('إعدادات القياس','Analytics settings')}</button>
-  <aside hidden id="analytics-choice" aria-labelledby="analytics-title" aria-describedby="analytics-info">
+  <aside hidden id="analytics-choice" aria-labelledby="analytics-title" aria-describedby="analytics-summary">
     <div>
-      <strong id="analytics-title">{t('اختيارات ملفات تعريف الارتباط','Cookie preferences')}</strong>
-      <p id="analytics-info">{t('القياس اختياري. يمكنك طلب التسعير حتى مع الرفض. لا نشارك بيانات النموذج أو مستنداتك مع أدوات القياس.','Measurement is optional. You can request a quote even if you decline. We never share your form fields or files with measurement tools.')} <a href={path(lang,'privacy')}>{t('الخصوصية','Privacy')}</a></p>
+      <strong id="analytics-title">{t('إعدادات القياس','Measurement settings')}</strong>
+      <p id="analytics-summary">{t('نستخدم القياس لتحسين الموقع والإعلانات. تقدر تكمل طلبك في كل الأحوال.','We use measurement to improve the site and ads. You can continue your request either way.')}</p>
+      <div id="analytics-details" hidden><p id="analytics-info">{t('القياس اختياري. يمكنك طلب التسعير حتى مع الرفض. لا نشارك بيانات النموذج أو مستنداتك مع أدوات القياس.','Measurement is optional. You can request a quote even if you decline. We never share your form fields or files with measurement tools.')} <a href={path(lang,'privacy')}>{t('الخصوصية','Privacy')}</a></p>
       <label><input type="checkbox" id="analytics-google" autocomplete="off"/><span>{t('إحصاءات الزيارات ومصادرها باستخدام Google Analytics','Visit and traffic source statistics with Google Analytics')}</span></label>
-      {pixel&&<label><input type="checkbox" id="analytics-meta" autocomplete="off"/><span>{t('قياس الزيارات والطلبات الناجحة لتحسين الإعلانات باستخدام Meta Pixel','Measure visits and successful quotes to improve ads with Meta Pixel')}</span></label>}
+      {pixel&&<label><input type="checkbox" id="analytics-meta" autocomplete="off"/><span>{t('قياس Meta للزيارات والطلبات من المتصفح، ومن الخادم عند تفعيله','Meta measurement for visits and quotes from the browser, and from the server if enabled')}</span></label>}
+      </div>
     </div>
     <div class="choice-buttons">
       <button type="button" id="analytics-allow">{t('قبول الكل','Accept all')}</button>
       <button type="button" id="analytics-decline">{t('رفض الكل','Decline all')}</button>
-      <button type="button" id="analytics-save">{t('حفظ اختياري','Save choices')}</button>
+      <button type="button" id="analytics-customize" aria-controls="analytics-details" aria-expanded="false">{t('الإعدادات','Settings')}</button>
+      <button hidden type="button" id="analytics-save">{t('حفظ اختياري','Save choices')}</button>
     </div>
   </aside>
   <style is:inline>
     .analytics-privacy{padding-bottom:2rem;margin-top:-1rem}
     #analytics-options{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:0;font-weight:600}
-    #analytics-choice{position:fixed;z-index:12;inset-inline-end:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));width:min(26rem,100% - 2rem);max-height:50vh;overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:1rem 1.15rem;box-shadow:0 5px 32px #0b29432b;font-size:.92rem;line-height:1.6}
+    #analytics-choice{position:fixed;z-index:12;inset-inline-end:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));width:min(26rem,100% - 2rem);max-height:min(45vh,19rem);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:1rem 1.15rem;box-shadow:0 5px 32px #0b29432b;font-size:.92rem;line-height:1.6}
     #analytics-choice strong{font-size:1.04rem}
     #analytics-choice p{margin:.36rem 0 .8rem;color:var(--body)}
     #analytics-choice a{color:var(--teal);text-decoration:underline;font-weight:700}
@@ -115,7 +118,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     #analytics-choice button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--teal);color:var(--teal);background:#fff;font-weight:800}
     #analytics-choice button:hover,#analytics-choice button:focus-visible{color:white;background:var(--teal)}
     @media(max-width:600px){
-      #analytics-choice{inset-inline:.6rem;width:auto;padding:.72rem .88rem;font-size:.85rem}
+      #analytics-choice{inset-inline:.6rem;width:auto;padding:.5rem .7rem;font-size:.85rem}
       .has-dock #analytics-choice{bottom:calc(68px + env(safe-area-inset-bottom))}
     }
   </style>
@@ -125,9 +128,18 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     const allow=document.getElementById('analytics-allow');
     const decline=document.getElementById('analytics-decline');
     const google=document.getElementById('analytics-google');
+    const details=document.getElementById('analytics-details');
+    const customize=document.getElementById('analytics-customize');
+    const saveButton=document.getElementById('analytics-save');
+    function expand(open){
+      details.hidden=!open;
+      saveButton.hidden=!open;
+      customize.hidden=open;
+      customize.setAttribute('aria-expanded',String(open));
+    }
     const meta=document.getElementById('analytics-meta');
     const key='elkhiat.analytics.v1';
-    const adsKey='elkhiat.meta.v1';
+    const adsKey='elkhiat.meta.v2';
     const here=new URL(canonical);
     const live=location.origin===root && /^G-[A-Z0-9]+$/.test(GA);
     let loaded=false, permitted=false;
@@ -245,16 +257,18 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
         if(meta)localStorage.setItem(adsKey,JSON.stringify({yes:ads,until}));
       }catch{}
       applyChoice(stats,ads);
+      expand(false);
       settings.focus({preventScroll:true});
     }
     document.querySelector('#contact .legal')?.prepend(settings);
     settings.hidden=false;
     settings.addEventListener('click',()=>{
-      choice.hidden=false;settings.setAttribute('aria-expanded','true');google.focus({preventScroll:true});
+      choice.hidden=false;expand(true);settings.setAttribute('aria-expanded','true');google.focus({preventScroll:true});
     });
     allow.addEventListener('click',()=>save(true,true));
     decline.addEventListener('click',()=>save(false,false));
-    document.getElementById('analytics-save').addEventListener('click',()=>save(google.checked,meta?.checked===true));
+    customize.addEventListener('click',()=>{expand(true);google.focus({preventScroll:true});});
+    saveButton.addEventListener('click',()=>save(google.checked,meta?.checked===true));
     window.addEventListener('storage',e=>{if([key,adsKey,null].includes(e.key))refresh()});
     window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
     const events={call:'phone_click',whatsapp:'whatsapp_click',email:'email_click',quote_start:'quote_click'};
@@ -263,10 +277,17 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       const method=e.target.closest('a[data-track]')?.dataset.track;
       if(Object.hasOwn(events,method))window.gtag('event',events[method],{page_location:canonical});
     });
-    document.addEventListener('quote:success',()=>{
+    document.addEventListener('quote:measurement',e=>{
+      e.detail.metaAllowed=adsEnabled && readChoice(adsKey)===true && safeForAds();
+    });
+    document.addEventListener('quote:success',e=>{
       if(!/^\/(?:en\/)?quote\/$/.test(here.pathname))return;
       if(permitted)window.gtag('event','generate_lead',{method:'quote',page_location:canonical});
-      if(adsEnabled && safeForAds())window.fbq('trackSingle',pixel,'Lead');
+      if(!e?.detail?.suppressMeta && adsEnabled && readChoice(adsKey)===true && safeForAds()){
+        const id=e?.detail?.eventId;
+        if(typeof id==='string' && /^[0-9a-f-]{36}$/.test(id)) window.fbq('trackSingle',pixel,'Lead',{}, {eventID:id});
+        else window.fbq('trackSingle',pixel,'Lead');
+      }
     });
     refresh();
   </script>
