@@ -166,7 +166,9 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     const here=new URL(canonical);
     const live=location.origin===root && /^G-[A-Z0-9]+$/.test(GA);
     let loaded=false, permitted=false;
+    let storageFailed=false;
     function readChoice(storageKey){
+      if(storageFailed)return false;
       try{
         const saved=JSON.parse(localStorage.getItem(storageKey));
         if(Number.isFinite(saved?.until) && saved.until>Date.now() && typeof saved.yes==='boolean')return saved.yes;
@@ -179,7 +181,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       window['ga-disable-'+GA]=!permitted;
       if(!permitted){
         if(loaded)window.gtag('consent','update',{analytics_storage:'denied'});
-        if(value===false){
+        if(value!==true){
           for(const name of ['_ga','_ga_'+GA.slice(2)]){
             for(const domain of ['','; Domain='+here.hostname]){
               document.cookie=name+'=; Max-Age=0; Path=/; Secure; SameSite=Lax'+domain;
@@ -279,10 +281,19 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       try{
         localStorage.setItem(key,JSON.stringify({yes:stats,until}));
         if(meta)localStorage.setItem(adsKey,JSON.stringify({yes:ads,until}));
-      }catch{}
-      applyChoice(stats,ads);
+      }catch{
+        storageFailed=true;
+        // A failed write must never restore an old grant after a refusal.
+        for(const k of [key,adsKey]){try{localStorage.removeItem(k)}catch{}}
+        applyChoice(false,false);
+        expand(false);
+        return;
+      }
+      storageFailed=false;
+      refresh();
       expand(false);
-      settings.focus({preventScroll:true});
+      if(fromFooter && choice.hidden)settings.focus({preventScroll:true});
+      fromFooter=false;
     }
     document.querySelector('#contact .legal')?.prepend(settings);
     settings.hidden=false;
@@ -303,9 +314,14 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     saveButton.addEventListener('click',()=>save(google.checked,meta?.checked===true));
     window.addEventListener('storage',e=>{if([key,adsKey,null].includes(e.key))refresh()});
     window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+    // Recheck consent when returning to a long-lived tab.
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible' && details.hidden)refresh();
+    });
+    const googleLeads=new Set(), metaLeads=new Set();
     const events={call:'phone_click',whatsapp:'whatsapp_click',email:'email_click',quote_start:'quote_click'};
     document.addEventListener('click',e=>{
-      if(!permitted)return;
+      if(!permitted || readChoice(key)!==true)return;
       const method=e.target.closest('a[data-track]')?.dataset.track;
       if(Object.hasOwn(events,method))window.gtag('event',events[method],{page_location:canonical});
     });
@@ -314,10 +330,15 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     });
     document.addEventListener('quote:success',e=>{
       if(!/^\/(?:en\/)?quote\/$/.test(here.pathname))return;
-      if(permitted)window.gtag('event','generate_lead',{method:'quote',page_location:canonical});
-      if(!e?.detail?.suppressMeta && adsEnabled && readChoice(adsKey)===true && safeForAds()){
-        const id=e?.detail?.eventId;
-        if(typeof id==='string' && /^[0-9a-f-]{36}$/.test(id)) window.fbq('trackSingle',pixel,'Lead',{}, {eventID:id});
+      const id=e?.detail?.eventId;
+      const hasId=typeof id==='string' && /^[0-9a-f-]{36}$/.test(id);
+      if(permitted && readChoice(key)===true && !googleLeads.has(id)){
+        if(hasId)googleLeads.add(id);
+        window.gtag('event','generate_lead',{method:'quote',page_location:canonical});
+      }
+      if(!metaLeads.has(id) && !e?.detail?.suppressMeta && adsEnabled && readChoice(adsKey)===true && safeForAds()){
+        if(hasId)metaLeads.add(id);
+        if(hasId) window.fbq('trackSingle',pixel,'Lead',{}, {eventID:id});
         else window.fbq('trackSingle',pixel,'Lead');
       }
     });
