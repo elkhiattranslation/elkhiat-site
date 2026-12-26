@@ -47,12 +47,12 @@ export const marketing = {
       en: "We protect your information from receipt to delivery",
     },
     send: {
-      ar: "أرسل مستندك",
-      en: "Send your document",
+      ar: "حدّد طلبك",
+      en: "Tell us what you need",
     },
     sendDetail: {
-      ar: "ارفع نسخة واضحة وحدد اللغة والجهة التي ستتسلم الترجمة.",
-      en: "Upload a clear copy and tell us the language and receiving authority.",
+      ar: "اتصل أو راسلنا بنوع المستند واللغة والجهة المستلمة. يمكنك أيضًا استخدام نموذج التسعير.",
+      en: "Call or message us with the document type, language and recipient. You can also use the quote form.",
     },
     quote: {
       ar: "راجع عرض السعر",
@@ -91,12 +91,12 @@ export const marketing = {
       en: "for visas and business",
     },
     intro: {
-      ar: "أرسل مستندك وحدّد جهة التقديم. نراجع شروطها ونُنجز ترجمتك خلال 24 ساعة في أيام العمل الرسمية.",
-      en: "Tell us where you’re applying. We check the requirements and complete your translation within 24 hours on working days.",
+      ar: "أخبرنا بنوع المستند واللغة وجهة التقديم على واتساب أو بالتليفون. نراجع متطلبات الجهة ونؤكد السعر وموعد التسليم قبل البدء.",
+      en: "Call or message us with your document type, target language and recipient. We check their requirements and confirm the price and delivery date before we start.",
     },
     assurance: {
-      ar: "نؤكد لك السعر وموعد التسليم قبل البدء.",
-      en: "We confirm the price and delivery date before we start.",
+      ar: "ترجمتك خلال 24 ساعة في أيام العمل الرسمية.",
+      en: "Ready within 24 hours on working days.",
     },
     why: {
       ar: "لماذا تختار الخياط؟",
@@ -141,12 +141,12 @@ export const marketing = {
   },
   Actions: {
     quote: {
-      ar: "اطلب عرض سعر",
-      en: "Get a quote",
+      ar: "أو استخدم نموذج التسعير",
+      en: "Or use the quote form",
     },
     whatsapp: {
-      ar: "تواصل عبر واتساب",
-      en: "Chat on WhatsApp",
+      ar: "راسلنا واتساب",
+      en: "WhatsApp",
     },
   },
   Evidence: {
@@ -211,12 +211,12 @@ export const marketing = {
       en: "For illustration only. Invalid for official use.",
     },
     experiences: {
-      ar: "آراء العملاء وتجاربهم",
-      en: "Client experiences",
+      ar: "ما الذي نراجعه في مستنداتك؟",
+      en: "What do we check in your documents?",
     },
     experiencesIntro: {
-      ar: "نحدّث هذا القسم بمراجعات موثّقة من خرائط جوجل بعد موافقة أصحابها. نعرض أمثلة للطلبات في الفئات التي لم تُنشر لها مراجعات بعد.",
-      en: "We add verified Google Maps reviews with the authors’ permission. Categories without published reviews show examples of typical requests.",
+      ar: "أمثلة على تفاصيل نطابقها مع الأصل قبل تسليم الترجمة.",
+      en: "Examples of details we check against the original before delivery.",
     },
     source: {
       ar: "المراجعة الأصلية",
@@ -399,8 +399,8 @@ export const marketing = {
   },
   Footer: {
     heading: {
-      ar: "تواصل مع مكتب الخياط",
-      en: "Contact Elkhiat",
+      ar: "تواصل مع الخياط من أي محافظة في مصر",
+      en: "Contact Elkhiat from anywhere in Egypt",
     },
     hours: {
       ar: "السبت إلى الخميس، من 8 صباحًا إلى 4 مساءً",
@@ -903,8 +903,8 @@ export const info={
     {q:'What if I cannot find my language?',a:'Enter the target language on the quote form and note the source language in the comments. We will confirm availability and turnaround.'}]}
  },
  quote:{
-  ar:{title:'اطلب عرض سعر للترجمة المعتمدة في مصر | الخياط',heading:'اطلب عرض سعر للترجمة',description:'ارفع مستندك من أي محافظة في مصر. حدّد اللغة المطلوبة واترك رقم واتساب أو هاتف لنتواصل معك بالسعر وموعد تسليم الترجمة.',intro:'أرسل نسخة واضحة من المستند. سنراجع التفاصيل ونرد عليك بالسعر والموعد قبل بدء الترجمة.'},
-  en:{title:'Request a Certified Translation Quote in Egypt | Elkhiat',heading:'Request a translation quote',description:'Upload a PDF or photo from anywhere in Egypt. Include your WhatsApp or phone number so we can confirm the translation price and delivery date.',intro:'Send us a clear copy of your document. We’ll review it and confirm the price and delivery date before we begin.'}
+  ar:{title:'اطلب عرض سعر للترجمة المعتمدة في مصر | الخياط',heading:'اطلب عرض سعر للترجمة',description:'ارفع مستندك من أي محافظة في مصر. حدّد اللغة المطلوبة واترك رقم واتساب أو هاتف لنتواصل معك بالسعر وموعد تسليم الترجمة.',intro:'للاستفسار عن السعر والموعد، اتصل بنا أو راسلنا مباشرة. وإذا فضّلت إرسال المستند للمراجعة، استخدم النموذج أدناه.'},
+  en:{title:'Request a Certified Translation Quote in Egypt | Elkhiat',heading:'Request a translation quote',description:'Upload a PDF or photo from anywhere in Egypt. Include your WhatsApp or phone number so we can confirm the translation price and delivery date.',intro:'Call or message us for pricing and timing. If you prefer to send your document for review, use the form below.'}
  },
  privacy:{
   ar:{title:'خصوصية مستندات الترجمة وطلبات التسعير | الخياط',heading:'خصوصية طلبات الترجمة',description:'تعرف على البيانات التي يستقبلها مكتب الخياط عند طلب عرض سعر للترجمة، وكيف تطلب مراجعة بياناتك أو حذفها.',intro:'نستخدم المعلومات التي ترسلها لمراجعة طلبك وتحديد التكلفة والموعد والتواصل معك.',sections:[
