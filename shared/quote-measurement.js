@@ -60,7 +60,8 @@ export async function sendMetaLead(env, event, transport = fetch) {
   if (!event) return false;
   try {
     const response = await transport(`https://graph.facebook.com/${env.META_GRAPH_VERSION}/${DATASET}/events`, {
-      method: 'POST', headers: { Authorization: `Bearer ${env.META_CAPI_TOKEN}`, 'Content-Type': 'application/json' },
+      method: 'POST', redirect: 'manual',
+      headers: { Authorization: `Bearer ${env.META_CAPI_TOKEN}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ data: [event], ...(env.META_CAPI_TEST_CODE ? { test_event_code: env.META_CAPI_TEST_CODE } : {}) }),
       signal: AbortSignal.timeout(3000)
     });
