@@ -148,3 +148,19 @@ test('One compact prompt, then persistent choice; detailed settings remain avail
   v.lead();
   assert.deepEqual(v.events(),[]);
 });
+
+test('A repeated success notification counts once per quote and consent is rechecked',()=>{
+  for(const path of ['/quote/','/en/quote/']){
+    const v=visit(path);
+    v.click('allow');
+    const eventId='9ce7c930-884f-498e-8589-fd73552c7501';
+    v.lead({eventId});v.lead({eventId});
+    const leads=()=>v.window.dataLayer.filter(x=>x[1]==='generate_lead').length;
+    assert.equal(leads(),1);
+    if(pixelEnabled)assert.equal(v.events().filter(x=>x[2]==='Lead').length,1);
+    v.storage.clear();
+    v.lead({eventId:'9ce7c930-884f-498e-8589-fd73552c7502'});
+    assert.equal(leads(),1);
+    if(pixelEnabled)assert.equal(v.events().filter(x=>x[2]==='Lead').length,1);
+  }
+});
