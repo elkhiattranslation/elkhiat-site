@@ -1,10 +1,11 @@
 ---
-import {copy} from '../config';
+import {marketing} from '../marketing.mjs';
 import {Plus} from '@lucide/astro';
 const {lang,faq}=Astro.props;
-const t=copy(lang);
+const labels=marketing.Faq;
+
 ---
 {faq?.length>0&&<section class="section wrap faq" id="faq">
-  <h2>{t('الأسئلة الشائعة','Frequently asked questions')}</h2>
+  <h2>{labels.heading[lang]}</h2>
   {faq.map(({q,a})=><details><summary>{q}<Plus size={20} aria-hidden="true"/></summary><p>{a}</p></details>)}
 </section>}

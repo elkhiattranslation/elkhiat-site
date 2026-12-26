@@ -1,4 +1,5 @@
 ---
+import {marketing} from '../marketing.mjs';
 import { MapPin, FileCheck2, Clock3, ShieldCheck, Landmark, Scale, GraduationCap, Stethoscope, ChartNoAxesCombined, ArrowLeft, ArrowRight, LockKeyhole, FileUp, BadgeCheck, Truck, ClipboardList } from '@lucide/astro';
 import { copy,path,whatsapp,homeFAQs } from '../config';
 import { services } from '../services.mjs';
@@ -9,47 +10,48 @@ import Faq from './Faq.astro';
 import Pricing from './Pricing.astro';
 import Evidence from './Evidence.astro';
 const {lang}=Astro.props;
+const labels=marketing.Home;
 const t=copy(lang);
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 const icons=[Landmark,Scale,GraduationCap,Stethoscope,ChartNoAxesCombined];
-const title=t('الخياط للترجمة المعتمدة | نخدم جميع محافظات مصر','Certified Translation Services Across Egypt | Elkhiat');
-const description=t('اطلب ترجمة معتمدة للسفارات والشركات في جميع محافظات مصر. نترجم أغلب الوثائق الرسمية خلال 24 ساعة ونراجع الأسماء والأرقام قبل الختم. ارفع مستندك لطلب عرض سعر.','Get certified translations for visas, study and business across Egypt. Most official documents are ready within 24 hours. Upload your file for a private quote.');
+const title=labels.title[lang];
+const description=labels.description[lang];
 const faq=homeFAQs[lang];
 const benefits=[
-  [Clock3,t('ترجمة خلال 24 ساعة','Ready in 24 hours'),t('لأغلب الوثائق الرسمية','For most official documents')],
-  [Landmark,t('تقبلها معظم السفارات','Accepted by most embassies'),t('بمعظم اللغات وفق شروط كل سفارة','In most languages, subject to embassy requirements')],
-  [FileCheck2,t('مراجعة قبل الختم','Checked before stamping'),t('نطابق الأسماء والأرقام مع الأصل','We verify names and numbers against the original')],
-  [ShieldCheck,t('خصوصية مستنداتك','Private quotes'),t('ملفات طلبك لفريق التسعير فقط','Only our pricing team can access your quote files')]
+  [Clock3,labels.time[lang],labels.timeDetail[lang]],
+  [Landmark,labels.acceptance[lang],labels.acceptanceDetail[lang]],
+  [FileCheck2,labels.review[lang],labels.reviewDetail[lang]],
+  [ShieldCheck,labels.privacy[lang],labels.privacyDetail[lang]]
 ];
 const steps=[
-  [FileUp,t('أرسل مستندك','Send your document'),t('ارفع نسخة واضحة وحدد اللغة والجهة التي ستتسلم الترجمة.','Upload a clear copy and tell us the language and receiving authority.')],
-  [ClipboardList,t('راجع عرض السعر','Review the quote'),t('نوضح التكلفة وموعد التسليم لتوافق عليهما قبل البدء.','We confirm the price and turnaround for your approval before we start.')],
-  [BadgeCheck,t('نترجم ونراجع','Translation and review'),t('نطابق الأسماء والأرقام والتواريخ مع الأصل قبل الختم.','We check names, numbers and dates against the original before stamping.')],
-  [Truck,t('استلم الترجمة','Receive your translation'),t('اختر نسخة إلكترونية أو اطلب الشحن أو استلم الترجمة من المكتب.','Choose a PDF, shipping or office pickup.')]
+  [FileUp,labels.send[lang],labels.sendDetail[lang]],
+  [ClipboardList,labels.quote[lang],labels.quoteDetail[lang]],
+  [BadgeCheck,labels.translate[lang],labels.translateDetail[lang]],
+  [Truck,labels.receive[lang],labels.receiveDetail[lang]]
 ];
 ---
 <Layout {lang} {title} {description} {faq}>
  <section class="hero">
   <div class="wrap hero-grid">
     <div class="headline">
-      <a class="location" href="#contact"><MapPin size={18}/>{t('نخدم جميع محافظات مصر','Serving all of Egypt')}</a>
-      <h1>{t('ترجمة معتمدة','Certified translation')}{' '}<span>{t('للسفارات والشركات','for visas and business')}</span></h1>
-      <p>{t('أرسل مستندك وحدّد جهة التقديم. نراجع متطلباتها ونترجم أغلب الوثائق الرسمية خلال 24 ساعة.','Tell us where you’re applying. We check the requirements and translate most official documents within 24 hours.')}</p>
+      <a class="location" href="#contact"><MapPin size={18}/>{labels.coverage[lang]}</a>
+      <h1>{labels.heading[lang]}{' '}<span>{labels.audience[lang]}</span></h1>
+      <p>{labels.intro[lang]}</p>
       <Actions {lang}/>
-      <small><LockKeyhole size={16}/>{t('نؤكد لك السعر وموعد التسليم قبل البدء.','We confirm the price and delivery date before we start.')}</small>
+      <small><LockKeyhole size={16}/>{labels.assurance[lang]}</small>
     </div>
     <div class="art" aria-hidden="true">
       <img alt="" width="1350" height="900" src="/images/globe-1350.webp" srcset="/images/globe-720.webp 720w, /images/globe-1350.webp 1350w" sizes="(max-width: 800px) 100vw, (min-width:1530px) 880px, 58vw" fetchpriority="high"/>
     </div>
   </div>
  </section>
- <section id="why" class="proof" aria-label={t('لماذا تختار الخياط؟','Why choose Elkhiat?')}>
+ <section id="why" class="proof" aria-label={labels.why[lang]}>
   <ul class="wrap">{benefits.map(([Icon,title,label])=><li><Icon size={37} strokeWidth={1.6}/><div><strong>{title}</strong><span>{label}</span></div></li>)}</ul>
  </section>
  <section id="services" class="section wrap">
    <div class="section-head">
-    <h2>{t('خدمات الترجمة المعتمدة','Our translation services')}</h2>
-    <p>{t('اختر نوع مستندك لمعرفة ما تحتاج إليه قبل طلب الترجمة.','Choose a service to see what to prepare before ordering.')}</p>
+    <h2>{labels.services[lang]}</h2>
+    <p>{labels.servicesIntro[lang]}</p>
    </div>
    <div class="cards">{services.map((s,i)=>{
       const Icon=icons[i];const item=s[lang];
@@ -57,8 +59,8 @@ const steps=[
        <h3><a href={path(lang,'services/'+s.slug)}>{item.label}</a></h3>
        <p>{item.summary}</p>
        <div class="card-bottom">
-        <a class="link" href={path(lang,'services/'+s.slug)} aria-label={t('تفاصيل خدمة ','Details of ')+item.label}>{t('التفاصيل','Details')}<Arrow size={18}/></a>
-        <a class="wa-icon" href={whatsapp(lang,item.heading)} aria-label={t('واتساب لخدمة ','WhatsApp for ')+item.label} target="_blank" rel="noopener" data-track="whatsapp" data-loc={s.slug}><WhatsApp/></a>
+        <a class="link" href={path(lang,'services/'+s.slug)} aria-label={labels.detailsOf[lang]+item.label}>{labels.details[lang]}<Arrow size={18}/></a>
+        <a class="wa-icon" href={whatsapp(lang,item.heading)} aria-label={labels.whatsappFor[lang]+item.label} target="_blank" rel="noopener" data-track="whatsapp" data-loc={s.slug}><WhatsApp/></a>
        </div>
       </article>
    })}</div>
@@ -66,16 +68,16 @@ const steps=[
  <section id="languages" class="language-band">
   <div class="wrap duo">
    <div>
-    <h2>{t('اللغات الأكثر طلبًا','Popular languages')}</h2>
-    <p>{t('حدّد اللغة والبلد الذي ستستخدم فيه ترجمتك لنراجع طريقة كتابة الأسماء ومتطلبات الجهة المستلمة.','Tell us your language pair and destination so we can check name spellings and recipient requirements.')}</p>
-    <a class="link" href={path(lang,'languages')}>{t('استكشف لغات الترجمة','Explore language options')}<Arrow size={19}/></a>
+    <h2>{labels.languages[lang]}</h2>
+    <p>{labels.languagesIntro[lang]}</p>
+    <a class="link" href={path(lang,'languages')}>{labels.explore[lang]}<Arrow size={19}/></a>
    </div>
    <ul class="langs">{[['en','English','الإنجليزية'],['de','Deutsch','الألمانية'],['it','Italiano','الإيطالية'],['fr','Français','الفرنسية'],['es','Español','الإسبانية'],['tr','Türkçe','التركية']].map(([code,native,name])=>
     <li><a href={path(lang,'languages')+'#'+code}><bdi lang={code} dir="ltr">{native}</bdi>{(lang==='ar'||code!=='en')&&<span>{t(name,({de:'German',it:'Italian',fr:'French',es:'Spanish',tr:'Turkish'})[code])}</span>}</a></li>)}</ul>
   </div>
  </section>
  <section class="section wrap" id="steps">
-  <div class="section-head"><h2>{t('كيف تطلب ترجمتك؟','How to order')}</h2></div>
+  <div class="section-head"><h2>{labels.steps[lang]}</h2></div>
   <ol class="steps">{steps.map(([Icon,title,detail],i)=><li><Icon size={28}/><h3>{title}</h3><p>{detail}</p></li>)}</ol>
  </section>
  <Pricing {lang}/>
