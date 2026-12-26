@@ -1,7 +1,9 @@
 import { MAX_FILE_BYTES, extension, normalizePhone, isValidEmail, validateFile } from '../../shared/quote.js';
 
+import { quoteAttempt, saveQuoteOnce, buildMetaLead, sendMetaLead } from '../../shared/quote-measurement.js';
+
 const MAX_BODY = MAX_FILE_BYTES + 64 * 1024;
-const fields = new Set(['name', 'phone', 'email', 'contact', 'service', 'target', 'notes', 'lang', 'consent', 'website', 'document']);
+const fields = new Set(['name', 'phone', 'email', 'contact', 'service', 'target', 'notes', 'lang', 'consent', 'website', 'document', 'attempt', 'meta_measurement']);
 const services = new Map([
   ['embassy', 'السفارات'], ['legal', 'القانونية'], ['academic', 'الأكاديمية'],
   ['medical', 'الطبية'], ['financial', 'المالية'], ['other', 'أخرى']
@@ -125,26 +127,32 @@ async function receiveQuote({ request, env, waitUntil }) {
   const error = await validateFile(data.document);
   if (error) return fail(error, error === 'file_size' ? 413 : 400);
 
-  const id = crypto.randomUUID();
-  const date = new Date();
+  const attempt = quoteAttempt(data.attempt);
+  if (!attempt) return fail('attempt');
+  const { id, date, onlyIf } = attempt;
   const key = 'quotes/' + date.toISOString().slice(0, 10) + '/' + id + '.tar';
+  let saved;
   try {
     const bundle = archive(id, date, data, data.document);
-    const stored = await env.QUOTES.put(key, await bundle.arrayBuffer(), {
-      httpMetadata: {
-        contentType: 'application/x-tar',
-        contentDisposition: 'attachment; filename="' + id + '.tar"',
-        cacheControl: 'private, no-store'
-      }
-    });
-    if (!stored) return fail('unavailable', 503);
+    saved = await saveQuoteOnce(env.QUOTES, key, await bundle.arrayBuffer(), {
+      contentType: 'application/x-tar',
+      contentDisposition: 'attachment; filename="' + id + '.tar"',
+      cacheControl: 'private, no-store'
+    }, onlyIf);
+    if (!saved) return fail('unavailable', 503);
   } catch {
     return fail('unavailable', 503);
   }
+  // Replays return the first receipt without another notification or conversion.
+  if (!saved.fresh) return reply(201, { ok: true, id, replay: true });
+  const event = onlyIf && data.service !== 'medical' ? buildMetaLead({ request, env, consent: data.meta_measurement, eventId: saved.eventId }) : null;
+  if (event) waitUntil(sendMetaLead(env, event).then(ok => {
+    if (!ok) console.warn('Meta lead delivery unavailable');
+  }));
   if (env.RESEND_API_KEY && env.QUOTE_FROM && env.QUOTE_TO) {
     waitUntil(notify(env, key));
   }
-  return reply(201, { ok: true, id });
+  return reply(201, { ok: true, id, ...(onlyIf ? { eventId: saved.eventId } : {}) });
 }
 
 // A regular browser form submission (including when JavaScript is disabled)

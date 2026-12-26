@@ -109,6 +109,7 @@ const ar = lang === 'ar';
     };
     chooseService();
     const messages = {
+      attempt: ar ? 'انتهت مهلة المحاولة السابقة. اتصل بالمكتب لتأكيد الاستلام قبل إعادة الإرسال.' : 'The previous attempt expired. Contact the office to confirm receipt before resubmitting.',
       name: ar ? 'اكتب اسمك.' : 'Enter your name.',
       phone: ar ? 'أدخل رقم واتساب أو هاتف صحيحًا. رقم المحمول المصري يتكوّن من ١١ رقمًا.' : 'Enter a valid WhatsApp or phone number. Egyptian mobile numbers have 11 digits.',
       email: ar ? 'صحّح البريد الإلكتروني أو اترك الخانة فارغة.' : 'Enter a valid email address or leave this field blank.',
@@ -181,6 +182,10 @@ const ar = lang === 'ar';
       }
     });
 
+    // An unchanged form reuses its attempt after a timeout or lost response.
+    let attempt = '';
+    for (const type of ['input', 'change']) form.addEventListener(type, () => { attempt = ''; });
+    row.querySelector('button')!.addEventListener('click', () => { attempt = ''; });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (controls.disabled) return;
@@ -202,6 +207,13 @@ const ar = lang === 'ar';
       try {
         problem = await validateFile(data.get('document')) ?? '';
         if (!problem) {
+          if (typeof crypto.randomUUID === 'function') {
+            attempt ||= Date.now() + '.' + crypto.randomUUID();
+            data.set('attempt', attempt);
+            const measurement = { metaAllowed: false };
+            document.dispatchEvent(new CustomEvent('quote:measurement', { detail: measurement }));
+            if (measurement.metaAllowed && value('service') !== 'medical') data.set('meta_measurement', 'yes');
+          }
           const response = await fetch(form.action, {
             method: 'POST', body: data, mode: 'same-origin', redirect: 'error', signal: abort.signal,
             headers: {Accept:'application/json'}
@@ -214,7 +226,8 @@ const ar = lang === 'ar';
             receipt.querySelector('bdi')!.textContent = result.id;
             receipt.hidden = false;
             receipt.focus();
-            document.dispatchEvent(new Event('quote:success'));
+            attempt = '';
+            if (!result.replay) document.dispatchEvent(new CustomEvent('quote:success', { detail: { eventId: result.eventId, suppressMeta: value('service') === 'medical' } }));
           } else {
             problem = typeof result.code === 'string' && result.code ? result.code : 'unavailable';
           }
