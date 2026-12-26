@@ -198,7 +198,8 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     };
     function eligible(url){
       return url.origin===root && safePages.test(url.pathname) && !url.hash &&
-        Array.from(url.searchParams).every(([k,v])=>Object.hasOwn(campaign,k) && campaign[k].test(v));
+        Array.from(url.searchParams).every(([k,v])=>Object.hasOwn(campaign,k) &&
+          url.searchParams.getAll(k).length===1 && campaign[k].test(v));
     }
     function safeForAds(){
       if(!pixel || window.top!==window || location.pathname!==here.pathname || !eligible(new URL(location.href)))return false;
