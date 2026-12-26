@@ -75,10 +75,11 @@ test('Only the footer address and the matching business address mention the offi
 test('Bilingual service promises replace document and language counts', () => {
   for (const {path} of pages) {
     assert.doesNotMatch(decode(load(path)),/15[,٬]?000\+?|100\+? (?:لغة|languages)/i,path);
+    assert.doesNotMatch(decode(load(path)),/معظم السفارات|أغلب الوثائق الرسمية|غالبًا خلال 24 ساعة|لفريق التسعير فقط|most embassies|most official documents|usually within 24 hours|only our pricing team/i,path);
   }
   for (const [home,phrases] of [
-    ['/', ['24 ساعة','لأغلب الوثائق الرسمية','معظم السفارات','معظم اللغات','خصوصية مستنداتك','نطابق الأسماء والأرقام']],
-    ['/en/', ['24 hours','most official documents','most embassies','most languages','Private quotes','verify names and numbers']]
+    ['/', ['خلال 24 ساعة','في أيام العمل الرسمية','نعرف شروط سفارتك','لا نبدأ الترجمة إلا بعد التأكد من قبولها لاعتمادنا','خصوصية مستنداتك','من الاستلام حتى التسليم','دقّة حتى آخر حرف','مع الأصل قبل الختم']],
+    ['/en/', ['within 24 hours','On working days','We start only after confirming your embassy accepts our certification','Your documents stay private','We check every word against the original']]
   ]) {
     const benefits=visible(load(home).match(/<section\b[^>]*id="why"[^>]*>(.*?)<\/section>/s)[1]);
     for (const text of phrases) assert.ok(benefits.includes(text),text);
