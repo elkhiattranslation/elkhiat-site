@@ -1,5 +1,5 @@
 ---
-import { MapPin, Globe2, Files, Clock3, ShieldCheck, Landmark, Scale, GraduationCap, Stethoscope, ChartNoAxesCombined, ArrowLeft, ArrowRight, LockKeyhole, FileUp, BadgeCheck, Truck, ClipboardList } from '@lucide/astro';
+import { MapPin, FileCheck2, Clock3, ShieldCheck, Landmark, Scale, GraduationCap, Stethoscope, ChartNoAxesCombined, ArrowLeft, ArrowRight, LockKeyhole, FileUp, BadgeCheck, Truck, ClipboardList } from '@lucide/astro';
 import { copy,path,whatsapp,homeFAQs } from '../config';
 import { services } from '../services.mjs';
 import Layout from '../layouts/Layout.astro';
@@ -12,29 +12,29 @@ const {lang}=Astro.props;
 const t=copy(lang);
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 const icons=[Landmark,Scale,GraduationCap,Stethoscope,ChartNoAxesCombined];
-const title=t('مكتب ترجمة معتمدة في دمياط، مصر | الخياط للترجمة المعتمدة','Certified Translation in Damietta, Egypt | Elkhiat');
-const description=t('ترجمة معتمدة للسفارات والشركات والأفراد من مكتب الخياط في كفر سعد بدمياط. ارفع مستندك لمعرفة السعر وموعد التسليم، واستلم الترجمة في مصر أو أونلاين.','Certified translations for visas, study and business in Kafr Saad, Damietta, Egypt. Upload a document for pricing and choose online delivery or office pickup.');
+const title=t('الخياط للترجمة المعتمدة | نخدم جميع محافظات مصر','Certified Translation Services Across Egypt | Elkhiat');
+const description=t('اطلب ترجمة معتمدة للسفارات والشركات في جميع محافظات مصر. نترجم أغلب الوثائق الرسمية خلال 24 ساعة ونراجع الأسماء والأرقام قبل الختم. ارفع مستندك لطلب عرض سعر.','Get certified translations for visas, study and business across Egypt. Most official documents are ready within 24 hours. Upload your file for a private quote.');
 const faq=homeFAQs[lang];
-const stats=[
-  [Files,t('أكثر من 15,000','15,000+'),t('وثيقة مترجمة ومعتمدة','Certified translations')],
-  [Globe2,t('أكثر من 100 لغة','100+ languages'),t('من العربية وإليها','To and from Arabic')],
-  [Clock3,t('خلال 24 ساعة','Within 24 hours'),t('لأغلب الوثائق الرسمية','For most certificates')],
-  [ShieldCheck,t('حماية الخصوصية','Private handling'),t('تخزين خاص للمستندات','Private file storage')]
+const benefits=[
+  [Clock3,t('ترجمة خلال 24 ساعة','Ready in 24 hours'),t('لأغلب الوثائق الرسمية','For most official documents')],
+  [Landmark,t('تقبلها معظم السفارات','Accepted by most embassies'),t('بمعظم اللغات وفق شروط كل سفارة','In most languages, subject to embassy requirements')],
+  [FileCheck2,t('مراجعة قبل الختم','Checked before stamping'),t('نطابق الأسماء والأرقام مع الأصل','We verify names and numbers against the original')],
+  [ShieldCheck,t('خصوصية مستنداتك','Private quotes'),t('ملفات طلبك لفريق التسعير فقط','Only our pricing team can access your quote files')]
 ];
 const steps=[
   [FileUp,t('أرسل مستندك','Send your document'),t('ارفع نسخة واضحة وحدد اللغة والجهة التي ستتسلم الترجمة.','Upload a clear copy and tell us the language and receiving authority.')],
   [ClipboardList,t('راجع عرض السعر','Review the quote'),t('نوضح التكلفة وموعد التسليم لتوافق عليهما قبل البدء.','We confirm the price and turnaround for your approval before we start.')],
   [BadgeCheck,t('نترجم ونراجع','Translation and review'),t('نطابق الأسماء والأرقام والتواريخ مع الأصل قبل الختم.','We check names, numbers and dates against the original before stamping.')],
-  [Truck,t('استلم الترجمة','Receive your translation'),t('اختر نسخة إلكترونية أو الشحن أو الاستلام من مكتب كفر سعد.','Choose a PDF, shipping or pickup in Kafr Saad.')]
+  [Truck,t('استلم الترجمة','Receive your translation'),t('اختر نسخة إلكترونية أو اطلب الشحن أو استلم الترجمة من المكتب.','Choose a PDF, shipping or office pickup.')]
 ];
 ---
 <Layout {lang} {title} {description} {faq}>
  <section class="hero">
   <div class="wrap hero-grid">
     <div class="headline">
-      <a class="location" href="#contact"><MapPin size={18}/>{t('كفر سعد، دمياط، مصر','Kafr Saad, Damietta, Egypt')}</a>
+      <a class="location" href="#contact"><MapPin size={18}/>{t('نخدم جميع محافظات مصر','Serving all of Egypt')}</a>
       <h1>{t('ترجمة معتمدة','Certified translation')}{' '}<span>{t('للسفارات والشركات','for visas and business')}</span></h1>
-      <p>{t('نترجم شهاداتك وعقودك وتقاريرك ونراجعها قبل الختم. استلم ترجمتك من مكتبنا في دمياط أو اطلبها أونلاين من مصر والعالم العربي.','We translate, check and stamp your certificates, contracts and reports. Pick up in Damietta or order online from anywhere in Egypt and the Arab world.')}</p>
+      <p>{t('أرسل مستندك وحدّد جهة التقديم. نراجع متطلباتها ونترجم أغلب الوثائق الرسمية خلال 24 ساعة.','Tell us where you’re applying. We check the requirements and translate most official documents within 24 hours.')}</p>
       <Actions {lang}/>
       <small><LockKeyhole size={16}/>{t('نؤكد لك السعر وموعد التسليم قبل البدء.','We confirm the price and delivery date before we start.')}</small>
     </div>
@@ -43,8 +43,8 @@ const steps=[
     </div>
   </div>
  </section>
- <section id="why" class="proof" aria-label={t('خدمات مكتب الخياط بالأرقام','Elkhiat at a glance')}>
-  <ul class="wrap">{stats.map(([Icon,title,label])=><li><Icon size={37} strokeWidth={1.6}/><div><strong>{title}</strong><span>{label}</span></div></li>)}</ul>
+ <section id="why" class="proof" aria-label={t('لماذا تختار الخياط؟','Why choose Elkhiat?')}>
+  <ul class="wrap">{benefits.map(([Icon,title,label])=><li><Icon size={37} strokeWidth={1.6}/><div><strong>{title}</strong><span>{label}</span></div></li>)}</ul>
  </section>
  <section id="services" class="section wrap">
    <div class="section-head">
@@ -82,3 +82,17 @@ const steps=[
  <Evidence {lang}/>
  <Faq {lang} {faq}/>
 </Layout>
+<style>
+ .proof strong,.proof span{text-wrap:balance;line-height:1.5}
+ .proof span{margin-top:.2rem}
+ .proof li{align-items:flex-start}
+ .proof li svg{margin-top:.3rem}
+ @media(max-width:370px){
+   .headline :global(.actions svg){display:none}
+ }
+ @media(max-width:600px) and (max-height:650px){
+   .headline{padding-block:1rem}
+   .headline p{margin-top:.5rem}
+   .headline :global(.actions){margin-top:.6rem}
+ }
+</style>
