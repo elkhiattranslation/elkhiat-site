@@ -9,7 +9,7 @@ const site = 'https://elkhiattranslation.com';
 const phone = '+201010058050';
 const email = 'elkhiattranslation@gmail.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
-const routes = ['', 'guide/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
+const routes = ['', 'guide/', 'blog/', 'blog/passport-names/', 'blog/transcripts/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
 const languages = { ar: '/', en: '/en/' };
 const pages = Object.entries(languages).flatMap(([lang, home]) =>
   routes.map(route => ({ lang, home, route, path: home + route })));
@@ -43,7 +43,7 @@ function checkAlternates(links, route) {
 const titleOf = html => visible(one([...html.matchAll(/<title\b[^>]*>(.*?)<\/title>/gs)], 'page title')[1]);
 const meta = (html, key) => one(tags(html, 'meta').filter(m => (m.name ?? m.property) === key), key).content;
 
-test('The build contains 20 indexable pages with unique titles and descriptions', () => {
+test('The build contains 26 indexable pages with unique titles and descriptions', () => {
   const files = readdirSync(dist, { recursive: true }).filter(s => s.endsWith('.html') && s !== '404.html').map(s => '/' + s.replaceAll('\\', '/'));
   assert.deepEqual(files.sort(), pages.map(p => p.path + 'index.html').sort());
   for (const getter of [titleOf, html => meta(html, 'description')]) {
@@ -144,6 +144,11 @@ for (const { lang, home, route, path } of pages) {
     });
 
     const anchors = tags(html, 'a');
+    assert.ok(anchors.some(a=>a.href===home+'blog/'));
+    if (!route || route==='quote/' || route.startsWith('services/') || route.startsWith('blog/')) {
+      const actions=tags(html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1],'a').filter(a=>a['data-track']).slice(0,route==='quote/'?2:3);
+      assert.deepEqual(actions.map(a=>a['data-track']),route==='quote/'?['whatsapp','call']:['whatsapp','call','quote_start']);
+    }
     const toggle = one(anchors.filter(a => a.hreflang === other), 'language switch');
     assert.equal(toggle.href, languages[other] + route);
     assert.equal(toggle.lang, other);
