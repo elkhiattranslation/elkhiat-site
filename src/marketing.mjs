@@ -11,40 +11,40 @@ export const marketing = {
       en: "Certified Translation Services Across Egypt | Elkhiat",
     },
     description: {
-      ar: "اطلب ترجمة معتمدة للسفارات والشركات في جميع محافظات مصر. نترجم أغلب الوثائق الرسمية خلال 24 ساعة ونراجع الأسماء والأرقام قبل الختم. ارفع مستندك لطلب عرض سعر.",
-      en: "Get certified translations for visas, study and business across Egypt. Most official documents are ready within 24 hours. Upload your file for a private quote.",
+      ar: "ترجمة معتمدة للسفارات والشركات في جميع محافظات مصر. نُنجز ترجمتك خلال 24 ساعة في أيام العمل الرسمية، ونراجعها حرفًا بحرف قبل الختم. اطلب عرض سعر.",
+      en: "Certified translation for embassies and businesses across Egypt. Your translation is ready within 24 hours on working days. We check every detail before stamping.",
     },
     time: {
-      ar: "ترجمة خلال 24 ساعة",
-      en: "Ready in 24 hours",
+      ar: "ترجمتك خلال 24 ساعة",
+      en: "Ready within 24 hours",
     },
     timeDetail: {
-      ar: "لأغلب الوثائق الرسمية",
-      en: "For most official documents",
+      ar: "في أيام العمل الرسمية",
+      en: "On working days",
     },
     acceptance: {
-      ar: "تقبلها معظم السفارات",
-      en: "Accepted by most embassies",
+      ar: "نعرف شروط سفارتك",
+      en: "Embassy requirements",
     },
     acceptanceDetail: {
-      ar: "بمعظم اللغات وفق شروط كل سفارة",
-      en: "In most languages, subject to embassy requirements",
+      ar: "لا نبدأ الترجمة إلا بعد التأكد من قبولها لاعتمادنا",
+      en: "We start only after confirming your embassy accepts our certification",
     },
     review: {
-      ar: "مراجعة قبل الختم",
-      en: "Checked before stamping",
+      ar: "دقّة حتى آخر حرف",
+      en: "Every detail matters",
     },
     reviewDetail: {
-      ar: "نطابق الأسماء والأرقام مع الأصل",
-      en: "We verify names and numbers against the original",
+      ar: "نراجع ترجمتك كاملةً مع الأصل قبل الختم",
+      en: "We check every word against the original before stamping",
     },
     privacy: {
       ar: "خصوصية مستنداتك",
-      en: "Private quotes",
+      en: "Your documents stay private",
     },
     privacyDetail: {
-      ar: "ملفات طلبك لفريق التسعير فقط",
-      en: "Only our pricing team can access your quote files",
+      ar: "نحمي بياناتك من الاستلام حتى التسليم",
+      en: "We protect your information from receipt to delivery",
     },
     send: {
       ar: "أرسل مستندك",
@@ -67,8 +67,8 @@ export const marketing = {
       en: "Translation and review",
     },
     translateDetail: {
-      ar: "نطابق الأسماء والأرقام والتواريخ مع الأصل قبل الختم.",
-      en: "We check names, numbers and dates against the original before stamping.",
+      ar: "نراجع الترجمة حرفًا بحرف ونطابقها مع المستند الأصلي قبل الختم.",
+      en: "We check the entire translation against the original, down to the last letter, before stamping it.",
     },
     receive: {
       ar: "استلم الترجمة",
@@ -91,8 +91,8 @@ export const marketing = {
       en: "for visas and business",
     },
     intro: {
-      ar: "أرسل مستندك وحدّد جهة التقديم. نراجع متطلباتها ونترجم أغلب الوثائق الرسمية خلال 24 ساعة.",
-      en: "Tell us where you’re applying. We check the requirements and translate most official documents within 24 hours.",
+      ar: "أرسل مستندك وحدّد جهة التقديم. نراجع شروطها ونُنجز ترجمتك خلال 24 ساعة في أيام العمل الرسمية.",
+      en: "Tell us where you’re applying. We check the requirements and complete your translation within 24 hours on working days.",
     },
     assurance: {
       ar: "نؤكد لك السعر وموعد التسليم قبل البدء.",
@@ -439,7 +439,7 @@ export const marketing = {
 
 // مدد التسليم وأسعار البداية بالجنيه المصري. اترك السعر null إذا لم يُحدد.
 export const pricing = {
-    certificate: { egp: null, ar: 'غالبًا خلال 24 ساعة', en: 'Usually within 24 hours' },
+    certificate: { egp: null, ar: 'خلال 24 ساعة في أيام العمل الرسمية', en: 'Within 24 hours on working days' },
     transcript: { egp: null, ar: 'بعد مراجعة الجداول', en: 'After checking the tables' },
     contract: { egp: null, ar: 'حسب عدد البنود والملاحق', en: 'Based on clauses and annexes' },
     medical: { egp: null, ar: 'حسب طول التقرير والتخصص', en: 'Based on length and specialty' },
@@ -448,16 +448,16 @@ export const pricing = {
 
 export const homeFAQs = {
   ar: [
-    {q:'هل تقبل السفارة الترجمة المختومة من المكتب؟',a:'تقبل معظم السفارات ترجمتنا بمعظم اللغات. تختلف المتطلبات حسب السفارة واللغة ونوع التأشيرة. أرسل تعليمات سفارتك قبل الطلب لنراجع معك أي شرط يخص المترجم أو التصديقات الإضافية.'},
+    {q:'هل تقبل السفارة الترجمة المختومة من المكتب؟',a:'نراجع شروط سفارتك حسب نوع المستند واللغة المطلوبة. لا نبدأ الترجمة إلا بعد التأكد من أن السفارة تقبل اعتماد مكتبنا. وإذا طلبت تصديقًا إضافيًا، نوضّح لك ما يلزم قبل البدء.'},
     {q:'هل يمكنني طلب الترجمة من أي محافظة أو من خارج مصر؟',a:'نعم. ارفع نسخة واضحة عبر نموذج التسعير أو تواصل معنا على واتساب. نتفق معك على طريقة الاستلام المناسبة، سواء بملف PDF أو بالشحن أو من المكتب.'},
-    {q:'كيف أعرف السعر وموعد التسليم؟',a:'نراجع عدد الصفحات واللغة المطلوبة ووضوح النص والأختام ثم نرسل لك عرضًا قبل البدء. نترجم أغلب الوثائق الرسمية خلال 24 ساعة من تأكيد الطلب. إذا اخترت الشحن، نحدّد معك موعد وصول النسخة الورقية.'},
+    {q:'كيف أعرف السعر وموعد التسليم؟',a:'نراجع عدد الصفحات واللغة المطلوبة ووضوح النص والأختام ثم نرسل لك عرضًا قبل البدء. نُنجز ترجمتك خلال 24 ساعة من تأكيد الطلب في أيام العمل الرسمية. إذا اخترت الشحن، نحدّد معك موعد وصول النسخة الورقية.'},
     {q:'كيف أضمن تطابق الأسماء مع جواز السفر؟',a:'اكتب الاسم بالحروف اللاتينية كما ورد في جواز السفر لكل صاحب مستند. لا ترسل صورة جواز السفر بالكامل إذا كانت تهجئة الاسم تكفي.'},
     {q:'ما طرق الدفع المتاحة؟',a:'يمكنك الدفع بالتحويل البنكي أو إنستا باي أو المحافظ الإلكترونية أو نقدًا في المكتب. اتفق معنا على الطريقة المناسبة قبل الدفع.'}
   ],
   en: [
-    {q:'Will an embassy accept a translation stamped by your office?',a:'Most embassies accept our translations in most languages. Requirements vary by embassy, language and visa category. Send us the instructions before you order so we can check whether you need a specific translator or extra legalisation.'},
+    {q:'Will an embassy accept a translation stamped by your office?',a:'We check your embassy’s requirements for your document type and target language. We start translating only after confirming that the embassy accepts our certification. If you need additional legalisation, we explain the steps in advance.'},
     {q:'Can I order online from anywhere in Egypt or from abroad?',a:'Yes. Upload a clear copy through the quote form or use WhatsApp. We can arrange PDF delivery, shipping or office pickup.'},
-    {q:'How do I confirm the price and delivery date?',a:'We check the page count, language pair, legibility and stamps before quoting. We translate most official documents within 24 hours of order confirmation. If you need a printed copy shipped, we’ll also confirm when it should arrive.'},
+    {q:'How do I confirm the price and delivery date?',a:'We check the page count, language pair, legibility and stamps before quoting. On working days, we complete your translation within 24 hours of order confirmation. If you need a printed copy shipped, we’ll also confirm when it should arrive.'},
     {q:'How can I match passport spellings?',a:'Type each person’s name exactly as it appears in their passport. Avoid sending a full passport image when only the spelling is needed.'},
     {q:'Which payment methods are available?',a:'We accept bank transfers, InstaPay, mobile wallets and cash at the office. Agree on the method with us before paying.'}
   ]
@@ -474,7 +474,7 @@ export const services = [
       description: 'جهّز أوراق التأشيرة مع مكتب الخياط. نترجم شهادات الميلاد والزواج والقيد العائلي وكشوف الحساب. أرسل موعد السفارة لطلب سعر وموعد تسليم.',
       heading: 'ترجمة معتمدة للسفارات والقنصليات',
       summary: 'شهادات الميلاد والزواج والقيد العائلي وكشوف الحساب لملفات السفر ولمّ الشمل.',
-      intro: 'تقبل معظم السفارات ترجمتنا بمعظم اللغات. أرسل متطلبات سفارتك وموعد التقديم لنراجع شروط الترجمة والتصديق معك قبل البدء ونطابق الأسماء مع بيانات جواز السفر.',
+      intro: 'أخبرنا باسم السفارة ونوع المستند واللغة المطلوبة. نراجع شروط السفارة، ولا نبدأ الترجمة إلا بعد التأكد من أنها تقبل اعتماد مكتبنا لهذا المستند بهذه اللغة.',
       examples: [
         'شهادات الميلاد',
         'وثائق الزواج والطلاق',
@@ -494,8 +494,8 @@ export const services = [
           a: 'راجع قائمة المستندات الخاصة بتأشيرتك. إذا طلبت السفارة نسخة ورقية مختومة، أخبرنا بموعدك ومكان الاستلام لندخل وقت التوصيل في الحساب.',
         },
         {
-          q: 'كيف أعرف إن كان الختم مناسبًا لجهة التقديم؟',
-          a: 'تحقّق من تعليمات السفارة بشأن المترجمين المعتمدين والتصديقات. أرسل لنا نص التعليمات لنؤكد ما نستطيع تقديمه قبل بدء الترجمة.',
+          q: 'ماذا لو اشترطت السفارة مترجمًا من قائمة محددة؟',
+          a: 'نراجع قائمة السفارة للغة المطلوبة قبل قبول طلبك. إذا لم يكن اعتماد مكتبنا مقبولًا، نخبرك بذلك ولا نبدأ الترجمة.',
         },
       ],
     },
@@ -505,7 +505,7 @@ export const services = [
       description: 'Get a quote from Elkhiat for certified translations of birth certificates, marriage records and bank statements for visa applications.',
       heading: 'Certified translation for embassies and visas',
       summary: 'Birth and marriage certificates, family records and bank statements for visa applications.',
-      intro: 'Most embassies accept our translations in most languages. Share your embassy’s instructions and appointment date so we can check the requirements before you order and match names to your passport details.',
+      intro: 'Tell us which embassy you’re applying to, what document you need translated and the target language. We start only after confirming that the embassy accepts our certification for that document and language.',
       examples: [
         'Birth certificates',
         'Marriage and divorce records',
@@ -525,8 +525,8 @@ export const services = [
           a: 'Check the document list for your visa category. If the embassy requires a stamped paper copy, tell us when and where you need it so we can allow time for delivery.',
         },
         {
-          q: 'How can I check whether the certification meets the requirements?',
-          a: 'Look for embassy instructions on approved translators and document legalisation. Share the wording with us so we can confirm what we can provide before you order.',
+          q: 'What if my embassy requires a translator from an approved list?',
+          a: 'We check the embassy’s list for your language before accepting your order. If the embassy does not accept our certification, we tell you and do not start the translation.',
         },
       ],
     },
