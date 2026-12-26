@@ -87,16 +87,19 @@ test('Bilingual service promises replace document and language counts', () => {
 
 test('Every share card uses the same square Elkhiat thumbnail', () => {
   const url=new URL(meta(load('/'),'og:image'));
-  assert.match(url.pathname,/elkhiat-share[^/]*\.jpg$/);
+  assert.match(url.pathname,/elkhiat-share[^/]*\.png$/);
+  const image=readFileSync(new URL(url.pathname.slice(1),dist));
+  assert.equal(image.readUInt32BE(16),900);
+  assert.equal(image.readUInt32BE(20),900);
   const size=statSync(new URL(url.pathname.slice(1),dist)).size;
   assert.ok(size>0 && size<300*1024);
   for (const {path} of pages) {
     const html=load(path);
     assert.equal(meta(html,'og:image'),url.href);
     assert.equal(meta(html,'twitter:image'),url.href);
-    assert.equal(meta(html,'og:image:type'),'image/jpeg');
-    assert.equal(meta(html,'og:image:height'),'1254');
-    assert.equal(meta(html,'og:image:width'),'1254');
+    assert.equal(meta(html,'og:image:type'),'image/png');
+    assert.equal(meta(html,'og:image:height'),'900');
+    assert.equal(meta(html,'og:image:width'),'900');
     assert.equal(meta(html,'twitter:card'),'summary');
   }
 });
