@@ -72,4 +72,11 @@ test('platform acceptance is checked without contacting Meta',async()=>{
   const event=buildMetaLead({request,env:envOn,consent:'yes',eventId:crypto.randomUUID()});
   assert.equal(await sendMetaLead(envOn,event,async()=>Response.json({events_received:1})),true);
   assert.equal(await sendMetaLead(envOn,event,async()=>Response.json({events_received:0})),false);
+  const calls=[];
+  const redirected=await sendMetaLead(envOn,event,async(url,options)=>{
+    calls.push(options.redirect);
+    return Response.redirect('https://example.invalid/',307);
+  });
+  assert.equal(redirected,false);
+  assert.deepEqual(calls,['manual']);
 });
