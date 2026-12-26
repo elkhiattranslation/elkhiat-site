@@ -1,4 +1,5 @@
 ---
+import {businessDescription} from '../marketing.mjs';
 import '@fontsource-variable/cairo';
 import '../styles/site.css';
 import thumbnail from '../elkhiat-share.png';
@@ -16,7 +17,7 @@ const org = {
   '@type':'LocalBusiness','@id':id,name:SITE.name.ar,alternateName:SITE.name.en,
   url:root+'/', logo:root+'/logo.png',image:root+'/images/globe-1350.webp',
   telephone:SITE.international,email:SITE.email,hasMap:SITE.maps,sameAs:SITE.social,
-  description:t('يقدّم مكتب الخياط خدمات الترجمة المعتمدة للأفراد والشركات في جميع محافظات مصر والعالم العربي.','Elkhiat provides certified translations for individuals and businesses across Egypt and the Arab world.'),
+  description:businessDescription[lang],
   address:{'@type':'PostalAddress',streetAddress:SITE.street[lang],addressLocality:SITE.city[lang],addressRegion:SITE.region[lang],addressCountry:'EG'},
   geo:{'@type':'GeoCoordinates',latitude:SITE.latitude,longitude:SITE.longitude},areaServed,
   openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'08:00',closes:'16:00'}],
