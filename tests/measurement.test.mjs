@@ -51,6 +51,8 @@ test('Google consent alone never starts Meta. Decline and expired consent keep i
 });
 test('Only permitted paths and public campaign parameters can load the SDK',()=>{
   for(const [path,options] of [['/quote/?service=medical'],['/quote/?email=demo'],['/quote/#private'],
+    ['/quote/?utm_source=facebook&utm_source=instagram'],
+    ['/en/quote/?utm_source=facebook&utm_source=facebook'],
     ['/services/medical/'],['/services/financial/'],['/services/legal/'],['/privacy/'],
     ['/quote/',{referrer:root+'/services/medical/'}],['/quote/',{preview:true}]]){
     const v=visit(path,options);v.click('allow');v.lead();
