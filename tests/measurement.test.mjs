@@ -13,7 +13,7 @@ function visit(path='/quote/',{referrer='',storage=new Map(),preview=false}={}){
   const location=new URL(path,preview?'https://preview.pages.dev':root);
   const html=source(location.pathname);
   const script=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes(adsKey))[1];
-  const el=()=>Object.assign(new EventTarget(),{setAttribute(){},focus(){},prepend(){}});
+  const el=()=>Object.assign(new EventTarget(),{dataset:{},setAttribute(){},focus(){},prepend(){}});
   const elements=new Map([...html.matchAll(/id="(analytics-[^"]+)"/g)].map(m=>[m[1],el()]));
   const elem=name=>elements.get('analytics-'+name);
   const window=el(),loaded=[],cookies=[];
@@ -100,6 +100,37 @@ test('Quote events share the opaque server measurement ID and exclude medical', 
   assert.equal(measured()[0][4].eventID,eventId);
 });
 
+
+test('Customizing or going back never grants permission in either language',()=>{
+  for(const route of ['/','/en/','/quote/','/en/quote/']){
+    const v=visit(route);
+    v.click('customize');
+    v.elem('google').checked=true;
+    if(pixelEnabled)v.elem('meta').checked=true;
+    v.click('cancel');
+    assert.equal(v.elem('choice').hidden,false);
+    assert.equal(v.elem('details').hidden,true);
+    assert.equal(v.elem('google').checked,false);
+    if(pixelEnabled)assert.equal(v.elem('meta').checked,false);
+    assert.equal(v.storage.size,0);
+    assert.deepEqual(v.loaded,[]);
+    v.click('customize');
+    v.elem('google').checked=true;
+    v.click('save');
+    const saved=visit(route,{storage:v.storage});
+    assert.equal(saved.elem('choice').hidden,true);
+    assert.equal(saved.loaded.length,1);
+    assert.match(saved.loaded[0],/googletagmanager/);
+    saved.click('options');
+    saved.elem('google').checked=false;
+    saved.click('cancel');
+    assert.equal(saved.elem('choice').hidden,true);
+    assert.equal(saved.elem('google').checked,true);
+    saved.click('options');
+    saved.click('decline');
+    assert.deepEqual(visit(route,{storage:v.storage}).loaded,[]);
+  }
+});
 
 test('One compact prompt, then persistent choice; detailed settings remain available',()=>{
   const v=visit();

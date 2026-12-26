@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/cairo';
 import '../styles/site.css';
+import thumbnail from '../elkhiat-share.png';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import {services} from '../services.mjs';
@@ -8,14 +9,14 @@ import {SITE,path,copy} from '../config';
 const {lang,page='',service,title,description,faq=[],breadcrumbs=[]}=Astro.props;
 const t=copy(lang);
 const root=SITE.url, home=root+path(lang), canonical=root+path(lang,page);
-const brand=SITE.name[lang], ogImage=root+'/og-image.jpg';
+const brand=SITE.name[lang], ogImage=new URL(thumbnail.src,root).href;
 const id=root+'/#office';
 const areaServed=[{'@type':'Country',name:t('مصر','Egypt')},{'@type':'Place',name:t('العالم العربي','Arab world')}];
 const org = {
   '@type':'LocalBusiness','@id':id,name:SITE.name.ar,alternateName:SITE.name.en,
   url:root+'/', logo:root+'/logo.png',image:root+'/images/globe-1350.webp',
   telephone:SITE.international,email:SITE.email,hasMap:SITE.maps,sameAs:SITE.social,
-  description:t('مكتب الخياط للترجمة المعتمدة في كفر سعد بدمياط، للأفراد والشركات في مصر والعالم العربي.','Certified translation office in Kafr Saad, Damietta, serving people and businesses across Egypt and the Arab world.'),
+  description:t('يقدّم مكتب الخياط خدمات الترجمة المعتمدة للأفراد والشركات في جميع محافظات مصر والعالم العربي.','Elkhiat provides certified translations for individuals and businesses across Egypt and the Arab world.'),
   address:{'@type':'PostalAddress',streetAddress:SITE.street[lang],addressLocality:SITE.city[lang],addressRegion:SITE.region[lang],addressCountry:'EG'},
   geo:{'@type':'GeoCoordinates',latitude:SITE.latitude,longitude:SITE.longitude},areaServed,
   openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'08:00',closes:'16:00'}],
@@ -68,9 +69,10 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   <meta property="og:description" content={description}/>
   <meta property="og:url" content={canonical}/>
   <meta property="og:image" content={ogImage}/>
-  <meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
+  <meta property="og:image:type" content="image/png"/>
+  <meta property="og:image:width" content={thumbnail.width}/><meta property="og:image:height" content={thumbnail.height}/>
   <meta property="og:image:alt" content={brand}/>
-  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:card" content="summary"/>
   <meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/>
   <meta name="twitter:image" content={ogImage}/><meta name="twitter:image:alt" content={brand}/>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
@@ -89,37 +91,51 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   </main>
   <Footer {lang} {page} {service}/>
   <button hidden id="analytics-options" type="button" aria-controls="analytics-choice">{t('إعدادات القياس','Analytics settings')}</button>
-  <aside hidden id="analytics-choice" aria-labelledby="analytics-title" aria-describedby="analytics-summary">
+  <aside hidden id="analytics-choice" aria-labelledby="analytics-summary">
     <div>
-      <strong id="analytics-title">{t('إعدادات القياس','Measurement settings')}</strong>
-      <p id="analytics-summary">{t('نستخدم القياس لتحسين الموقع والإعلانات. تقدر تكمل طلبك في كل الأحوال.','We use measurement to improve the site and ads. You can continue your request either way.')}</p>
+      <p id="analytics-summary">{pixel?t('هل تسمح لنا بتحليل الزيارات وقياس نتائج الإعلانات؟','Allow site analytics and ad measurement?'):t('هل تسمح لنا بتحليل زيارات الموقع؟','Allow site analytics?')}</p>
       <div id="analytics-details" hidden><p id="analytics-info">{t('القياس اختياري. يمكنك طلب التسعير حتى مع الرفض. لا نشارك بيانات النموذج أو مستنداتك مع أدوات القياس.','Measurement is optional. You can request a quote even if you decline. We never share your form fields or files with measurement tools.')} <a href={path(lang,'privacy')}>{t('الخصوصية','Privacy')}</a></p>
       <label><input type="checkbox" id="analytics-google" autocomplete="off"/><span>{t('إحصاءات الزيارات ومصادرها باستخدام Google Analytics','Visit and traffic source statistics with Google Analytics')}</span></label>
       {pixel&&<label><input type="checkbox" id="analytics-meta" autocomplete="off"/><span>{t('قياس Meta للزيارات والطلبات من المتصفح، ومن الخادم عند تفعيله','Meta measurement for visits and quotes from the browser, and from the server if enabled')}</span></label>}
       </div>
     </div>
     <div class="choice-buttons">
-      <button type="button" id="analytics-allow">{t('قبول الكل','Accept all')}</button>
-      <button type="button" id="analytics-decline">{t('رفض الكل','Decline all')}</button>
-      <button type="button" id="analytics-customize" aria-controls="analytics-details" aria-expanded="false">{t('الإعدادات','Settings')}</button>
+      <button type="button" id="analytics-allow" data-all={t('قبول الكل','Accept all')}>{t('أوافق','Accept')}</button>
+      <button type="button" id="analytics-decline" data-all={t('رفض الكل','Decline all')}>{t('أرفض','Decline')}</button>
+      <button type="button" id="analytics-customize" aria-controls="analytics-details" aria-expanded="false">{t('تخصيص','Customize')}</button>
       <button hidden type="button" id="analytics-save">{t('حفظ اختياري','Save choices')}</button>
+      <button hidden type="button" id="analytics-cancel">{t('رجوع','Back')}</button>
     </div>
   </aside>
   <style is:inline>
     .analytics-privacy{padding-bottom:2rem;margin-top:-1rem}
     #analytics-options{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:0;font-weight:600}
-    #analytics-choice{position:fixed;z-index:12;inset-inline-end:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));width:min(26rem,100% - 2rem);max-height:min(45vh,19rem);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:1rem 1.15rem;box-shadow:0 5px 32px #0b29432b;font-size:.92rem;line-height:1.6}
-    #analytics-choice strong{font-size:1.04rem}
-    #analytics-choice p{margin:.36rem 0 .8rem;color:var(--body)}
+    #analytics-choice{position:sticky;z-index:12;bottom:0;display:flex;align-items:center;justify-content:center;gap:1rem;width:fit-content;max-width:100%;max-height:65vh;overflow:auto;margin-inline:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:.35rem .8rem calc(.35rem + env(safe-area-inset-bottom));box-shadow:0 -3px 16px #0b29431a;font-size:.9rem;line-height:1.5}
+    #analytics-summary{margin:0;text-align:center;font-weight:650}
+    #analytics-choice:has(#analytics-details:not([hidden])){display:block;width:min(32rem,100%);padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom))}
+    #analytics-info{color:var(--body)}
     #analytics-choice a{color:var(--teal);text-decoration:underline;font-weight:700}
     #analytics-choice label{display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer}
     #analytics-choice input{flex:none;width:1.15rem;height:1.15rem;accent-color:var(--teal)}
-    #analytics-choice .choice-buttons{display:flex;gap:.4rem;margin-top:.7rem}
-    #analytics-choice button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--teal);color:var(--teal);background:#fff;font-weight:800}
+    #analytics-choice .choice-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+    #analytics-choice:has(#analytics-details:not([hidden])) .choice-buttons{grid-template-columns:repeat(2,1fr);margin-top:.6rem}
+    #analytics-choice button{min-height:44px;padding:.15rem .6rem;border-radius:8px;border:1px solid var(--teal);color:var(--teal);background:#fff;font-weight:700}
+    #analytics-choice #analytics-customize,#analytics-choice #analytics-cancel{border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+    #analytics-choice #analytics-save{background:var(--teal);color:white}
     #analytics-choice button:hover,#analytics-choice button:focus-visible{color:white;background:var(--teal)}
+    html:has(#analytics-choice:not([hidden])){scroll-padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
+    @media(max-width:720px){
+      #analytics-choice{display:block;width:100%;font-size:.875rem;padding:.35rem .6rem calc(.35rem + env(safe-area-inset-bottom))}
+      #analytics-choice .choice-buttons{margin-top:.25rem}
+      #analytics-choice button{padding-inline:.2rem}
+      html:has(#analytics-choice:not([hidden])){scroll-padding-bottom:calc(7rem + env(safe-area-inset-bottom))}
+    }
     @media(max-width:600px){
-      #analytics-choice{inset-inline:.6rem;width:auto;padding:.5rem .7rem;font-size:.85rem}
-      .has-dock #analytics-choice{bottom:calc(68px + env(safe-area-inset-bottom))}
+      .has-dock #analytics-choice{bottom:calc(45px + .8rem + env(safe-area-inset-bottom));padding-bottom:.35rem}
+      html:has(.has-dock #analytics-choice:not([hidden])){scroll-padding-bottom:calc(11rem + env(safe-area-inset-bottom))}
+    }
+    @media(max-width:350px){
+      #analytics-summary{font-size:.8125rem}
     }
   </style>
   <script is:inline define:vars={{GA,canonical,lang,root,pixel}}>
@@ -131,9 +147,15 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     const details=document.getElementById('analytics-details');
     const customize=document.getElementById('analytics-customize');
     const saveButton=document.getElementById('analytics-save');
+    const cancelButton=document.getElementById('analytics-cancel');
+    const acceptText=allow.textContent, declineText=decline.textContent;
+    let fromFooter=false;
     function expand(open){
+      allow.textContent=open?allow.dataset.all:acceptText;
+      decline.textContent=open?decline.dataset.all:declineText;
       details.hidden=!open;
       saveButton.hidden=!open;
+      cancelButton.hidden=!open;
       customize.hidden=open;
       customize.setAttribute('aria-expanded',String(open));
     }
@@ -264,11 +286,19 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     document.querySelector('#contact .legal')?.prepend(settings);
     settings.hidden=false;
     settings.addEventListener('click',()=>{
+      fromFooter=true;
       choice.hidden=false;expand(true);settings.setAttribute('aria-expanded','true');google.focus({preventScroll:true});
     });
     allow.addEventListener('click',()=>save(true,true));
     decline.addEventListener('click',()=>save(false,false));
-    customize.addEventListener('click',()=>{expand(true);google.focus({preventScroll:true});});
+    customize.addEventListener('click',()=>{fromFooter=false;expand(true);google.focus({preventScroll:true});});
+    function cancelChanges(){
+      expand(false);
+      refresh();
+      (fromFooter || choice.hidden ? settings : customize).focus({preventScroll:true});
+    }
+    cancelButton.addEventListener('click',cancelChanges);
+    choice.addEventListener('keydown',e=>{if(e.key==='Escape' && !details.hidden)cancelChanges()});
     saveButton.addEventListener('click',()=>save(google.checked,meta?.checked===true));
     window.addEventListener('storage',e=>{if([key,adsKey,null].includes(e.key))refresh()});
     window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});

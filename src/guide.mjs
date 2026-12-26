@@ -1,12 +1,11 @@
-const damietta = 'https://www.mfa.gov.eg/ar/Ministers/Details/0/5647';
 const offices = 'https://www.mfa.gov.eg/ar/ratificationoffices/details';
 const netherlands = 'https://www.netherlandsworldwide.nl/legalisation/foreign-documents/egypt';
 const legalisation = 'https://www.netherlandsworldwide.nl/legalisation/what-is-legalisation';
 
 export const guide = {
   ar: {
-    title: 'دليل توثيق الأوراق وترجمتها في مصر | الخياط، دمياط',
-    description: 'هل تترجم أوراقك قبل تصديق الخارجية المصرية أم بعده؟ تعرّف على الأسئلة التي تطرحها على الجهة المستلمة، ومكان مكتب التصديقات في دمياط، ومتى تحتاج إلى مترجم محدد.',
+    title: 'دليل توثيق الأوراق وترجمتها في مصر | الخياط',
+    description: 'هل تترجم أوراقك قبل تصديق الخارجية المصرية أم بعده؟ تعرّف على كيفية اختيار مكتب التصديقات، وما تسأل عنه الجهة المستلمة قبل طلب الترجمة.',
     heading: 'كيف تجهّز أوراقك للتصديق والترجمة في مصر؟',
     intro: 'إذا كنت تقدّم شهادة ميلاد لسفارة أو كشف درجات لجامعة بالخارج، فابدأ بشروط الجهة التي ستستلم أوراقك. استخدم هذا الدليل لتحديد الخطوات التي تنطبق على مستندك وترتيبها.',
     steps: [
@@ -24,9 +23,9 @@ export const guide = {
         text: 'اسأل جهة الإصدار عن الاعتمادات اللازمة قبل تصديق الخارجية المصرية. ثم راجع تعليمات السفارة لمعرفة ما إذا كان التصديق يشمل الأصل والترجمة معًا، وهل عليك تقديمهما للسفارة أيضًا.',
       },
       {
-        title: 'خطّط لزيارة مكتب التصديقات في دمياط',
-        text: 'إذا طُلب تصديق الخارجية، فقد أعلنت الوزارة افتتاح مكتب للخدمات القنصلية والتصديقات بمقر الغرفة التجارية بدمياط. تأكّد من مواعيد العمل والرسوم والأوراق المطلوبة قبل الذهاب.',
-        link: { url: damietta, label: 'إعلان وزارة الخارجية عن مكتب دمياط' },
+        title: 'اختر مكتب التصديقات المناسب',
+        text: 'إذا طُلب تصديق الخارجية، راجع دليل الوزارة للعثور على أقرب مكتب إلى محل إقامتك. تأكّد من أن المكتب يتعامل مع نوع مستندك، واسأل عن المواعيد والرسوم والأوراق المطلوبة قبل الذهاب.',
+        link: { url: offices, label: 'دليل مكاتب التصديقات في مصر' },
       },
       {
         title: 'راجع المستند قبل تقديمه',
@@ -49,8 +48,8 @@ export const guide = {
     ],
   },
   en: {
-    title: 'Document Legalisation in Egypt | Damietta Translation Guide',
-    description: 'Find the attestation office in Damietta, Egypt. Check which translators your recipient accepts and whether to translate before or after legalisation.',
+    title: 'Document Legalisation and Translation in Egypt | Elkhiat',
+    description: 'Find an attestation office in Egypt, check which translators your recipient accepts and decide whether to translate before or after legalisation.',
     heading: 'How to prepare Egyptian documents for use abroad',
     intro: 'A university reviewing a transcript may have different requirements from an embassy processing a birth certificate. Use these questions to work out which steps apply to your document and in what order.',
     steps: [
@@ -68,9 +67,9 @@ export const guide = {
         text: 'Ask the issuing authority what endorsements you need before Egyptian Ministry of Foreign Affairs attestation. Check the embassy’s instructions to see whether both the original and the translation need legalisation and whether the embassy must also stamp them.',
       },
       {
-        title: 'Plan your visit in Damietta',
-        text: 'If you need ministry attestation, the Egyptian Ministry of Foreign Affairs has announced a consular and legalisation office at the Damietta Chamber of Commerce. Confirm opening hours, fees and required documents before travelling.',
-        link: { url: damietta, label: 'Ministry announcement about the Damietta office' },
+        title: 'Choose an attestation office',
+        text: 'If you need attestation, use the Egyptian Ministry of Foreign Affairs directory to find a nearby office. Check that it handles your type of document and confirm opening hours, fees and required paperwork before you travel.',
+        link: { url: offices, label: 'Find an attestation office in Egypt (Arabic)' },
       },
       {
         title: 'Review the complete set before submission',

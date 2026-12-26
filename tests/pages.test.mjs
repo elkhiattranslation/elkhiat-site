@@ -1,7 +1,7 @@
 // Run after astro build. All assertions use the files destined for the web server.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 
 const dist = new URL('../dist/', import.meta.url);
 const read = path => readFileSync(new URL(path.replace(/^\//, ''), dist), 'utf8');
@@ -48,6 +48,59 @@ test('The build contains 20 indexable pages with unique titles and descriptions'
   assert.deepEqual(files.sort(), pages.map(p => p.path + 'index.html').sort());
   for (const getter of [titleOf, html => meta(html, 'description')]) {
     assert.equal(new Set(pages.map(p => getter(load(p.path)))).size, pages.length);
+  }
+});
+
+test('Only the footer address and the matching business address mention the office locality', () => {
+  const local = /كفر\s*سعد|دمياط|kafr[\s-]*sa['’]?a?d|damietta/i;
+  for (const {path,lang} of pages) {
+    const html=load(path);
+    const footer=one([...html.matchAll(/<footer\b[^>]*>(.*?)<\/footer>/gs)],path)[1];
+    const address=one([...footer.matchAll(/<address\b[^>]*>(.*?)<\/address>/gs)],path)[0];
+    const names=lang==='ar'?['مدينة كفر سعد','دمياط']:['Kafr Saad','Damietta'];
+    for (const name of names) assert.ok(visible(address).includes(name),path);
+    const outside=html.replace(address,'').replace(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs,(_,data)=>{
+      const schema=JSON.parse(data);
+      const office=one(schema['@graph'].filter(n=>n['@type']==='LocalBusiness'),path);
+      assert.equal(office.address.addressLocality,names[0]);
+      assert.equal(office.address.addressRegion,names[1]);
+      delete office.address;
+      return JSON.stringify(schema);
+    });
+    assert.doesNotMatch(decode(outside),local,path);
+  }
+  assert.doesNotMatch(read('404.html'),local);
+});
+
+test('Bilingual service promises replace document and language counts', () => {
+  for (const {path} of pages) {
+    assert.doesNotMatch(decode(load(path)),/15[,٬]?000\+?|100\+? (?:لغة|languages)/i,path);
+  }
+  for (const [home,phrases] of [
+    ['/', ['24 ساعة','لأغلب الوثائق الرسمية','معظم السفارات','معظم اللغات','خصوصية مستنداتك','نطابق الأسماء والأرقام']],
+    ['/en/', ['24 hours','most official documents','most embassies','most languages','Private quotes','verify names and numbers']]
+  ]) {
+    const benefits=visible(load(home).match(/<section\b[^>]*id="why"[^>]*>(.*?)<\/section>/s)[1]);
+    for (const text of phrases) assert.ok(benefits.includes(text),text);
+  }
+});
+
+test('Every share card uses the same square Elkhiat thumbnail', () => {
+  const url=new URL(meta(load('/'),'og:image'));
+  assert.match(url.pathname,/elkhiat-share[^/]*\.png$/);
+  const image=readFileSync(new URL(url.pathname.slice(1),dist));
+  assert.equal(image.readUInt32BE(16),900);
+  assert.equal(image.readUInt32BE(20),900);
+  const size=statSync(new URL(url.pathname.slice(1),dist)).size;
+  assert.ok(size>0 && size<300*1024);
+  for (const {path} of pages) {
+    const html=load(path);
+    assert.equal(meta(html,'og:image'),url.href);
+    assert.equal(meta(html,'twitter:image'),url.href);
+    assert.equal(meta(html,'og:image:type'),'image/png');
+    assert.equal(meta(html,'og:image:height'),'900');
+    assert.equal(meta(html,'og:image:width'),'900');
+    assert.equal(meta(html,'twitter:card'),'summary');
   }
 });
 
