@@ -893,6 +893,79 @@ export const guide = {
 
 // info
 export const info={
+ about:{
+  ar:{
+   label:'من نحن',title:'من نحن | مكتب الخياط للترجمة المعتمدة منذ 2009',
+   description:'تعرّف على فريق الخياط وخبرته منذ 2009 في الترجمة المعتمدة والتعريب، وخدماته بأكثر من 25 لغة، والمستندات التي يترجمها للأفراد والشركات.',
+   heading:'من نحن',intro:'منذ عام 2009، نساعد الأفراد والشركات في جميع محافظات مصر على تجهيز مستنداتهم للسفر والدراسة والعمل، ونعرّب محتواهم لجمهور جديد.',
+   sections:['عن مكتب الخياط للترجمة المعتمدة','أقسام المكتب وخدماته','اعتمادات السفارات','خدمات الترجمة المعتمدة'],
+   jump:['عن المكتب','الخدمات واللغات','السفارات','أنواع المستندات'],
+   story:[
+    'على مدار نحو 17 عامًا، عملنا على ترجمة وثائق شخصية وملفات أكاديمية وعقود وتقارير متخصصة. نبدأ كل مشروع بسؤالين. أين ستستخدم الترجمة؟ وما الذي تطلبه الجهة المستلمة؟ تساعدنا الإجابة في اختيار المترجم المناسب وتحديد شكل النسخة النهائية.',
+    'يضم فريقنا مترجمين من أصحاب الدرجات العلمية العليا وأوائل دفعاتهم، يجمعون بين الخبرة في مجال المستند وفهم ثقافة اللغتين. نسترشد بمعيار ISO 17100 في تنظيم العمل، ونراجع المصطلحات والأسماء والأرقام ونطابق الترجمة بالأصل قبل التسليم.',
+    'نحافظ على سرية مستنداتك ونتبع سياسات لحماية بياناتك من الاستلام إلى التسليم. نوضح لك السعر والموعد قبل البدء، ونتيح إنجاز بعض المشروعات خلال 24 ساعة في أيام العمل الرسمية. يمكنك سؤالنا عن العروض المتاحة على مدار العام.'
+   ],
+   process:['الترجمة','التدقيق','التنقيح اللغوي','المراجعة الشاملة'],
+   values:[['رسالتنا','أن نساعدك على إتمام معاملتك أو الوصول إلى جمهورك بلغة دقيقة، مع الحفاظ على خصوصيتك وتقديم سعر تنافسي وموعد واضح للتسليم.'],['رؤيتنا','أن يصبح الخياط الخيار الأول للأفراد والشركات والمؤسسات في مصر والشرق الأوسط، بتطوير أدوات الترجمة وتبسيط تجربة العميل من أول استفسار حتى استلام العمل.']],
+   services:[
+    ['الترجمة الكتابية','نترجم الشهادات والوثائق الرسمية وملفات السفر ترجمة معتمدة، ونقدّم ترجمة عامة للمراسلات والتقارير والمقالات. تشمل تخصصاتنا القانون والطب والمال والتجارة والهندسة والتقنية والبحث العلمي.'],
+    ['الترجمة الفورية','ننقل حديث المتحدثين لحظة بلحظة في المؤتمرات والندوات والفعاليات الدولية.'],
+    ['الترجمة الشفوية','نرافق الوفود ونترجم الحوار في الاجتماعات والمقابلات الشخصية والتجارية.'],
+    ['التعريب والتوطين','نكيّف لغة المواقع والتطبيقات والبرمجيات والحملات التسويقية لتناسب ثقافة الجمهور المستهدف.'],
+    ['كتابة المحتوى والتدقيق اللغوي','نكتب بأسلوب يعكس هوية علامتك التجارية، ونحرّر النصوص ونراجع اللغة واتساق المصطلحات.']
+   ],
+   languages:'أكثر من 25 لغة', languageIntro:'يشارك في مشروعاتنا مترجمون متخصصون وناطقون أصليون. إذا لم تجد لغتك ضمن الأمثلة، أخبرنا بلغة الأصل واللغة المطلوبة لنؤكد توفر الخدمة.',
+   groups:[['اللغات الأوروبية','الإنجليزية، الفرنسية، الألمانية، الإيطالية، الإسبانية، البرتغالية، الهولندية، الروسية، السويدية، البولندية، اليونانية، التشيكية، الرومانية والأوكرانية.'],['اللغات الآسيوية والشرقية','الصينية، اليابانية، الكورية، التركية، التايلاندية، الهندية، الفارسية، الأردية، الإندونيسية والملايوية.']],
+   languageLink:'استكشف خدمات اللغات',embassy:'يحظى مكتب الخياط باعتماد رسمي لدى سفارات 22 دولة، من بينها السفارات التالية.',
+   countries:['السفارة الأمريكية','السفارة البريطانية','السفارة الكندية','السفارة الأسترالية','السفارة الفرنسية','السفارة الألمانية','السفارة الإيطالية','السفارة الإسبانية','السفارة الهولندية','السفارة اليونانية','السفارة التشيكية','السفارة التايلاندية'],
+   check:'تختلف شروط التقديم حسب السفارة ونوع المستند واللغة. نتحقق من قبول اعتماد المكتب لمعاملتك قبل بدء الترجمة، ونوضح لك أي تصديقات إضافية مطلوبة.',
+   embassyLink:'تجهيز أوراق السفارات والتأشيرات',
+   docsIntro:'اختر فئة المستند لعرض أمثلة من الأوراق التي نترجمها للسفر والدراسة والعمل وتأسيس الشركات.',
+   docs:[
+    ['الوثائق الشخصية والأحوال المدنية',['شهادات الميلاد والوفاة وعقود الزواج والطلاق، اليدوية والمميكنة.','القيود الفردية والعائلية وصحف الحالة الجنائية (الفيش والتشبيه).','بطاقات الرقم القومي وجوازات السفر ورخص القيادة.']],
+    ['المستندات التعليمية والمهنية',['الشهادات الدراسية والجامعية وبيانات الدرجات وشهادات التخرج والدراسات العليا.','شهادات الخبرة وخطابات التوصية والموارد البشرية (HR Letters).','بيانات التأمينات الاجتماعية والمعاشات ومفردات المرتب.']],
+    ['الوثائق القانونية والمالية والتجارية',['العقود والتوكيلات الرسمية والأحكام القضائية.','عقود ومذكرات تأسيس الشركات والسجلات التجارية والبطاقات الضريبية.','صحف وشهادات الاستثمار وعقود التمليك والإيجار.','كشوف الحسابات والقيود البنكية والمالية والميزانيات العمومية.']],
+    ['مستندات السفر والهجرة',['شهادات التحركات الرسمية.','التقارير الطبية وشهادات التطعيم.','المستندات الداعمة لملفات التأشيرات والهجرة.']]
+   ],
+   contact:'ما المستند الذي تريد ترجمته؟',next:'اتصل بنا أو اكتب لنا على واتساب نوع المستند واللغة وجهة التقديم. يمكنك البدء بالاستفسار من غير إرسال أي أوراق.'
+  },
+  en:{
+   label:'About us',title:'About Us | Elkhiat Certified Translation Since 2009',
+   description:'Meet Elkhiat’s team and explore our certified translation, interpreting and localisation services in over 25 languages for individuals and businesses.',
+   heading:'About us',intro:'Since 2009, we have helped people and businesses across Egypt prepare documents for travel, study and work, and adapt their content for new audiences.',
+   sections:['About Elkhiat Certified Translation','Our services and languages','Embassy accreditations','Certified document translation'],
+   jump:['Our office','Services and languages','Embassies','Document types'],
+   story:[
+    'In nearly 17 years of work, we have translated personal records, academic files, contracts and specialist reports. We start by asking where you will use the translation and what the recipient requires. Your answers help us choose a translator and prepare the right format.',
+    'Our translators include advanced degree holders and top graduates who understand the subject and the cultures behind both languages. We use ISO 17100 as a guide to our workflow. Before delivery, we check terminology, names and figures against the original.',
+    'We keep your documents confidential and apply data protection procedures from receipt to delivery. We confirm the price and deadline before starting. Some projects can be completed within 24 hours on working days. Ask us about special offers throughout the year.'
+   ],
+   process:['Translation','Accuracy checks','Language editing','Final review'],
+   values:[['Our mission','To help you complete an application or reach your audience with accurate translations, confidential service, competitive pricing and clear deadlines.'],['Our vision','To become the first choice for individuals, companies and institutions across Egypt and the Middle East by improving our translation tools and making every step from enquiry to delivery simpler.']],
+   services:[
+    ['Written translation','We provide certified translations for certificates, official records and travel documents, and general translations for correspondence, reports and articles. Our specialist fields include law, medicine, finance, trade, engineering, technology and academic research.'],
+    ['Simultaneous interpreting','We interpret speeches in real time at conferences, seminars and international events.'],
+    ['Liaison interpreting','We support visiting delegations and interpret conversations during meetings, interviews and business negotiations.'],
+    ['Arabic localisation','We adapt websites, apps, software and marketing campaigns to the language and culture of your audience.'],
+    ['Content writing and proofreading','We write in your brand voice, edit drafts and check grammar, style and terminology throughout each text.']
+   ],
+   languages:'Over 25 languages',languageIntro:'We work with specialist translators and native speakers. If your language is missing from these examples, tell us your source and target languages so we can confirm availability.',
+   groups:[['European languages','English, French, German, Italian, Spanish, Portuguese, Dutch, Russian, Swedish, Polish, Greek, Czech, Romanian and Ukrainian.'],['Asian and Eastern languages','Chinese, Japanese, Korean, Turkish, Thai, Hindi, Persian, Urdu, Indonesian and Malay.']],
+   languageLink:'Explore language services',embassy:'Elkhiat is officially accredited by the embassies of 22 countries, including the following.',
+   countries:['US Embassy','British Embassy','Canadian Embassy','Australian Embassy','French Embassy','German Embassy','Italian Embassy','Spanish Embassy','Dutch Embassy','Greek Embassy','Czech Embassy','Thai Embassy'],
+   check:'Requirements vary by embassy, document and language. Before starting, we check that the embassy accepts our certification for your application and explain any additional attestation steps.',
+   embassyLink:'Preparing embassy and visa documents',
+   docsIntro:'Select a category to see examples of the documents we translate for travel, study, employment and company formation.',
+   docs:[
+    ['Personal and civil records',['Birth, death, marriage and divorce certificates, both handwritten and computer-issued.','Individual and family registers and criminal record certificates.','National ID cards, passports and driving licences.']],
+    ['Education and employment',['School and university certificates, transcripts, degrees and postgraduate qualifications.','Employment certificates, references and HR letters.','Social insurance records, pension statements and salary breakdowns.']],
+    ['Legal, financial and commercial documents',['Contracts, powers of attorney and court rulings.','Company formation documents, memoranda of association, commercial registrations and tax cards.','Investment gazettes and certificates, title deeds and leases.','Bank statements, financial records and balance sheets.']],
+    ['Travel and immigration',['Official travel history certificates.','Medical reports and vaccination certificates.','Supporting documents for visa and immigration applications.']]
+   ],
+   contact:'What do you need translated?',next:'Call or message us on WhatsApp with the document type, target language and recipient. You can ask a question before sharing any files.'
+  }
+ },
+
  guide,
  languages:{
   ar:{title:'لغات الترجمة المعتمدة في مصر | الخياط',heading:'ترجمة معتمدة من العربية وإليها',description:'نترجم مستنداتك بين العربية والإنجليزية والألمانية والإيطالية ولغات أخرى في جميع محافظات مصر. أرسل لغة المستند وبلد التقديم لمعرفة السعر والموعد.',intro:'اختر اللغة المطلوبة وحدّد بلد التقديم واسم الجهة المستلمة. إذا كان لديك نموذج ترجمة أو تعليمات خاصة، أشر إليها عند طلب التسعير.',faq:[
