@@ -20,6 +20,18 @@ const examples=[
    const review=SITE.reviews.find(r=>r.audience===audience&&r.body&&r.url.startsWith('https://'));
    return <article><Icon size={26}/><h3>{title}</h3>{review?<><blockquote dir="auto" lang={review.lang}>{review.body}</blockquote><a href={review.url}>{labels.source[lang]}</a></>:<p>{body}</p>}</article>
   })}</div>
-  <div class="center"><a class="link" href={SITE.maps} target="_blank" rel="noopener"><MapPin size={18}/>{labels.reviews[lang]}</a></div>
+  <div class="review-panel">
+    <div>
+      <h2>{lang==='ar'?'آراء عملائنا':'Client reviews'}</h2>
+      <a class="link" href={SITE.maps} target="_blank" rel="noopener"><MapPin size={18}/>{labels.reviews[lang]}</a>
+    </div>
+    <figure>
+      <span role="img" aria-label={lang==='ar'?'خمس نجوم من خمس':'5 out of 5 stars'}>★★★★★</span>
+      <blockquote cite={SITE.maps}>{lang==='ar'
+        ? '«دقة عالية في الترجمة، والتزام تام بالمواعيد، ورُقيّ واضح في التعامل.»'
+        : '“Highly accurate translation, deadlines met in full and genuinely courteous service.”'}</blockquote>
+      <figcaption>{lang==='ar'?'زياد مصطفى · مقتطف من مراجعة على خرائط جوجل':'Ziad Mostafa · Google Maps review, translated from Arabic'}</figcaption>
+    </figure>
+  </div>
  </div>
 </section>

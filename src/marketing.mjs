@@ -59,8 +59,8 @@ export const marketing = {
       en: "for visas and business",
     },
     intro: {
-      ar: "أخبرنا بنوع المستند واللغة وجهة التقديم على واتساب أو بالتليفون. نراجع متطلبات الجهة ونؤكد السعر وموعد التسليم قبل البدء.",
-      en: "Call or message us with your document type, target language and recipient. We check their requirements and confirm the price and delivery date before we start.",
+      ar: "من أي محافظة في مصر، أرسل نوع المستند واللغة وجهة التقديم. نراجع المتطلبات ونؤكد لك السعر وموعد التسليم قبل البدء.",
+      en: "Anywhere in Egypt, tell us what you need translated, into which language and for whom. We check the requirements and confirm the cost and delivery date before starting.",
     },
     assurance: {
       ar: "يمكنك الاستفسار من غير إرسال مستنداتك.",
@@ -77,11 +77,11 @@ export const marketing = {
   },
   Actions: {
     quote: {
-      ar: "أو استخدم نموذج التسعير",
-      en: "Or use the quote form",
+      ar: "اطلب عرض سعر",
+      en: "Get a quote",
     },
     whatsapp: {
-      ar: "راسلنا واتساب",
+      ar: "راسلنا على واتساب",
       en: "WhatsApp",
     },
   },
@@ -818,7 +818,7 @@ export const info={
     ['الوثائق القانونية والمالية والتجارية',['العقود والتوكيلات الرسمية والأحكام القضائية.','عقود ومذكرات تأسيس الشركات والسجلات التجارية والبطاقات الضريبية.','صحف وشهادات الاستثمار وعقود التمليك والإيجار.','كشوف الحسابات والقيود البنكية والمالية والميزانيات العمومية.']],
     ['مستندات السفر والهجرة',['شهادات التحركات الرسمية.','التقارير الطبية وشهادات التطعيم.','المستندات الداعمة لملفات التأشيرات والهجرة.']]
    ],
-   contact:'ما المستند الذي تريد ترجمته؟',next:'اتصل بنا أو اكتب لنا على واتساب نوع المستند واللغة وجهة التقديم. يمكنك البدء بالاستفسار من غير إرسال أي أوراق.'
+   contact:'ما المستند الذي تريد ترجمته؟',next:'اكتب لنا على واتساب نوع المستند واللغة وجهة التقديم. يمكنك البدء بالاستفسار من غير إرسال أي أوراق.'
   },
   en:{
    label:'About us',title:'About Us | Elkhiat Certified Translation Since 2009',
@@ -854,7 +854,7 @@ export const info={
     ['Legal, financial and commercial documents',['Contracts, powers of attorney and court rulings.','Company formation documents, memoranda of association, commercial registrations and tax cards.','Investment gazettes and certificates, title deeds and leases.','Bank statements, financial records and balance sheets.']],
     ['Travel and immigration',['Official travel history certificates.','Medical reports and vaccination certificates.','Supporting documents for visa and immigration applications.']]
    ],
-   contact:'What do you need translated?',next:'Call or message us on WhatsApp with the document type, target language and recipient. You can ask a question before sharing any files.'
+   contact:'What do you need translated?',next:'Message us on WhatsApp with the document type, target language and recipient. You can ask a question before sharing any files.'
   }
  },
 

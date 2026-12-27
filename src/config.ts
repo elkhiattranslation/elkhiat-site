@@ -1,6 +1,6 @@
 import {pricing} from './marketing.mjs';
 export type Lang = 'ar' | 'en';
-// The first line is used by the call buttons and WhatsApp.
+// Keep the six telephone lines in the requested order. WhatsApp has its own destination.
 const lines = [
   '01200014211', '01211101499', '01203999044',
   '01010058050', '01093367089', '01101167089'
@@ -9,10 +9,11 @@ const lines = [
   return { phone, international, tel: 'tel:' + international };
 });
 const [primary] = lines;
+const chat = lines.find(line => line.phone === '01010058050')!;
 export const SITE = {
   name: { ar: 'الخياط للترجمة المعتمدة', en: 'Elkhiat Certified Translation' },
   url: 'https://elkhiattranslation.com',
-  ...primary, lines,
+  ...primary, lines, chat,
   email: 'elkhiattranslation@gmail.com',
   street: { ar:'شارع الجيش، بجوار صيدلية الأمانة، أعلى مطعم ابن البلد', en:'El Geish Street, next to Al Amana Pharmacy, above Ibn El Balad Restaurant' },
   city: { ar:'مدينة كفر سعد', en:'Kafr Saad' },
@@ -30,7 +31,7 @@ export function whatsapp(lang: Lang, service?: string) {
   const message = lang==='ar'
     ? (service ? 'مرحباً، أرغب في طلب خدمة: ' + service + '. ما التكلفة وموعد التسليم؟' : 'مرحباً، أريد معرفة تكلفة ترجمة مستند وموعد التسليم.')
     : (service ? 'Hello, I need ' + service + '. Could you confirm the price and turnaround?' : 'Hello, could you quote for a document translation and confirm the turnaround?');
-  return 'https://wa.me/' + primary.international.slice(1) + '?text=' + encodeURIComponent(message);
+  return 'https://wa.me/' + chat.international.slice(1) + '?text=' + encodeURIComponent(message);
 }
 export function path(lang: Lang, page='') {
   return (lang==='en'?'/en/':'/') + (page ? page + '/' : '');

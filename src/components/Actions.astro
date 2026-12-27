@@ -1,7 +1,7 @@
 ---
 import {marketing} from '../marketing.mjs';
-import { FileUp, Phone } from '@lucide/astro';
-import { SITE, path, whatsapp } from '../config';
+import { FileUp } from '@lucide/astro';
+import { path, whatsapp } from '../config';
 import WhatsApp from './WhatsApp.astro';
 const {lang,service,loc='hero'}=Astro.props;
 const labels=marketing.Actions;
@@ -9,11 +9,8 @@ const labels=marketing.Actions;
 ---
 <div class="actions">
   <a class="btn wa" href={whatsapp(lang,service?.[lang]?.heading)} data-track="whatsapp" data-loc={loc} rel="noopener" target="_blank"><WhatsApp />{labels.whatsapp[lang]}</a>
-  <a class="btn primary" dir="ltr" href={SITE.tel} data-track="call" data-loc={loc}><Phone size={19}/>{SITE.phone}</a>
   {loc!=='quote'&&<a class="optional" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc={loc}><FileUp size={17}/>{labels.quote[lang]}</a>}
 </div>
 <style>
- .actions .wa{color:white;background:#126343;border-color:#61ba96}
- .actions .wa:hover{background:#104c38}
- .optional{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;flex-basis:100%;color:inherit;text-decoration:underline;text-underline-offset:.25em;font-weight:600}
+ .optional{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:.25em;font-weight:600}
 </style>
