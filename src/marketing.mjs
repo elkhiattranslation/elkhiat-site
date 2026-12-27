@@ -897,8 +897,16 @@ export const info={
   ar:{
    label:'من نحن',title:'من نحن | مكتب الخياط للترجمة المعتمدة منذ 2009',
    description:'تعرّف على فريق الخياط وخبرته منذ 2009 في الترجمة المعتمدة والتعريب، وخدماته بأكثر من 25 لغة، والمستندات التي يترجمها للأفراد والشركات.',
-   heading:'من نحن',intro:'منذ عام 2009، نساعد الأفراد والشركات في جميع محافظات مصر على تجهيز مستنداتهم للسفر والدراسة والعمل، ونعرّب محتواهم لجمهور جديد.',
-   sections:['عن مكتب الخياط للترجمة المعتمدة','أقسام المكتب وخدماته','اعتمادات السفارات','خدمات الترجمة المعتمدة'],
+   heading:'من نحن',
+   intro:'نتقن فنّ الكلمة… ونصوغ المعنى جسرًا يصل بك إلى العالم في أبهى صورة',
+   introduction:[
+    'لأن الكلمة الصادقة هي مفتاح الفرص، وروح المعنى لا تحتمل الخطأ أو الاجتهاد العشوائي، انطلق مركز الخياط للترجمة المعتمدة منذ عام 2009 لخدمة عملائنا في مصر والوطن العربي، حاملًا رسالة واضحة: أن نكون لسانك الأمين الذي ينقل أفكارك ومستنداتك بدقة متناهية، وأناقة لغوية تحفظ قيمتها وتمنحها القبول والثقة أينما كانت وجهتك.',
+    'على مدار سنوات من الخبرة والريادة، لم نكتفِ بأن نكون مجرد مكتب ترجمة، بل بنينا كيانًا متكاملًا يحظى باعتماد رسمي لدى سفارات 22 دولة حول العالم والعديد من الهيئات والمؤسسات الرسمية، لنخدم الأفراد، وكبرى الشركات، والمنظمات المحلية والدولية على حدٍّ سواء. نعمل وفق معايير الجودة العالمية ISO 17100، عبر نخبة من المترجمين المتخصصين والناطقين الأصليين الذين يجمعون بين التمكّن الأكاديمي والفهم العميق لثقافات أكثر من 25 لغة عالمية.',
+    'في الخياط للترجمة المعتمدة، تمر كل وثيقة برحلة دقيقة من الترجمة، والتدقيق، والتنقيح اللغوي، والمراجعة الشاملة، في إطار صارم من السرية وحماية البيانات، مع التزامنا بسرعة الإنجاز التي تتيح تسليم بعض المشاريع خلال 24 ساعة فقط، وأسعار تنافسية تناسب تطلعاتك.',
+    'أوراقك الرسمية، ومشاريعك الطموحة، وخطواتك نحو العالم تستحق شريكًا لغويًا يليق بها… معنا، كل كلمة تُترجم لتفتح لك بابًا جديدًا من الثقة والنجاح.',
+   ],
+   standalone:'افتح صفحة من نحن',
+   sections:['عن مكتب الخياط للترجمة المعتمدة','أقسام المكتب وخدماته','اعتمادات السفارات','المستندات التي نترجمها ترجمة معتمدة'],
    jump:['عن المكتب','الخدمات واللغات','السفارات','أنواع المستندات'],
    story:[
     'على مدار نحو 17 عامًا، عملنا على ترجمة وثائق شخصية وملفات أكاديمية وعقود وتقارير متخصصة. نبدأ كل مشروع بسؤالين. أين ستستخدم الترجمة؟ وما الذي تطلبه الجهة المستلمة؟ تساعدنا الإجابة في اختيار المترجم المناسب وتحديد شكل النسخة النهائية.',
@@ -932,7 +940,15 @@ export const info={
   en:{
    label:'About us',title:'About Us | Elkhiat Certified Translation Since 2009',
    description:'Meet Elkhiat’s team and explore our certified translation, interpreting and localisation services in over 25 languages for individuals and businesses.',
-   heading:'About us',intro:'Since 2009, we have helped people and businesses across Egypt prepare documents for travel, study and work, and adapt their content for new audiences.',
+   heading:'About us',
+   intro:'We craft every word with care… carrying your meaning across borders at its very best',
+   introduction:[
+    'The right words can open doors. Capturing their meaning leaves no room for errors or guesswork. In 2009, Elkhiat Certified Translation began serving clients in Egypt and across the Arab world with a clear mission. We would be the voice you could trust to convey your ideas and translate your documents with the precision and elegance they deserve, wherever you are headed.',
+    'Over the years, we have grown into a full-service translation centre officially accredited by the embassies of 22 countries and by numerous public bodies and institutions. We serve individuals, major companies, and local and international organisations. Our specialist translators and native speakers follow the ISO 17100 quality standard, combining academic expertise with a deep understanding of the cultures behind more than 25 languages.',
+    'At Elkhiat Certified Translation, every document goes through translation, accuracy checks, language editing and a final review. We protect your data and keep your documents confidential at every stage. We offer competitive prices and can complete some projects in as little as 24 hours.',
+    'Your official documents, your ambitions and your next steps abroad deserve a language partner you can count on. With us, every word you translate opens a new door to opportunity and success.',
+   ],
+   standalone:'Visit our About page',
    sections:['About Elkhiat Certified Translation','Our services and languages','Embassy accreditations','Certified document translation'],
    jump:['Our office','Services and languages','Embassies','Document types'],
    story:[
