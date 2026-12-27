@@ -1,7 +1,9 @@
 ---
 import {Target,Eye,FileText,Headphones,MessagesSquare,Globe2,PenLine,ChevronDown,ArrowLeft,ArrowRight} from '@lucide/astro';
 import Actions from './Actions.astro';
-import {path} from '../config';
+import {path,whatsapp} from '../config';
+import {services,marketing} from '../marketing.mjs';
+import WhatsApp from './WhatsApp.astro';
 import flags from './aboutFlags.mjs';
 const {lang,data:d,embedded=false}=Astro.props;
 const SectionHeading=embedded?'h3':'h2';
@@ -26,29 +28,33 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
  </div>
  <section class="wrap block" id={ids[0]}>
   <SectionHeading class="section-title">{d.sections[0]}</SectionHeading>
-  <div class="story">
-   <div>{d.story.map(text=><p>{text}</p>)}</div>
-   <div class="values">{[Target,Eye].map((Icon,i)=><div><Icon aria-hidden="true"/><ItemHeading>{d.values[i][0]}</ItemHeading><p>{d.values[i][1]}</p></div>)}</div>
-  </div>
-  <ol>{d.process.map((step,i)=><li><b dir="ltr">0{i+1}</b>{step}</li>)}</ol>
+  {d.story.map(text=><p>{text}</p>)}
+  <div class="values">{[Target,Eye].map((Icon,i)=><div><Icon aria-hidden="true"/><ItemHeading>{d.values[i][0]}</ItemHeading><p>{d.values[i][1]}</p></div>)}</div>
  </section>
  <section class="tint" id={ids[1]}><div class="wrap block">
-  <SectionHeading class="section-title">{d.sections[1]}</SectionHeading>
+  <SectionHeading class="section-title" id="services">{d.sections[1]}</SectionHeading>
+  <ul class="specialties">{services.map(s=>{
+   const item=s[lang];
+   return <li>
+    <a class="link" href={path(lang,'services/'+s.slug)}>{item.label}<Arrow size={17} aria-hidden="true"/></a>
+    <a class="wa-icon" href={whatsapp(lang,item.heading)} aria-label={marketing.Home.whatsappFor[lang]+item.label} target="_blank" rel="noopener" data-track="whatsapp" data-loc={s.slug}><WhatsApp/></a>
+   </li>
+  })}</ul>
   <div class="skills">{icons.map((Icon,i)=><div><Icon aria-hidden="true"/><ItemHeading>{d.services[i][0]}</ItemHeading><p>{d.services[i][1]}</p></div>)}</div>
-  <ItemHeading class="languages">{d.languages}</ItemHeading><p>{d.languageIntro}</p>
+  <ItemHeading class="languages" id="languages">{d.languages}</ItemHeading><p>{d.languageIntro}</p>
   {d.groups.map(([name,text])=><p><strong>{name}</strong> — {text}</p>)}
   <a class="link" href={path(lang,'languages')}>{d.languageLink}<Arrow size={18}/></a>
  </div></section>
  <section class="wrap block" id={ids[2]}>
-  <SectionHeading class="section-title">{d.sections[2]}</SectionHeading><p>{d.embassy}</p>
+  <SectionHeading class="section-title">{d.sections[2]}</SectionHeading>
   <ul class="flags">{d.countries.map((country,i)=><li><img alt="" width="32" height="24" loading="lazy" src={flags[i]}/>{country}</li>)}</ul>
-  <p>{d.check}</p><a class="link" href={path(lang,'services/embassy')}>{d.embassyLink}<Arrow size={18}/></a>
+  <p>{d.check}</p>
  </section>
  <section class="tint" id={ids[3]}><div class="wrap block">
-  <SectionHeading class="section-title">{d.sections[3]}</SectionHeading><p>{d.docsIntro}</p>
+  <SectionHeading class="section-title">{d.sections[3]}</SectionHeading>
   <div class="docs">{d.docs.map(([name,items])=><details open={embedded}><summary>{name}<ChevronDown aria-hidden="true" size={20}/></summary><ul>{items.map(item=><li>{item}</li>)}</ul></details>)}</div>
-  <div class="contact"><ItemHeading>{d.contact}</ItemHeading><p>{d.next}</p><Actions {lang} loc="about"/></div>
  </div></section>
+ {!embedded&&<div class="wrap block"><div class="contact"><SectionHeading>{d.contact}</SectionHeading><p>{d.next}</p><Actions {lang} loc="about"/></div></div>}
 </div>
 <style>
  .block{padding-block:clamp(2rem,5vw,4rem)}
@@ -67,23 +73,26 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
  .jumps svg{margin-inline-start:auto}
  .jumps .standalone{color:var(--teal);text-decoration:underline}
  @media(max-width:850px){.intro-grid{grid-template-columns:1fr;gap:1.4rem}.jumps a{padding-block:.6rem}}
- .jumps a,.flags li,ol li,summary{display:flex;align-items:center;gap:.8rem;font-weight:700;min-height:44px}
+ .jumps a,.flags li,summary{display:flex;align-items:center;gap:.8rem;font-weight:700;min-height:44px}
  .section-title{margin:0 0 1.3rem;font-size:clamp(1.58rem,2.75vw,2rem)}
  h4{margin:0;color:var(--ink);font-size:1.1rem;font-weight:800;line-height:1.4;text-wrap:balance}
  .section-title:before{content:"";display:block;background:#bb8029;height:4px;width:3rem;border-radius:3px;margin-bottom:.75rem}
- .story,.values,.skills,.flags,ol{display:grid;gap:1rem}
- .story{grid-template-columns:1.55fr 1fr;gap:2rem;align-items:start}
- .story p:first-child{margin-top:0}
+ .values,.skills,.flags,.specialties{display:grid;gap:1rem}
+ .values{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1.25rem}
+ .specialties{list-style:none;padding:0;margin:0 0 1rem;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem}
+ .specialties li{display:flex;align-items:center;justify-content:space-between;gap:.4rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.65rem}
+ .specialties .link{flex:1;min-height:44px;font-size:.97rem;line-height:1.45;justify-content:space-between;text-decoration:none}
+ .specialties a:hover{text-decoration:underline}
+ .specialties .wa-icon{flex:none}
+ @media(max-width:1130px){.specialties{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}}
  .values>div,.skills>div,.contact,details{padding:1.3rem;background:white;border:1px solid var(--line);border-radius:14px}
  .values>div{background:var(--mist)}
  .values svg,.skills svg{float:inline-start;margin-inline-end:.7rem;color:var(--teal)}
  .values p,.skills p{clear:both;margin-bottom:0}
- .flags,ol{list-style:none;padding:0;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:1.4rem}
- ol{background:var(--ink);padding:1.1rem 1.6rem;border-radius:14px;color:#fff;margin-bottom:0}
- ol b{color:var(--gold);font-size:1.25rem}
+ .flags{list-style:none;padding:0;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:1.4rem}
  .skills{grid-template-columns:repeat(3,minmax(0,1fr))}
  .skills>div:first-child{grid-column:span 2}
- .languages,.contact :is(h3,h4){font-size:1.5rem}
+ .languages,.contact h2{font-size:1.5rem}
  .languages{margin-top:2rem}
  .flags li{border-bottom:1px solid var(--line);padding-bottom:.6rem}
  .flags img{width:32px;height:24px;box-shadow:0 0 0 1px var(--line);border-radius:3px}
@@ -94,7 +103,7 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
  details[open] svg{transform:rotate(180deg)}
  details ul{margin-top:0;padding-inline-start:1.4rem}
  .contact{border-inline-start:5px solid var(--gold)}
- @media(max-width:940px){.story{grid-template-columns:1fr;gap:1rem}.values,.skills,.flags,ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
- @media(max-width:620px){.values,.skills{display:grid;grid-template-columns:1fr}.skills>div:first-child{grid-column:auto}.flags,ol{font-size:.89rem;gap:.6rem}.flags li,ol li{gap:.5rem}.flags img{width:24px;height:18px}ol{padding:.85rem}.jumps{gap:.25rem .9rem;font-size:.9rem}.contact{padding:.9rem}}
+ @media(max-width:940px){.skills,.flags{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:620px){.values,.skills{display:grid;grid-template-columns:1fr}.skills>div:first-child{grid-column:auto}.flags{font-size:.89rem;gap:.6rem}.flags li{gap:.5rem}.flags img{width:24px;height:18px}.jumps{gap:.25rem .9rem;font-size:.9rem}.contact{padding:.9rem}}
  @media(max-width:390px){.flags{grid-template-columns:1fr}}
 </style>

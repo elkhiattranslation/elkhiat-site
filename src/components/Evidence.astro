@@ -1,31 +1,15 @@
 ---
 import {marketing} from '../marketing.mjs';
-import { ArrowLeft,ArrowRight,MapPin,Plane,GraduationCap,Building2,Stamp } from '@lucide/astro';
-import {SITE,path} from '../config';
+import { MapPin,Plane,GraduationCap,Building2 } from '@lucide/astro';
+import {SITE} from '../config';
 const {lang}=Astro.props;
 const labels=marketing.Evidence;
-const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 const examples=[
  ['travel',Plane,labels.travel[lang],labels.travelExample[lang]],
  ['study',GraduationCap,labels.study[lang],labels.studyExample[lang]],
  ['trade',Building2,labels.companies[lang],labels.companyExample[lang]]
 ];
 ---
-<section class="section wrap duo" id="certification">
- <div id="sample">
-  <h2>{labels.certification[lang]}</h2>
-  <p>{labels.certificationText[lang]}</p>
-  <a href={path(lang,'guide')} class="link">{labels.guide[lang]}<Arrow size={19}/></a>
- </div>
- <figure class="sample">
-  {SITE.sampleImage?<img width="600" height="420" src={SITE.sampleImage} alt={labels.redacted[lang]} loading="lazy"/>:
-    <div class="paper" role="img" aria-label={labels.exampleAlt[lang]}>
-      <div><b>{labels.sample[lang]}</b><i></i><i></i><i></i><small>{labels.declaration[lang]}</small><i></i></div>
-      <span><Stamp size={28}/>{labels.stamp[lang]}</span>
-    </div>}
-  <figcaption>{labels.caption[lang]}</figcaption>
- </figure>
-</section>
 <section class="section tint" id="reviews">
  <div class="wrap">
   <div class="section-head">
@@ -34,7 +18,7 @@ const examples=[
   </div>
   <div class="cases">{examples.map(([audience,Icon,title,body])=>{
    const review=SITE.reviews.find(r=>r.audience===audience&&r.body&&r.url.startsWith('https://'));
-   return <article><Icon size={26}/><h3>{title}</h3>{review?<><blockquote dir="auto" lang={review.lang}>{review.body}</blockquote><a href={review.url}>{labels.source[lang]}</a></>:<p><b>{labels.example[lang]}</b><br/>{body}</p>}</article>
+   return <article><Icon size={26}/><h3>{title}</h3>{review?<><blockquote dir="auto" lang={review.lang}>{review.body}</blockquote><a href={review.url}>{labels.source[lang]}</a></>:<p>{body}</p>}</article>
   })}</div>
   <div class="center"><a class="link" href={SITE.maps} target="_blank" rel="noopener"><MapPin size={18}/>{labels.reviews[lang]}</a></div>
  </div>
