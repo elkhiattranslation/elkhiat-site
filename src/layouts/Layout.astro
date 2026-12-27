@@ -1,6 +1,5 @@
 ---
 import {businessDescription} from '../marketing.mjs';
-import '@fontsource-variable/cairo';
 import '../styles/site.css';
 import thumbnail from '../elkhiat-share.png';
 import Header from '../components/Header.astro';
@@ -56,7 +55,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   <link rel="alternate" hreflang="ar" href={root+path('ar',page)}/>
   <link rel="alternate" hreflang="en" href={root+path('en',page)}/>
   <link rel="alternate" hreflang="x-default" href={root+path('ar',page)}/>
-  <meta name="theme-color" content="#0b2a49"/>
+  <meta name="theme-color" content="#080E18"/>
   <link rel="icon" sizes="96x96" type="image/png" href="/favicon-96x96.png"/>
   <link rel="icon" sizes="192x192" type="image/png" href="/icon-192.png"/>
   <link rel="icon" type="image/svg+xml" href="/mark.svg"/>
@@ -77,6 +76,8 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   <meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/>
   <meta name="twitter:image" content={ogImage}/><meta name="twitter:image:alt" content={brand}/>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
+  <link rel="stylesheet" href="/assets/style.css" is:inline/>
+  <script src="/assets/script.js" defer is:inline></script>
 </head>
 <body class:list={{'has-dock':page!=='quote'}}>
   <a class="skip" href="#main">{t('تخطّ إلى المحتوى','Skip to content')}</a>
