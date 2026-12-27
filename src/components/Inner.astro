@@ -4,6 +4,7 @@ import { CircleCheck,ArrowLeft,ArrowRight,Phone,Mail,ExternalLink,Lightbulb } fr
 import { SITE,copy,path } from '../config';
 import {services} from '../services.mjs';
 import {info,languages} from '../info.mjs';
+import About from './About.astro';
 import Actions from './Actions.astro';
 import Faq from './Faq.astro';
 import QuoteForm from './QuoteForm.astro';
@@ -16,7 +17,7 @@ const t=copy(lang);
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 const home=path(lang);
 const isQuote=page==='quote';
-const crumbLabel=service?data.label:({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang]})[page];
+const crumbLabel=page==='about'?data.label:service?data.label:({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang]})[page];
 const breadcrumbs=[
  {label:labels.home[lang],href:home},
  ...(service?[{label:labels.services[lang],href:home+'#services'}]:[]),
@@ -36,6 +37,7 @@ const breadcrumbs=[
     {service&&<Actions {lang} {service} loc="service"/>}
   </div>
  </div>
+ {page==='about'&&<About {lang} {data}/>}
  {service&&<>
   <section class="section wrap duo service-grid">
     <div><h2>{labels.documents[lang]}</h2>
