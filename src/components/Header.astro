@@ -8,7 +8,7 @@ const other=lang==='ar'?'en':'ar';
 import {info} from '../info.mjs';
 const links=[
   [home,t('الرئيسية','Home'),!page],
-  ...(info.about?[[path(lang,'about'),info.about[lang].label,page==='about']]:[]),
+  ...(info.about?[[page?path(lang,'about'):'#about',info.about[lang].label,page==='about']]:[]),
   [home+'#services',t('خدماتنا','Services'),!!service],
   [path(lang,'languages'),t('اللغات','Languages'),page==='languages'],
   [home+'#pricing',t('الأسعار','Pricing')],
@@ -55,7 +55,7 @@ const links=[
     });
     matchMedia('(max-width:1050px)').addEventListener('change',()=>toggle(false));
     const alt=document.getElementById('switch');
-    const syncFragment=()=>{alt.hash=/^#(services|pricing|about|steps|contact|reviews|sample|languages|why|faq|en|de|it|fr|es|tr)$/.test(location.hash)?location.hash:''};
+    const syncFragment=()=>{alt.hash=/^#(services|pricing|about|office|expertise|embassies|documents|certification|steps|contact|reviews|sample|languages|why|faq|en|de|it|fr|es|tr)$/.test(location.hash)?location.hash:''};
     syncFragment();window.addEventListener('hashchange',syncFragment);
     if(/\/quote\/(index\.html)?$/.test(location.pathname)){
       const choice=new URLSearchParams(location.search).get('service');

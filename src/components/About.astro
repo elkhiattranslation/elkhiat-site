@@ -3,45 +3,74 @@ import {Target,Eye,FileText,Headphones,MessagesSquare,Globe2,PenLine,ChevronDown
 import Actions from './Actions.astro';
 import {path} from '../config';
 import flags from './aboutFlags.mjs';
-const {lang,data:d}=Astro.props;
+const {lang,data:d,embedded=false}=Astro.props;
+const SectionHeading=embedded?'h3':'h2';
+const ItemHeading=embedded?'h4':'h3';
 const ids=['office','expertise','embassies','documents'];
 const icons=[FileText,Headphones,MessagesSquare,Globe2,PenLine];
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 ---
 <div class="about">
- <nav class="wrap jumps" aria-label={d.label}>{ids.map((id,i)=><a href={'#'+id}>{d.jump[i]}</a>)}</nav>
+ <div class="intro-band">
+  <div class="wrap intro-grid">
+   <div class="narrative">
+    {embedded&&<h2 id="about-title">{d.heading}</h2>}
+    <p class="tagline"><strong>{d.intro}</strong></p>
+    {d.introduction.map(text=><p>{text}</p>)}
+   </div>
+   <nav class="jumps" aria-label={d.label}>
+    {ids.map((id,i)=><a href={'#'+id}><b dir="ltr">0{i+1}</b>{d.jump[i]}<ChevronDown aria-hidden="true" size={17}/></a>)}
+    {embedded&&<a class="standalone" href={path(lang,'about')}>{d.standalone}<Arrow aria-hidden="true" size={18}/></a>}
+   </nav>
+  </div>
+ </div>
  <section class="wrap block" id={ids[0]}>
-  <h2>{d.sections[0]}</h2>
+  <SectionHeading class="section-title">{d.sections[0]}</SectionHeading>
   <div class="story">
    <div>{d.story.map(text=><p>{text}</p>)}</div>
-   <div class="values">{[Target,Eye].map((Icon,i)=><div><Icon aria-hidden="true"/><h3>{d.values[i][0]}</h3><p>{d.values[i][1]}</p></div>)}</div>
+   <div class="values">{[Target,Eye].map((Icon,i)=><div><Icon aria-hidden="true"/><ItemHeading>{d.values[i][0]}</ItemHeading><p>{d.values[i][1]}</p></div>)}</div>
   </div>
   <ol>{d.process.map((step,i)=><li><b dir="ltr">0{i+1}</b>{step}</li>)}</ol>
  </section>
  <section class="tint" id={ids[1]}><div class="wrap block">
-  <h2>{d.sections[1]}</h2>
-  <div class="skills">{icons.map((Icon,i)=><div><Icon aria-hidden="true"/><h3>{d.services[i][0]}</h3><p>{d.services[i][1]}</p></div>)}</div>
-  <h3 class="languages">{d.languages}</h3><p>{d.languageIntro}</p>
+  <SectionHeading class="section-title">{d.sections[1]}</SectionHeading>
+  <div class="skills">{icons.map((Icon,i)=><div><Icon aria-hidden="true"/><ItemHeading>{d.services[i][0]}</ItemHeading><p>{d.services[i][1]}</p></div>)}</div>
+  <ItemHeading class="languages">{d.languages}</ItemHeading><p>{d.languageIntro}</p>
   {d.groups.map(([name,text])=><p><strong>{name}</strong> — {text}</p>)}
   <a class="link" href={path(lang,'languages')}>{d.languageLink}<Arrow size={18}/></a>
  </div></section>
  <section class="wrap block" id={ids[2]}>
-  <h2>{d.sections[2]}</h2><p>{d.embassy}</p>
+  <SectionHeading class="section-title">{d.sections[2]}</SectionHeading><p>{d.embassy}</p>
   <ul class="flags">{d.countries.map((country,i)=><li><img alt="" width="32" height="24" loading="lazy" src={flags[i]}/>{country}</li>)}</ul>
   <p>{d.check}</p><a class="link" href={path(lang,'services/embassy')}>{d.embassyLink}<Arrow size={18}/></a>
  </section>
  <section class="tint" id={ids[3]}><div class="wrap block">
-  <h2>{d.sections[3]}</h2><p>{d.docsIntro}</p>
-  <div class="docs">{d.docs.map(([name,items])=><details><summary>{name}<ChevronDown aria-hidden="true" size={20}/></summary><ul>{items.map(item=><li>{item}</li>)}</ul></details>)}</div>
-  <div class="contact"><h3>{d.contact}</h3><p>{d.next}</p><Actions {lang} loc="about"/></div>
+  <SectionHeading class="section-title">{d.sections[3]}</SectionHeading><p>{d.docsIntro}</p>
+  <div class="docs">{d.docs.map(([name,items])=><details open={embedded}><summary>{name}<ChevronDown aria-hidden="true" size={20}/></summary><ul>{items.map(item=><li>{item}</li>)}</ul></details>)}</div>
+  <div class="contact"><ItemHeading>{d.contact}</ItemHeading><p>{d.next}</p><Actions {lang} loc="about"/></div>
  </div></section>
 </div>
 <style>
  .block{padding-block:clamp(2rem,5vw,4rem)}
- .jumps{display:flex;gap:.5rem 1.5rem;flex-wrap:wrap;padding-block:.8rem;border-bottom:1px solid var(--line)}
+ .intro-band{background:linear-gradient(120deg,#f8fbfc,#edf5f6);border-bottom:1px solid var(--line)}
+ .intro-grid{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(16rem,1fr);gap:clamp(2rem,5vw,5rem);align-items:start;padding-block:clamp(1.8rem,4vw,3.6rem)}
+ .narrative{font-size:clamp(1rem,1.3vw,1.11rem);line-height:1.95;text-wrap:pretty}
+ .narrative p{margin:0 0 1em}
+ .narrative p:last-child{border-inline-start:4px solid #bb8029;padding-inline-start:1rem;font-weight:700;color:var(--ink);margin:0}
+ .narrative h2{margin:0 0 .55rem;font-size:clamp(1.65rem,3vw,2.3rem)}
+ .tagline{font-size:clamp(1.2rem,2vw,1.6rem);font-weight:800;line-height:1.6;color:var(--teal);text-wrap:balance}
+ .jumps{padding:.45rem 1.25rem;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #12354a08}
+ .jumps a{text-decoration:none;padding-block:.85rem;color:var(--ink)}
+ .jumps a:hover{text-decoration:underline}
+ .jumps a+a{border-top:1px solid var(--line)}
+ .jumps b{font-size:.85rem;color:#845814}
+ .jumps svg{margin-inline-start:auto}
+ .jumps .standalone{color:var(--teal);text-decoration:underline}
+ @media(max-width:850px){.intro-grid{grid-template-columns:1fr;gap:1.4rem}.jumps a{padding-block:.6rem}}
  .jumps a,.flags li,ol li,summary{display:flex;align-items:center;gap:.8rem;font-weight:700;min-height:44px}
- h2{margin-bottom:1.3rem}
- h2:before{content:"";display:block;background:#bb8029;height:4px;width:3rem;border-radius:3px;margin-bottom:.75rem}
+ .section-title{margin:0 0 1.3rem;font-size:clamp(1.58rem,2.75vw,2rem)}
+ h4{margin:0;color:var(--ink);font-size:1.1rem;font-weight:800;line-height:1.4;text-wrap:balance}
+ .section-title:before{content:"";display:block;background:#bb8029;height:4px;width:3rem;border-radius:3px;margin-bottom:.75rem}
  .story,.values,.skills,.flags,ol{display:grid;gap:1rem}
  .story{grid-template-columns:1.55fr 1fr;gap:2rem;align-items:start}
  .story p:first-child{margin-top:0}
@@ -54,7 +83,7 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
  ol b{color:var(--gold);font-size:1.25rem}
  .skills{grid-template-columns:repeat(3,minmax(0,1fr))}
  .skills>div:first-child{grid-column:span 2}
- .languages,.contact h3{font-size:1.5rem}
+ .languages,.contact :is(h3,h4){font-size:1.5rem}
  .languages{margin-top:2rem}
  .flags li{border-bottom:1px solid var(--line);padding-bottom:.6rem}
  .flags img{width:32px;height:24px;box-shadow:0 0 0 1px var(--line);border-radius:3px}

@@ -1,5 +1,6 @@
 ---
-import {marketing} from '../marketing.mjs';
+import About from './About.astro';
+import {info,marketing} from '../marketing.mjs';
 import { MapPin, Award, Clock3, Globe2, Landmark, Scale, GraduationCap, Stethoscope, ChartNoAxesCombined, ArrowLeft, ArrowRight, LockKeyhole, FileUp, BadgeCheck, Truck, ClipboardList } from '@lucide/astro';
 import { copy,path,whatsapp,homeFAQs } from '../config';
 import { services } from '../services.mjs';
@@ -48,6 +49,9 @@ const steps=[
  <section id="why" class="proof" aria-label={labels.why[lang]}>
   <ul class="wrap">{benefits.map(([Icon,title,label])=><li><Icon size={37} strokeWidth={1.6}/><div><strong>{title}</strong>{' '}<span>{label}</span></div></li>)}</ul>
  </section>
+ <div id="about" role="region" aria-labelledby="about-title">
+  <About {lang} data={info.about[lang]} embedded/>
+ </div>
  <section id="services" class="section wrap">
    <div class="section-head">
     <h2>{labels.services[lang]}</h2>
