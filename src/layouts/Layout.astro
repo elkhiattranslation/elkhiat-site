@@ -62,7 +62,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   <link rel="icon" type="image/svg+xml" href="/mark.svg"/>
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   {gsc&&<meta name="google-site-verification" content={gsc}/>}
-  <meta property="og:type" content={page==='guide'||page.startsWith('blog/')?'article':'website'}/>
+  <meta property="og:type" content={page==='guide'?'article':'website'}/>
   <meta property="og:locale" content={t('ar_EG','en_US')}/>
   <meta property="og:locale:alternate" content={t('en_US','ar_EG')}/>
   <meta property="og:site_name" content={brand}/>
