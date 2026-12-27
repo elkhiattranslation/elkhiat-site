@@ -9,7 +9,7 @@ const site = 'https://elkhiattranslation.com';
 const phone = '+201010058050';
 const email = 'elkhiattranslation@gmail.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
-const routes = ['', 'guide/', 'blog/', 'blog/passport-names/', 'blog/transcripts/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
+const routes = ['', 'guide/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
 const languages = { ar: '/', en: '/en/' };
 const pages = Object.entries(languages).flatMap(([lang, home]) =>
   routes.map(route => ({ lang, home, route, path: home + route })));
@@ -43,7 +43,7 @@ function checkAlternates(links, route) {
 const titleOf = html => visible(one([...html.matchAll(/<title\b[^>]*>(.*?)<\/title>/gs)], 'page title')[1]);
 const meta = (html, key) => one(tags(html, 'meta').filter(m => (m.name ?? m.property) === key), key).content;
 
-test('The build contains 26 indexable pages with unique titles and descriptions', () => {
+test('The build contains 20 indexable pages with unique titles and descriptions', () => {
   const files = readdirSync(dist, { recursive: true }).filter(s => s.endsWith('.html') && s !== '404.html').map(s => '/' + s.replaceAll('\\', '/'));
   assert.deepEqual(files.sort(), pages.map(p => p.path + 'index.html').sort());
   for (const getter of [titleOf, html => meta(html, 'description')]) {
@@ -78,8 +78,8 @@ test('Bilingual service promises replace document and language counts', () => {
     assert.doesNotMatch(decode(load(path)),/معظم السفارات|أغلب الوثائق الرسمية|غالبًا خلال 24 ساعة|لفريق التسعير فقط|most embassies|most official documents|usually within 24 hours|only our pricing team/i,path);
   }
   for (const [home,phrases] of [
-    ['/', ['خلال 24 ساعة','في أيام العمل الرسمية','نعرف شروط سفارتك','لا نبدأ الترجمة إلا بعد التأكد من قبولها لاعتمادنا','خصوصية مستنداتك','من الاستلام حتى التسليم','دقّة حتى آخر حرف','مع الأصل قبل الختم']],
-    ['/en/', ['within 24 hours','On working days','We start only after confirming your embassy accepts our certification','Your documents stay private','We check every word against the original']]
+    ['/', ["مكتب ترجمة معتمد لدى السفارات والجهات الحكومية والأجنبية","ترجم واستلم ترجمتك فى خلال 24 ساعة مع مكتب الخياط للترجمة المعتمدة","أعلى جودة بأفضل سعر","مكتب ترجمة معتمد فى مصر والعالم العربي"]],
+    ['/en/', ["Certified translation office Accredited by embassies, government agencies and foreign authorities","Get your translation within 24 hours With Elkhiat Certified Translation","Top quality At the best price","Certified translation office In Egypt and the Arab world"]]
   ]) {
     const benefits=visible(load(home).match(/<section\b[^>]*id="why"[^>]*>(.*?)<\/section>/s)[1]);
     for (const text of phrases) assert.ok(benefits.includes(text),text);
@@ -144,8 +144,8 @@ for (const { lang, home, route, path } of pages) {
     });
 
     const anchors = tags(html, 'a');
-    assert.ok(anchors.some(a=>a.href===home+'blog/'));
-    if (!route || route==='quote/' || route.startsWith('services/') || route.startsWith('blog/')) {
+    assert.ok(!anchors.some(a=>a.href?.includes('/blog/')));
+    if (!route || route==='quote/' || route.startsWith('services/')) {
       const actions=tags(html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1],'a').filter(a=>a['data-track']).slice(0,route==='quote/'?2:3);
       assert.deepEqual(actions.map(a=>a['data-track']),route==='quote/'?['whatsapp','call']:['whatsapp','call','quote_start']);
     }
