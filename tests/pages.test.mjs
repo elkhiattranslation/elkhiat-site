@@ -10,6 +10,7 @@ const site = 'https://elkhiattranslation.com';
 const officeLines = ['01200014211', '01211101499', '01203999044', '01010058050', '01093367089', '01101167089'];
 const internationalLines = officeLines.map(n => '+20' + n.slice(1));
 const phone = '+201200014211';
+const chat = '+201010058050';
 const email = 'elkhiattranslation@gmail.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
 const routes = ['', 'about/', 'guide/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
@@ -75,17 +76,24 @@ test('Only the footer address and the matching business address mention the offi
   assert.doesNotMatch(read('404.html'),local);
 });
 
-test('Bilingual service promises replace document and language counts', () => {
-  for (const {path} of pages) {
-    assert.doesNotMatch(decode(load(path)),/15[,٬]?000\+?|100\+? (?:لغة|languages)/i,path);
-    assert.doesNotMatch(decode(load(path)),/معظم السفارات|أغلب الوثائق الرسمية|غالبًا خلال 24 ساعة|لفريق التسعير فقط|most embassies|most official documents|usually within 24 hours|only our pricing team/i,path);
-  }
-  for (const [home,phrases] of [
-    ['/', ["مكتب ترجمة معتمد لدى السفارات والجهات الحكومية والأجنبية","ترجم واستلم ترجمتك فى خلال 24 ساعة مع مكتب الخياط للترجمة المعتمدة","أعلى جودة بأفضل سعر","مكتب ترجمة معتمد فى مصر والعالم العربي"]],
-    ['/en/', ["Certified translation office Accredited by embassies, government agencies and foreign authorities","Get your translation within 24 hours With Elkhiat Certified Translation","Top quality At the best price","Certified translation office In Egypt and the Arab world"]]
-  ]) {
-    const benefits=visible(load(home).match(/<section\b[^>]*id="why"[^>]*>(.*?)<\/section>/s)[1]);
-    for (const text of phrases) assert.ok(benefits.includes(text),text);
+test('Accreditation, recipient groups and the film are consistent in both languages', () => {
+  for(const {path} of pages) assert.doesNotMatch(decode(load(path)),/15[,٬]?000\+?|100\+? (?:لغة|languages)|معظم السفارات|most embassies/i,path);
+  for(const home of ['/','/en/']){
+    const html=load(home);
+    const recipients=visible(html.match(/<section[^>]*id="why"[^>]*>(.*?)<\/section>/s)[1]);
+    for(const name of home==='/'?['السفارات','المحاكم','الجامعات','هيئات الهجرة']:['Embassies','Courts','Universities','Immigration authorities']) assert.ok(recipients.includes(name));
+    const player=one(tags(html,'video'),'homepage film');
+    assert.equal(player.preload,'none');
+    assert.ok(!('autoplay' in player) && !('src' in player) && 'playsinline' in player && 'controls' in player);
+    assert.deepEqual(tags(html,'track').map(i=>i.srclang),['ar','en']);
+    assert.ok(statSync(new URL('assets/promo-video.mp4',dist)).size<13*1024*1024);
+    for(const track of ['ar','en'])assert.equal(read('assets/'+track+'.vtt').match(/ --> /g).length,37);
+    assert.ok(html.includes('href="/assets/promo-video.mp4"'));
+    assert.ok(html.includes('class="wa-request"'));
+    for(const pic of tags(html,'img').filter(i=>i.src.startsWith('/images/'))){
+      assert.ok(pic.width && pic.height && pic.srcset && pic.sizes);
+      for(const size of pic.srcset.split(','))assert.ok(statSync(new URL(size.trim().split(' ')[0].slice(1),dist)).size<180*1024);
+    }
   }
 });
 
@@ -175,8 +183,8 @@ for (const { lang, home, route, path } of pages) {
     const anchors = tags(html, 'a');
     assert.ok(!anchors.some(a=>a.href?.includes('/blog/')));
     if (!route || route==='quote/' || route.startsWith('services/')) {
-      const actions=tags(html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1],'a').filter(a=>a['data-track']).slice(0,route==='quote/'?2:3);
-      assert.deepEqual(actions.map(a=>a['data-track']),route==='quote/'?['whatsapp','call']:['whatsapp','call','quote_start']);
+      const actions=tags(html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1],'a').filter(a=>a['data-track']).slice(0,route==='quote/'?1:2);
+      assert.deepEqual(actions.map(a=>a['data-track']),route==='quote/'?['whatsapp']:['whatsapp','quote_start']);
     }
     const nav=tags(html.match(/<nav[^>]*id="menu"[^>]*>(.*?)<\/nav>/s)[1],'a');
     assert.deepEqual(nav.slice(0,2).map(a=>a.href),[home,route ? home+'about/' : '#about']);
@@ -205,7 +213,8 @@ for (const { lang, home, route, path } of pages) {
       const body=html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
       assert.equal(tags(body,'section').length,4);
       assert.equal(tags(body,'details').length,4);
-      assert.equal(tags(body,'img').length,12);
+      assert.equal(tags(body,'img').filter(i=>i.src.startsWith('data:image/svg+xml')).length,12);
+      assert.equal(tags(body,'img').length,15);
       assert.match(body,/2009/);
       assert.match(body,/ISO 17100/);
       assert.doesNotMatch(body,/100%/);
@@ -224,14 +233,15 @@ for (const { lang, home, route, path } of pages) {
     assert.deepEqual(phoneLinks.map(a=>a.text),lang==='ar'?officeLines:internationalLines);
     assert.ok(phoneLinks.every(a=>a.dir==='ltr' && a['data-track']==='call' && a['data-loc']==='footer'));
     const waFooter = one(numbers.filter(a=>a['data-track']==='whatsapp'),'footer WhatsApp');
-    assert.ok(waFooter.text.includes(lang==='ar'?officeLines[0]:phone));
-    for (const a of calls.filter(a=>a['data-loc']!=='footer')) assert.equal(a.href, 'tel:' + phone);
-    assert.ok(calls.some(a=>a['data-loc']==='header' && a.href==='tel:'+phone));
-    assert.doesNotMatch(html,/wa\.me\/201010058050/);
+    assert.ok(waFooter.text.includes(lang==='ar'?officeLines[3]:chat));
+    assert.deepEqual(calls.map(a=>a.href),internationalLines.map(n=>'tel:'+n));
+    assert.ok(calls.every(a=>a['data-loc']==='footer'));
+    assert.ok(chats.some(a=>a['data-loc']==='header'));
+    assert.doesNotMatch(html,/wa\.me\/201200014211/);
     for (const a of mail) assert.equal(a.href, 'mailto:' + email);
     const messages = chats.map(a => {
       const wa = new URL(a.href);
-      assert.equal(wa.origin + wa.pathname, 'https://wa.me/' + phone.slice(1));
+      assert.equal(wa.origin + wa.pathname, 'https://wa.me/' + chat.slice(1));
       const message = wa.searchParams.get('text');
       assert.ok(message?.trim(), 'Missing WhatsApp message');
       return message;
@@ -240,6 +250,7 @@ for (const { lang, home, route, path } of pages) {
       assert.ok(href && href !== '#', 'Empty link');
       const dest = new URL(href, canonical);
       if (dest.origin !== site) continue;
+      if (dest.pathname === '/assets/promo-video.mp4') { assert.ok(statSync(new URL('assets/promo-video.mp4',dist)).size>0); continue; }
       assert.ok(pages.some(p => p.path === dest.pathname), 'Unknown destination ' + href);
       if (dest.hash) {
         const ids = tags(load(dest.pathname), '[a-z][a-z0-9-]*').map(t => t.id);
