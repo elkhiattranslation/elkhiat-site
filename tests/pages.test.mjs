@@ -1,5 +1,6 @@
 // Run after astro build. All assertions use the files destined for the web server.
 import test from 'node:test';
+import { info } from '../src/marketing.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 
@@ -150,7 +151,28 @@ for (const { lang, home, route, path } of pages) {
       assert.deepEqual(actions.map(a=>a['data-track']),route==='quote/'?['whatsapp','call']:['whatsapp','call','quote_start']);
     }
     const nav=tags(html.match(/<nav[^>]*id="menu"[^>]*>(.*?)<\/nav>/s)[1],'a');
-    assert.deepEqual(nav.slice(0,2).map(a=>a.href),[home,home+'about/']);
+    assert.deepEqual(nav.slice(0,2).map(a=>a.href),[home,route ? home+'about/' : '#about']);
+    if (!route || route==='about/') {
+      const content=info.about[lang];
+      const body=html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+      const ids=tags(body,'[a-z][a-z0-9-]*').map(t=>t.id).filter(Boolean);
+      assert.equal(ids.length,new Set(ids).size,'Duplicate id');
+      const intro=one([...body.matchAll(/<div class="narrative"[^>]*>(.*?)<\/div>/gs)],'About introduction')[1];
+      const paragraphs=[...intro.matchAll(/<p\b[^>]*>(.*?)<\/p>/gs)].map(m=>visible(m[1]));
+      assert.equal(paragraphs.length,5);
+      assert.deepEqual(paragraphs,[content.intro,...content.introduction]);
+      assert.doesNotMatch(visible(body),/منذ عام 2009، نساعد الأفراد والشركات|Since 2009, we have helped people and businesses across Egypt/);
+      if (!route) {
+        assert.ok(ids.includes('about'));
+        assert.ok(tags(body,'a').some(a=>a.href===home+'about/'));
+        const standalone=load(home+'about/');
+        for (const id of ['office','expertise','embassies','documents']) {
+          const section=source=>visible(one([...source.matchAll(/<section\b[^>]*id="([^"]+)"[^>]*>(.*?)<\/section>/gs)].filter(m=>m[1]===id),id)[2]);
+          assert.equal(section(body),section(standalone));
+        }
+        assert.equal(tags(body,'details').filter(item=>'open' in item).length,4);
+      }
+    }
     if(route==='about/'){
       const body=html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
       assert.equal(tags(body,'section').length,4);
@@ -235,7 +257,10 @@ for (const { lang, home, route, path } of pages) {
       else assert.ok(anchors.some(a => a.href === home + 'quote/?service=' + slug));
     }
 
-    const visibleFaq = Array.from(html.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>(.*?)<\/summary>\s*<p\b[^>]*>(.*?)<\/p>\s*<\/details>/gs),
+    // The homepage also contains expandable document lists outside the FAQ.
+    const faqBlocks = [...html.matchAll(/<section\b[^>]*id="faq"[^>]*>(.*?)<\/section>/gs)];
+    assert.equal(faqBlocks.length,Number(!['about/', 'quote/', 'privacy/'].includes(route)));
+    const visibleFaq = Array.from((faqBlocks[0]?.[1] ?? '').matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>(.*?)<\/summary>\s*<p\b[^>]*>(.*?)<\/p>\s*<\/details>/gs),
       m => [visible(m[1]), visible(m[2])]);
     const hasFaq = !['about/', 'quote/', 'privacy/'].includes(route);
     assert.equal(visibleFaq.length > 0, hasFaq);
