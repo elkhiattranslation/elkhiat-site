@@ -1,61 +1,115 @@
 ---
-import About from './About.astro';
-import {info,marketing} from '../marketing.mjs';
-import { MapPin, Award, Clock3, Globe2, Landmark, LockKeyhole } from '@lucide/astro';
-import { homeFAQs } from '../config';
+import { BadgeCheck, Landmark, Scale, GraduationCap, Plane, LockKeyhole, Play, ArrowLeft, ArrowRight, ChevronDown } from '@lucide/astro';
+import { info, marketing, services } from '../marketing.mjs';
+import { copy, homeFAQs, path, whatsapp } from '../config';
 import Layout from '../layouts/Layout.astro';
+import About from './About.astro';
 import Actions from './Actions.astro';
-import Faq from './Faq.astro';
 import Pricing from './Pricing.astro';
+import Faq from './Faq.astro';
 import Evidence from './Evidence.astro';
+import WhatsApp from './WhatsApp.astro';
 const {lang}=Astro.props;
-const labels=marketing.Home;
-const title=labels.title[lang];
-const description=labels.description[lang];
-const faq=homeFAQs[lang];
-const benefits=[
-  [Landmark,labels.time[lang],labels.timeDetail[lang]],
-  [Clock3,labels.acceptance[lang],labels.acceptanceDetail[lang]],
-  [Award,labels.review[lang],labels.reviewDetail[lang]],
-  [Globe2,labels.privacy[lang],labels.privacyDetail[lang]]
+const t=copy(lang), labels=marketing.Home;
+const title=labels.title[lang], description=labels.description[lang], faq=homeFAQs[lang];
+const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
+const recipients=[
+ [Landmark,t('السفارات','Embassies')], [Scale,t('المحاكم','Courts')],
+ [GraduationCap,t('الجامعات','Universities')], [Plane,t('هيئات الهجرة','Immigration authorities')]
+];
+const milestones=[
+ [t('عرّفنا بالمستند','Tell us what you need'),t('اكتب نوع المستند، واللغة المطلوبة، والجهة التي ستقدّمه إليها.','Tell us the document type, target language and where you’ll submit it.')],
+ [t('راجع عرض السعر','Review your quote'),t('نراجع المتطلبات معك، ثم نحدّد التكلفة وموعد التسليم قبل موافقتك.','We check the requirements with you and confirm the cost and delivery date for your approval.')],
+ [t('استلم ترجمتك','Receive your translation'),t('نترجم المستند ونطابق الأسماء والأرقام مع الأصل قبل الختم والتسليم.','We translate your document and check names and numbers against the original before stamping and delivery.')]
 ];
 ---
 <Layout {lang} {title} {description} {faq}>
- <section class="hero">
+ <section class="hero showcase">
+  <!-- The photo blends into the reading area. Never place text on the original image. -->
+  <div class="art" aria-hidden="true">
+   <img alt="" width="1536" height="1024" src="/images/hero-visual-1536.webp"
+     srcset="/images/hero-visual-720.webp 720w, /images/hero-visual-1536.webp 1536w"
+     sizes="(max-width: 760px) 100vw, 63vw" fetchpriority="high"/>
+  </div>
   <div class="wrap hero-grid">
-    <div class="headline">
-      <a class="location" href="#contact"><MapPin size={18}/>{labels.coverage[lang]}</a>
-      <h1>{labels.heading[lang]}{' '}<span>{labels.audience[lang]}</span></h1>
-      <p>{labels.intro[lang]}</p>
-      <Actions {lang}/>
-      <small><LockKeyhole size={16}/>{labels.assurance[lang]}</small>
-    </div>
-    <div class="art" aria-hidden="true">
-      <img alt="" width="1350" height="900" src="/images/globe-1350.webp" srcset="/images/globe-720.webp 720w, /images/globe-1350.webp 1350w" sizes="(max-width: 800px) 100vw, (min-width:1530px) 880px, 58vw" fetchpriority="high"/>
-    </div>
+   <div class="headline">
+    <a class="location" href="#embassies"><BadgeCheck size={20} aria-hidden="true"/>{t('معتمد لدى 22 سفارة','Recognised by 22 embassies')}</a>
+    <h1>{labels.heading[lang]}{' '}<span>{labels.audience[lang]}</span></h1>
+    <p>{labels.intro[lang]}</p>
+    <Actions {lang}/>
+    <small><LockKeyhole size={16} aria-hidden="true"/>{labels.assurance[lang]}</small>
+   </div>
+   <a class="watch" href="#film"><Play size={16} fill="currentColor" aria-hidden="true"/>{t('شاهد الفيديو','Watch the film')} <bdi dir="ltr">1:30</bdi><ChevronDown size={16} aria-hidden="true"/></a>
+   <dl class="figures">
+    <div><dt>{t('نخدمكم منذ','Serving you since')}</dt><dd>2009</dd></div>
+    <div><dt>{t('لغة للترجمة','Languages')}</dt><dd dir="ltr">25+</dd></div>
+    <div><dt>{t('لبعض المستندات في أيام العمل','For select documents on working days')}</dt><dd>{t('24 ساعة','24 hours')}</dd></div>
+   </dl>
   </div>
  </section>
- <section id="why" class="proof" aria-label={labels.why[lang]}>
-  <ul class="wrap">{benefits.map(([Icon,title,label])=><li><Icon size={37} strokeWidth={1.6}/><div><strong>{title}</strong>{' '}<span>{label}</span></div></li>)}</ul>
+ <section id="why" class="destinations" aria-label={t('جهات تقديم المستندات','Where you can submit documents')}>
+  <div class="wrap"><h2>{t('نُجهّز مستنداتك للتقديم إلى','Documents prepared for')}</h2>
+   <ul>{recipients.map(([Icon,label])=><li><Icon aria-hidden="true"/>{label}</li>)}</ul>
+  </div>
  </section>
+ <section class="film-stage" id="film">
+  <div class="wrap stage-grid">
+   <div class="stage-copy">
+    <span class="eyebrow">{t('الخياط في 90 ثانية','Elkhiat in 90 seconds')}</span>
+    <h2>{t('من أول كلمة','From the first word')} <em>{t('حتى الختم','to the final stamp')}</em></h2>
+    <p>{t('شاهد كيف نراجع الأسماء في أوراق السفر، والدرجات في الشهادات، والتفاصيل الدقيقة في عقود الشركات.','See how we check names on travel documents, grades on transcripts and the finer details in business contracts.')}</p>
+    <a class="link" href="#services">{t('استكشف خدمات الترجمة','Explore our services')}<Arrow size={18} aria-hidden="true"/></a>
+   </div>
+   <!-- Local poster and film. Only attach the MP4 after a deliberate click. -->
+   <div class="cinema">
+    <video hidden controls playsinline preload="none" poster="/assets/video-poster.webp" width="1280" height="720"
+     aria-label={t('فيديو الخياط للترجمة المعتمدة','Elkhiat Certified Translation, narrated in Arabic')}>
+      <track kind="captions" src="/assets/ar.vtt" srclang="ar" label="العربية"/>
+      <track kind="subtitles" src="/assets/en.vtt" srclang="en" label="English" default={lang==='en'}/>
+    </video>
+    <a class="poster" href="/assets/promo-video.mp4" aria-label={t('تشغيل الفيديو التعريفي، دقيقة ونصف','Play the 90-second film')}>
+      <img width="1024" height="576" alt="" loading="lazy" src="/assets/video-poster.webp"/>
+      <span class="play-tag"><i><Play size={20} aria-hidden="true" fill="currentColor"/></i>{t('تشغيل الفيديو','Play film')}<time datetime="PT90S" dir="ltr">1:30</time></span>
+    </a>
+    <a hidden class="film-error" href="/assets/promo-video.mp4">{t('تعذّر التشغيل. افتح الفيديو مباشرةً','Playback unavailable. Open the video directly.')}</a>
+   </div>
+  </div>
+ </section>
+ <About {lang} data={info.about[lang]} embedded servicesOnly/>
+ <section class="journey section">
+  <div class="wrap">
+   <span class="eyebrow">{t('اطلب من أي محافظة في مصر','Available across Egypt')}</span>
+   <h2>{t('ترجمتك في ثلاث خطوات','Your translation in three steps')}</h2>
+   <ol>{milestones.map(([name,text],i)=><li><b aria-hidden="true">0{i+1}</b><h3>{name}</h3><p>{text}</p></li>)}</ol>
+  </div>
+ </section>
+ <Pricing {lang}/>
+ <Evidence {lang}/>
  <div id="about" role="region" aria-labelledby="about-title">
   <About {lang} data={info.about[lang]} embedded/>
  </div>
- <Pricing {lang}/>
- <Evidence {lang}/>
  <Faq {lang} {faq}/>
+ <section class="estimate section" id="request">
+  <div class="wrap estimate-grid">
+   <div><span class="eyebrow">{t('عرض سعر عبر واتساب','Get a quote on WhatsApp')}</span>
+    <h2>{t('ما المستند الذي تريد ترجمته؟','What do you need translated?')}</h2>
+    <p>{t('اختر نوع الخدمة واللغة لنجهّز لك رسالة. راجعها في واتساب وأرسلها عندما تكون مستعدًا.','Choose a service and language. Review the draft in WhatsApp and send it when you’re ready.')}</p>
+    <a class="link" href={path(lang,'quote')} data-track="quote_start" data-loc="request">{t('تفضّل إرفاق ملف؟ استخدم نموذج التسعير','Prefer to attach a file? Use our quote form')}<Arrow size={18} aria-hidden="true"/></a>
+   </div>
+   <form class="wa-request" action={whatsapp(lang)} data-lang={lang} hidden>
+    <label>{t('نوع الترجمة','Translation service')}
+     <select required><option value="">{t('اختر الخدمة','Select a service')}</option>
+      {services.map(s=><option>{s[lang].label}</option>)}
+      <option>{t('خدمة أخرى','Other')}</option>
+     </select>
+    </label>
+    <label>{t('اللغة المطلوبة','Target language')}
+     <input required maxlength="45" autocomplete="off" pattern=".*\S.*" placeholder={t('مثل الإنجليزية أو الألمانية','e.g. English or German')}/>
+    </label>
+    <button type="submit" class="btn wa"><WhatsApp/>{t('جهّز رسالة واتساب','Prepare WhatsApp message')}</button>
+    <small>{t('لا تكتب أسماء أو أرقام مستندات.','Leave out names and document numbers.')}</small>
+   </form>
+   <noscript><a class="btn wa" href={whatsapp(lang)}><WhatsApp/>{marketing.Actions.whatsapp[lang]}</a></noscript>
+  </div>
+ </section>
 </Layout>
-<style>
- .proof strong,.proof span{text-wrap:balance;line-height:1.5}
- .proof span{margin-top:.2rem}
- .proof li{align-items:flex-start}
- .proof li svg{margin-top:.3rem}
- @media(max-width:370px){
-   .headline :global(.actions svg){display:none}
- }
- @media(max-width:600px) and (max-height:650px){
-   .headline{padding-block:1rem}
-   .headline p{margin-top:.5rem}
-   .headline :global(.actions){margin-top:.6rem}
- }
-</style>

@@ -4,6 +4,7 @@ import { CircleCheck,ArrowLeft,ArrowRight,Mail,ExternalLink,Lightbulb } from '@l
 import { SITE,copy,path } from '../config';
 import {services} from '../services.mjs';
 import {info,languages} from '../info.mjs';
+import Photo from './Photo.astro';
 import About from './About.astro';
 import Actions from './Actions.astro';
 import Faq from './Faq.astro';
@@ -26,7 +27,7 @@ const breadcrumbs=[
 ---
 <Layout {lang} {page} {service} {faq} {title} {description} {breadcrumbs}>
  <div class="subhero">
-  <div class="wrap">
+  <div class:list={["wrap",{"inner-composition":service || page==="guide" || page==="languages"}]}><div>
     <nav aria-label={labels.breadcrumb[lang]} class="crumb">
      {breadcrumbs.map(({label,href},i)=>i===breadcrumbs.length-1
         ?<span aria-current="page">{label}</span>
@@ -35,6 +36,10 @@ const breadcrumbs=[
     <h1>{heading}</h1>{page!=='about'&&<p>{intro}</p>}
     {isQuote&&<Actions {lang} loc="quote"/>}
     {service&&<Actions {lang} {service} loc="service"/>}
+   </div>
+   {page==="languages"&&<Photo name="languages" eager/>}
+   {page==="guide"&&<Photo name="guide" eager/>}
+   {service&&<Photo name="services" eager/>}
   </div>
  </div>
  {page==='about'&&<About {lang} {data}/>}

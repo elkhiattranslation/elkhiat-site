@@ -1,10 +1,11 @@
 ---
-import { Globe2,Phone,Menu,X } from '@lucide/astro';
-import { SITE, path, copy } from '../config';
+import { Globe2,Menu,X } from '@lucide/astro';
+import { SITE, path, copy, whatsapp } from '../config';
 const {lang,page,service}=Astro.props;
 const t=copy(lang);
 const home=path(lang);
 const other=lang==='ar'?'en':'ar';
+import WhatsApp from './WhatsApp.astro';
 import {info} from '../info.mjs';
 const links=[
   [home,t('الرئيسية','Home'),!page],
@@ -27,7 +28,7 @@ const links=[
     </nav>
     <div class="tools">
       <a class="switch" id="switch" lang={other} hreflang={other} dir={t('ltr','rtl')} href={path(other,page)}><Globe2 size={19}/>{t('English','العربية')}</a>
-      <a class="btn primary call" dir="ltr" href={SITE.tel} aria-label={t('اتصل بالمكتب ','Call the office ')+SITE.phone} data-track="call" data-loc="header"><Phone size={18}/><bdi>{SITE.phone}</bdi></a>
+      <a class="btn header-chat" href={whatsapp(lang,service?.[lang]?.heading)} aria-label={t('راسلنا على واتساب ','WhatsApp ')+SITE.chat.phone} data-track="whatsapp" data-loc="header" target="_blank" rel="noopener"><WhatsApp/><bdi dir="ltr">{SITE.chat.phone}</bdi></a>
       <button class="toggle" type="button" aria-label={t('القائمة الرئيسية','Main menu')} aria-controls="menu" aria-expanded="false"><Menu/><X/></button>
     </div>
   </div>

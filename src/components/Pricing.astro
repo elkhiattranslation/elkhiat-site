@@ -1,6 +1,7 @@
 ---
 import {marketing} from '../marketing.mjs';
 import {SITE,path} from '../config';
+import Photo from './Photo.astro';
 import Actions from './Actions.astro';
 const {lang}=Astro.props;
 const labels=marketing.Pricing;
@@ -16,6 +17,7 @@ const rows=[
 <section class="section" id="pricing">
  <div class="wrap pricing-grid">
   <div>
+   <Photo name="pricing"/>
    <h2>{labels.heading[lang]}</h2>
    <p>{labels.intro[lang]}</p>
    <Actions {lang} loc="pricing"/>

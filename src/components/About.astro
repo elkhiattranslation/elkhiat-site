@@ -1,18 +1,20 @@
 ---
 import {Target,Eye,FileText,Headphones,MessagesSquare,Globe2,PenLine,ChevronDown,ArrowLeft,ArrowRight} from '@lucide/astro';
+import Photo from './Photo.astro';
 import Actions from './Actions.astro';
 import {path,whatsapp} from '../config';
 import {services,marketing} from '../marketing.mjs';
 import WhatsApp from './WhatsApp.astro';
 import flags from './aboutFlags.mjs';
-const {lang,data:d,embedded=false}=Astro.props;
-const SectionHeading=embedded?'h3':'h2';
-const ItemHeading=embedded?'h4':'h3';
+const {lang,data:d,embedded=false,servicesOnly=false}=Astro.props;
+const SectionHeading=embedded&&!servicesOnly?'h3':'h2';
+const ItemHeading=embedded&&!servicesOnly?'h4':'h3';
 const ids=['office','expertise','embassies','documents'];
 const icons=[FileText,Headphones,MessagesSquare,Globe2,PenLine];
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 ---
 <div class="about">
+ {!servicesOnly&&<>
  <div class="intro-band">
   <div class="wrap intro-grid">
    <div class="narrative">
@@ -20,6 +22,7 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
     <p class="tagline"><strong>{d.intro}</strong></p>
     {d.introduction.map(text=><p>{text}</p>)}
    </div>
+   <Photo name="about" eager={!embedded}/>
    <nav class="jumps" aria-label={d.label}>
     {ids.map((id,i)=><a href={'#'+id}><b dir="ltr">0{i+1}</b>{d.jump[i]}<ChevronDown aria-hidden="true" size={17}/></a>)}
     {embedded&&<a class="standalone" href={path(lang,'about')}>{d.standalone}<Arrow aria-hidden="true" size={18}/></a>}
@@ -31,7 +34,10 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
   {d.story.map(text=><p>{text}</p>)}
   <div class="values">{[Target,Eye].map((Icon,i)=><div><Icon aria-hidden="true"/><ItemHeading>{d.values[i][0]}</ItemHeading><p>{d.values[i][1]}</p></div>)}</div>
  </section>
+ </>}
+ {(!embedded||servicesOnly)&&<>
  <section class="tint" id={ids[1]}><div class="wrap block">
+  <div class="service-composition"><div>
   <SectionHeading class="section-title" id="services">{d.sections[1]}</SectionHeading>
   <ul class="specialties">{services.map(s=>{
    const item=s[lang];
@@ -40,11 +46,16 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
     <a class="wa-icon" href={whatsapp(lang,item.heading)} aria-label={marketing.Home.whatsappFor[lang]+item.label} target="_blank" rel="noopener" data-track="whatsapp" data-loc={s.slug}><WhatsApp/></a>
    </li>
   })}</ul>
+  </div><Photo name="services"/></div>
   <div class="skills">{icons.map((Icon,i)=><div><Icon aria-hidden="true"/><ItemHeading>{d.services[i][0]}</ItemHeading><p>{d.services[i][1]}</p></div>)}</div>
+  <div class="language-composition"><div>
   <ItemHeading class="languages" id="languages">{d.languages}</ItemHeading><p>{d.languageIntro}</p>
   {d.groups.map(([name,text])=><p><strong>{name}</strong> — {text}</p>)}
   <a class="link" href={path(lang,'languages')}>{d.languageLink}<Arrow size={18}/></a>
+  </div><Photo name="languages"/></div>
  </div></section>
+ </>}
+ {!servicesOnly&&<>
  <section class="wrap block" id={ids[2]}>
   <SectionHeading class="section-title">{d.sections[2]}</SectionHeading>
   <ul class="flags">{d.countries.map((country,i)=><li><img alt="" width="32" height="24" loading="lazy" src={flags[i]}/>{country}</li>)}</ul>
@@ -55,6 +66,7 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
   <div class="docs">{d.docs.map(([name,items])=><details open={embedded}><summary>{name}<ChevronDown aria-hidden="true" size={20}/></summary><ul>{items.map(item=><li>{item}</li>)}</ul></details>)}</div>
  </div></section>
  {!embedded&&<div class="wrap block"><div class="contact"><SectionHeading>{d.contact}</SectionHeading><p>{d.next}</p><Actions {lang} loc="about"/></div></div>}
+ </>}
 </div>
 <style>
  .block{padding-block:clamp(2rem,5vw,4rem)}

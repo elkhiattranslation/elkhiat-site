@@ -1,0 +1,11 @@
+---
+type Props = { name: 'about' | 'services' | 'languages' | 'guide' | 'contact' | 'pricing'; eager?: boolean };
+const {name,eager=false}=Astro.props;
+const base='/images/'+name;
+---
+<!-- Replace both responsive WebP sizes together. These editorial illustrations add no new information. -->
+<div class={'scene scene-'+name} aria-hidden="true">
+  <img alt="" src={base+'-540.webp'} srcset={base+'-540.webp 540w, '+base+'-1080.webp 1080w'}
+    sizes={name==='contact'?'(max-width:600px) 38vw, 210px':'(max-width:800px) 95vw, (max-width:1260px) 42vw, 515px'}
+    width="1080" height="720" loading={eager?'eager':'lazy'} decoding="async" />
+</div>
