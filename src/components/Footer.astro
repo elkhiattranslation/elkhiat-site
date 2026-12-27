@@ -16,9 +16,12 @@ const map='https://www.google.com/maps?q='+SITE.latitude+','+SITE.longitude+'&z=
       <h2>{labels.heading[lang]}</h2>
       <address><MapPin/>{SITE.city[lang]}{t('، ',', ')}{SITE.region[lang]}{t('، مصر',' Governorate, Egypt')}<br/>{SITE.street[lang]}</address>
       <p><Clock/>{labels.hours[lang]}</p>
-      <p><Phone/><a href={SITE.tel} data-track="call" data-loc="footer" dir="ltr">{lang==='ar'?SITE.phone:SITE.international}</a></p>
+      <h3><Phone/>{t('أرقام الاتصال','Call the office')}</h3>
+      <ul class="phone-lines">
+        {SITE.lines.map(number=><li><a href={number.tel} data-track="call" data-loc="footer" dir="ltr">{lang==='ar'?number.phone:number.international}</a></li>)}
+      </ul>
+      <a href={wa} class="footwa" data-track="whatsapp" data-loc="footer" target="_blank" rel="noopener"><WhatsApp/><span>{labels.whatsapp[lang]}</span><bdi dir="ltr">{lang==='ar'?SITE.phone:SITE.international}</bdi></a>
       <p><Mail/>{labels.business[lang]}<br/><a href={'mailto:'+SITE.email} dir="ltr" data-track="email" data-loc="footer">{SITE.email}</a></p>
-      <a href={wa} class="footwa" data-track="whatsapp" data-loc="footer" target="_blank" rel="noopener"><WhatsApp/>{labels.whatsapp[lang]}</a>
     </div>
     <div class="map">
       <iframe src={map} title={t('موقع مكتب الخياط على الخريطة','Map of the Elkhiat office')} width="560" height="278" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -42,6 +45,17 @@ const map='https://www.google.com/maps?q='+SITE.latitude+','+SITE.longitude+'&z=
   <a class="btn" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc="dock"><FileUp size={18}/>{labels.quote[lang]}</a>
 </nav>}
 <style>
+ #contact h3{color:#fff;font-size:1rem;margin-block:1rem .4rem}
+ .phone-lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:31rem;gap:.4rem;list-style:none;padding:0;margin:0 0 .65rem}
+ .phone-lines a,.footwa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;font-size:1rem;font-weight:750;font-variant-numeric:tabular-nums}
+ .phone-lines a{background:#ffffff0c;border:1px solid #ffffff42;letter-spacing:.025em;text-decoration:none}
+ .phone-lines a:hover,.phone-lines a:focus-visible{background:#ffffff20;text-decoration:underline}
+ #contact .footwa{flex-wrap:wrap;justify-content:flex-start;gap:.12rem .45rem;max-width:31rem;background:#0d503e;color:#e4fff1;padding:.5rem .8rem;text-decoration:none}
+ #contact .footwa bdi{margin-inline-start:auto;letter-spacing:.025em}
+ #contact .footwa:hover,#contact .footwa:focus-visible{text-decoration:underline}
+ @media(max-width:1000px){.phone-lines{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:440px){.footwa{font-size:.91rem}.phone-lines a{font-size:.95rem}}
+ @media(max-width:340px){.phone-lines a{font-size:.84rem}}
  .dock{grid-template-columns:1.2fr .85fr 1fr}
  .dock .wa{color:white;background:#126343}
  .dock [data-track="quote_start"]{color:var(--ink);border-color:var(--line)}
