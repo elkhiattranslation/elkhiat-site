@@ -9,7 +9,7 @@ const site = 'https://elkhiattranslation.com';
 const phone = '+201010058050';
 const email = 'elkhiattranslation@gmail.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
-const routes = ['', 'guide/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
+const routes = ['', 'about/', 'guide/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
 const languages = { ar: '/', en: '/en/' };
 const pages = Object.entries(languages).flatMap(([lang, home]) =>
   routes.map(route => ({ lang, home, route, path: home + route })));
@@ -43,7 +43,7 @@ function checkAlternates(links, route) {
 const titleOf = html => visible(one([...html.matchAll(/<title\b[^>]*>(.*?)<\/title>/gs)], 'page title')[1]);
 const meta = (html, key) => one(tags(html, 'meta').filter(m => (m.name ?? m.property) === key), key).content;
 
-test('The build contains 20 indexable pages with unique titles and descriptions', () => {
+test('The build contains 22 indexable pages with unique titles and descriptions', () => {
   const files = readdirSync(dist, { recursive: true }).filter(s => s.endsWith('.html') && s !== '404.html').map(s => '/' + s.replaceAll('\\', '/'));
   assert.deepEqual(files.sort(), pages.map(p => p.path + 'index.html').sort());
   for (const getter of [titleOf, html => meta(html, 'description')]) {
@@ -149,6 +149,17 @@ for (const { lang, home, route, path } of pages) {
       const actions=tags(html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1],'a').filter(a=>a['data-track']).slice(0,route==='quote/'?2:3);
       assert.deepEqual(actions.map(a=>a['data-track']),route==='quote/'?['whatsapp','call']:['whatsapp','call','quote_start']);
     }
+    const nav=tags(html.match(/<nav[^>]*id="menu"[^>]*>(.*?)<\/nav>/s)[1],'a');
+    assert.deepEqual(nav.slice(0,2).map(a=>a.href),[home,home+'about/']);
+    if(route==='about/'){
+      const body=html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+      assert.equal(tags(body,'section').length,4);
+      assert.equal(tags(body,'details').length,4);
+      assert.equal(tags(body,'img').length,12);
+      assert.match(body,/2009/);
+      assert.match(body,/ISO 17100/);
+      assert.doesNotMatch(body,/100%/);
+    }
     const toggle = one(anchors.filter(a => a.hreflang === other), 'language switch');
     assert.equal(toggle.href, languages[other] + route);
     assert.equal(toggle.lang, other);
@@ -226,7 +237,7 @@ for (const { lang, home, route, path } of pages) {
 
     const visibleFaq = Array.from(html.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>(.*?)<\/summary>\s*<p\b[^>]*>(.*?)<\/p>\s*<\/details>/gs),
       m => [visible(m[1]), visible(m[2])]);
-    const hasFaq = !['quote/', 'privacy/'].includes(route);
+    const hasFaq = !['about/', 'quote/', 'privacy/'].includes(route);
     assert.equal(visibleFaq.length > 0, hasFaq);
     assert.equal(nodes('FAQPage').length, Number(hasFaq));
     if (hasFaq) {
