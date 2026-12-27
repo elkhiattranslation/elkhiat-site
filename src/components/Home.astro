@@ -1,20 +1,15 @@
 ---
 import About from './About.astro';
 import {info,marketing} from '../marketing.mjs';
-import { MapPin, Award, Clock3, Globe2, Landmark, Scale, GraduationCap, Stethoscope, ChartNoAxesCombined, ArrowLeft, ArrowRight, LockKeyhole, FileUp, BadgeCheck, Truck, ClipboardList } from '@lucide/astro';
-import { copy,path,whatsapp,homeFAQs } from '../config';
-import { services } from '../services.mjs';
+import { MapPin, Award, Clock3, Globe2, Landmark, LockKeyhole } from '@lucide/astro';
+import { homeFAQs } from '../config';
 import Layout from '../layouts/Layout.astro';
 import Actions from './Actions.astro';
-import WhatsApp from './WhatsApp.astro';
 import Faq from './Faq.astro';
 import Pricing from './Pricing.astro';
 import Evidence from './Evidence.astro';
 const {lang}=Astro.props;
 const labels=marketing.Home;
-const t=copy(lang);
-const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
-const icons=[Landmark,Scale,GraduationCap,Stethoscope,ChartNoAxesCombined];
 const title=labels.title[lang];
 const description=labels.description[lang];
 const faq=homeFAQs[lang];
@@ -23,12 +18,6 @@ const benefits=[
   [Clock3,labels.acceptance[lang],labels.acceptanceDetail[lang]],
   [Award,labels.review[lang],labels.reviewDetail[lang]],
   [Globe2,labels.privacy[lang],labels.privacyDetail[lang]]
-];
-const steps=[
-  [FileUp,labels.send[lang],labels.sendDetail[lang]],
-  [ClipboardList,labels.quote[lang],labels.quoteDetail[lang]],
-  [BadgeCheck,labels.translate[lang],labels.translateDetail[lang]],
-  [Truck,labels.receive[lang],labels.receiveDetail[lang]]
 ];
 ---
 <Layout {lang} {title} {description} {faq}>
@@ -52,38 +41,6 @@ const steps=[
  <div id="about" role="region" aria-labelledby="about-title">
   <About {lang} data={info.about[lang]} embedded/>
  </div>
- <section id="services" class="section wrap">
-   <div class="section-head">
-    <h2>{labels.services[lang]}</h2>
-    <p>{labels.servicesIntro[lang]}</p>
-   </div>
-   <div class="cards">{services.map((s,i)=>{
-      const Icon=icons[i];const item=s[lang];
-      return <article class="card"><div class="icon"><Icon size={28}/></div>
-       <h3><a href={path(lang,'services/'+s.slug)}>{item.label}</a></h3>
-       <p>{item.summary}</p>
-       <div class="card-bottom">
-        <a class="link" href={path(lang,'services/'+s.slug)} aria-label={labels.detailsOf[lang]+item.label}>{labels.details[lang]}<Arrow size={18}/></a>
-        <a class="wa-icon" href={whatsapp(lang,item.heading)} aria-label={labels.whatsappFor[lang]+item.label} target="_blank" rel="noopener" data-track="whatsapp" data-loc={s.slug}><WhatsApp/></a>
-       </div>
-      </article>
-   })}</div>
- </section>
- <section id="languages" class="language-band">
-  <div class="wrap duo">
-   <div>
-    <h2>{labels.languages[lang]}</h2>
-    <p>{labels.languagesIntro[lang]}</p>
-    <a class="link" href={path(lang,'languages')}>{labels.explore[lang]}<Arrow size={19}/></a>
-   </div>
-   <ul class="langs">{[['en','English','الإنجليزية'],['de','Deutsch','الألمانية'],['it','Italiano','الإيطالية'],['fr','Français','الفرنسية'],['es','Español','الإسبانية'],['tr','Türkçe','التركية']].map(([code,native,name])=>
-    <li><a href={path(lang,'languages')+'#'+code}><bdi lang={code} dir="ltr">{native}</bdi>{(lang==='ar'||code!=='en')&&<span>{t(name,({de:'German',it:'Italian',fr:'French',es:'Spanish',tr:'Turkish'})[code])}</span>}</a></li>)}</ul>
-  </div>
- </section>
- <section class="section wrap" id="steps">
-  <div class="section-head"><h2>{labels.steps[lang]}</h2></div>
-  <ol class="steps">{steps.map(([Icon,title,detail],i)=><li><Icon size={28}/><h3>{title}</h3><p>{detail}</p></li>)}</ol>
- </section>
  <Pricing {lang}/>
  <Evidence {lang}/>
  <Faq {lang} {faq}/>

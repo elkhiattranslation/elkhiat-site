@@ -1,6 +1,6 @@
 ---
 import {marketing} from '../marketing.mjs';
-import { CircleCheck,ArrowLeft,ArrowRight,Phone,Mail,ExternalLink,Lightbulb } from '@lucide/astro';
+import { CircleCheck,ArrowLeft,ArrowRight,Mail,ExternalLink,Lightbulb } from '@lucide/astro';
 import { SITE,copy,path } from '../config';
 import {services} from '../services.mjs';
 import {info,languages} from '../info.mjs';
@@ -58,11 +58,14 @@ const breadcrumbs=[
  {page==='languages'&&<section class="section wrap">
    <h2>{labels.popular[lang]}</h2>
    <div class="language-grid">
-    {languages.map(([code,native,ar,en,detail,english,slug])=><article class="card" id={code}>
+    {languages.map(([code,native,ar,en,detail,english])=><article class="card" id={code}>
      <h3>{t(ar,en)}{(lang==='ar'||code!=='en')&&<small lang={code} dir="ltr">{native}</small>}</h3>
      <p>{t(detail,english)}</p>
-     <a class="link" href={path(lang,'services/'+slug)}>{services.find(s=>s.slug===slug)[lang].heading}<Arrow size={17}/></a>
     </article>)}
+   </div>
+   <div class="related language-services">
+     <h2>{labels.services[lang]}</h2>
+     {services.filter(s=>languages.some(row=>row[6]===s.slug)).map(s=><a class="link" href={path(lang,'services/'+s.slug)}>{s[lang].label}<Arrow size={17}/></a>)}
    </div>
    <h2>{labels.moreLanguages[lang]}</h2>
    <p>{labels.additionalLanguages[lang]}</p>
@@ -83,7 +86,6 @@ const breadcrumbs=[
   <aside><h2>{labels.contact[lang]}</h2>
     <p>{labels.business[lang]}</p>
     <a class="link" href={'mailto:'+SITE.email} data-track="email" data-loc="form"><Mail size={18}/><bdi dir="ltr">{SITE.email}</bdi></a>
-    <a class="link" href={SITE.tel} data-track="call" data-loc="form"><Phone size={18}/><bdi dir="ltr">{lang==='ar'?SITE.phone:SITE.international}</bdi></a>
   </aside>
  </div>}
  {page==='privacy'&&<div class="section wrap reading">

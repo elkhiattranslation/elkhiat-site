@@ -14,8 +14,6 @@ export const SITE = {
   latitude: 31.3551628, longitude: 31.6868686,
   social: ['https://www.facebook.com/Translation.Eg/', 'https://www.instagram.com/elkhiattranslation', 'https://x.com/elkhiat_tl'],
   registration: '', taxId: '',
-  // Optional redacted image, with all identifiers, metadata, signatures and seals obscured.
-  sampleImage: '',
   // Only published Google reviews approved for reuse. One per audience, with a direct review link.
   reviews: [] as {audience: 'travel'|'study'|'trade', body: string, lang: Lang, url: string}[],
   // Confirmed starting prices in EGP. Leave an amount or turnaround empty until agreed.

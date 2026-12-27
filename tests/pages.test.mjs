@@ -87,6 +87,32 @@ test('Bilingual service promises replace document and language counts', () => {
   }
 });
 
+test('No obsolete sample, repeated paragraphs or duplicate service links on any page', () => {
+  for (const {path,route,home} of pages) {
+    const body=one([...load(path).matchAll(/<main\b[^>]*>(.*?)<\/main>/gs)],path)[1];
+    assert.doesNotMatch(body,/id="(?:certification|sample)"|class="(?:paper|sample)"|كيف تبدو الترجمة المعتمدة|What does certification look like|مثال لطلب ترجمة|Example request/i,path);
+    const paragraphs=Array.from(body.matchAll(/<p\b[^>]*>(.*?)<\/p>/gs),m=>visible(m[1])).filter(Boolean);
+    assert.equal(new Set(paragraphs).size,paragraphs.length,'Repeated paragraph on '+path);
+    const links=tags(body,'a');
+    if (!route || route==='about/') {
+      const text=visible(body);
+      for (const pattern of [/ISO 17100/g,/22 (?:دولة|countries)/g,/25 (?:لغة|languages)/g]) {
+        assert.equal(text.match(pattern)?.length,1,path+' '+pattern);
+      }
+      for (const slug of services) {
+        one(links.filter(a=>a.href===home+'services/'+slug+'/'),path+' '+slug);
+        one(links.filter(a=>a['data-track']==='whatsapp' && a['data-loc']===slug),path+' WhatsApp '+slug);
+      }
+      one(links.filter(a=>a.href===home+'languages/'),path+' language directory');
+      assert.doesNotMatch(body,/class="(?:steps|language-band)"/);
+    }
+    if (['guide/','languages/','quote/'].includes(route)) {
+      const targets=links.map(a=>a.href);
+      assert.equal(new Set(targets).size,targets.length,'Duplicate link on '+path);
+    }
+  }
+});
+
 test('Every share card uses the same square Elkhiat thumbnail', () => {
   const url=new URL(meta(load('/'),'og:image'));
   assert.match(url.pathname,/elkhiat-share[^/]*\.png$/);

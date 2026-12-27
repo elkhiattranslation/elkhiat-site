@@ -1,7 +1,7 @@
 // محتوى موقع الخياط | العربية والإنجليزية
 // عدّل النصوص بين علامتي الاقتباس فقط. احتفظ بالمفاتيح وترتيب الروابط.
 // ابحث عن اسم القسم للتعديل. يبدأ كل زوج بالعربية ثم الإنجليزية.
-// Home الرئيسية • Actions الأزرار • Evidence الاعتماد • Pricing الأسعار
+// Home الرئيسية • Actions الأزرار • Evidence أمثلة المراجعة • Pricing الأسعار
 // Inner الصفحات الداخلية • Footer التواصل • homeFAQs الأسئلة • services الخدمات
 // guide دليل التصديقات • info اللغات والتسعير والخصوصية • languages قائمة اللغات
 export const marketing = {
@@ -46,38 +46,6 @@ export const marketing = {
       ar: "فى مصر والعالم العربي",
       en: "In Egypt and the Arab world",
     },
-    send: {
-      ar: "حدّد طلبك",
-      en: "Tell us what you need",
-    },
-    sendDetail: {
-      ar: "اتصل أو راسلنا بنوع المستند واللغة والجهة المستلمة. يمكنك أيضًا استخدام نموذج التسعير.",
-      en: "Call or message us with the document type, language and recipient. You can also use the quote form.",
-    },
-    quote: {
-      ar: "راجع عرض السعر",
-      en: "Review the quote",
-    },
-    quoteDetail: {
-      ar: "نوضح التكلفة وموعد التسليم لتوافق عليهما قبل البدء.",
-      en: "We confirm the price and turnaround for your approval before we start.",
-    },
-    translate: {
-      ar: "نترجم ونراجع",
-      en: "Translation and review",
-    },
-    translateDetail: {
-      ar: "نراجع الترجمة حرفًا بحرف ونطابقها مع المستند الأصلي قبل الختم.",
-      en: "We check the entire translation against the original, down to the last letter, before stamping it.",
-    },
-    receive: {
-      ar: "استلم الترجمة",
-      en: "Receive your translation",
-    },
-    receiveDetail: {
-      ar: "اختر نسخة إلكترونية أو اطلب الشحن أو استلم الترجمة من المكتب.",
-      en: "Choose a PDF, shipping or office pickup.",
-    },
     coverage: {
       ar: "نخدم جميع محافظات مصر",
       en: "Serving all of Egypt",
@@ -95,48 +63,16 @@ export const marketing = {
       en: "Call or message us with your document type, target language and recipient. We check their requirements and confirm the price and delivery date before we start.",
     },
     assurance: {
-      ar: "التسليم خلال 24 ساعة في أيام العمل الرسمية.",
-      en: "Ready within 24 hours on working days.",
+      ar: "يمكنك الاستفسار من غير إرسال مستنداتك.",
+      en: "You can ask a question without sharing any files.",
     },
     why: {
       ar: "لماذا تختار الخياط؟",
       en: "Why choose Elkhiat?",
     },
-    services: {
-      ar: "خدمات الترجمة المعتمدة",
-      en: "Our translation services",
-    },
-    servicesIntro: {
-      ar: "اختر نوع مستندك لمعرفة ما تحتاج إليه قبل طلب الترجمة.",
-      en: "Choose a service to see what to prepare before ordering.",
-    },
-    detailsOf: {
-      ar: "تفاصيل خدمة ",
-      en: "Details of ",
-    },
-    details: {
-      ar: "التفاصيل",
-      en: "Details",
-    },
     whatsappFor: {
       ar: "واتساب لخدمة ",
       en: "WhatsApp for ",
-    },
-    languages: {
-      ar: "اللغات الأكثر طلبًا",
-      en: "Popular languages",
-    },
-    languagesIntro: {
-      ar: "حدّد اللغة والبلد الذي ستستخدم فيه ترجمتك لنراجع طريقة كتابة الأسماء ومتطلبات الجهة المستلمة.",
-      en: "Tell us your language pair and destination so we can check name spellings and recipient requirements.",
-    },
-    explore: {
-      ar: "استكشف لغات الترجمة",
-      en: "Explore language options",
-    },
-    steps: {
-      ar: "كيف تطلب ترجمتك؟",
-      en: "How to order",
     },
   },
   Actions: {
@@ -174,42 +110,6 @@ export const marketing = {
       ar: "في عقود التصدير، نوحّد اسم الشركة والعملة ووحدات القياس بين العقد والفاتورة وملاحق الشحن.",
       en: "For export contracts, we keep the company name, currency and units consistent across invoices and shipping documents.",
     },
-    certification: {
-      ar: "كيف تبدو الترجمة المعتمدة؟",
-      en: "What does certification look like?",
-    },
-    certificationText: {
-      ar: "في مكتب الخياط، نراجع النص المترجم مع الأصل، ثم نضيف إقرار المترجم وختم المكتب. قد تطلب الجهة المستلمة تصديقًا إضافيًا أو مترجمًا من قائمة محددة.",
-      en: "At Elkhiat, we check the translation against the original before adding the translator’s declaration and office stamp. Some recipients require extra legalisation or a translator from a specific list.",
-    },
-    guide: {
-      ar: "اقرأ دليل توثيق الأوراق في مصر",
-      en: "Read the guide to attestation in Egypt",
-    },
-    redacted: {
-      ar: "نموذج بعد حجب البيانات والختم",
-      en: "Redacted translation sample",
-    },
-    exampleAlt: {
-      ar: "رسم توضيحي يتضمن مواضع النص وإقرار المترجم والختم ويخلو من بيانات العملاء",
-      en: "Illustration of translation text, declaration and stamp without client data",
-    },
-    sample: {
-      ar: "نموذج ترجمة",
-      en: "Sample translation",
-    },
-    declaration: {
-      ar: "إقرار المترجم",
-      en: "Translator’s declaration",
-    },
-    stamp: {
-      ar: "موضع الختم",
-      en: "Stamp area",
-    },
-    caption: {
-      ar: "للعرض فقط. لا يصلح للتقديم إلى أي جهة.",
-      en: "For illustration only. Invalid for official use.",
-    },
     experiences: {
       ar: "ما الذي نراجعه في مستنداتك؟",
       en: "What do we check in your documents?",
@@ -221,10 +121,6 @@ export const marketing = {
     source: {
       ar: "المراجعة الأصلية",
       en: "Original review",
-    },
-    example: {
-      ar: "مثال لطلب ترجمة",
-      en: "Example request",
     },
     reviews: {
       ar: "اطّلع على التقييمات في خرائط جوجل",
@@ -277,8 +173,8 @@ export const marketing = {
       en: "Pricing and turnaround",
     },
     intro: {
-      ar: "نحدد السعر النهائي بالجنيه المصري وموعد التسليم بعد معاينة المستند، حسب اللغة وعدد الصفحات ومتطلبات التصديق. أخبرنا بالموعد المطلوب وأي احتياج للشحن.",
-      en: "We confirm the price in Egyptian pounds and turnaround after reviewing your file, language pair, page count and attestation requirements. Include any deadline or shipping needs.",
+      ar: "نحدد السعر النهائي بالجنيه المصري وموعد التسليم بعد معاينة المستند، حسب اللغة وعدد الصفحات ومتطلبات التصديق. تُحسب مدة الترجمة من تأكيد الطلب في أيام العمل الرسمية. اسألنا عن العروض المتاحة.",
+      en: "We confirm the price in Egyptian pounds and turnaround after reviewing your file, language pair, page count and attestation requirements. Turnaround starts when you confirm the order and is measured in working days. Ask about current offers.",
     },
     caption: {
       ar: "مؤشرات تسعير الترجمة ومدتها",
@@ -385,16 +281,16 @@ export const marketing = {
       en: "We also take requests for Russian, Chinese, Japanese, Korean, Hindi, Portuguese, Greek, Dutch, Swedish, Polish, Romanian, Ukrainian, Hebrew, Persian, Urdu, Indonesian, Swahili, Vietnamese and more.",
     },
     sources: {
-      ar: "مصادر رسمية للمراجعة",
-      en: "Official references",
+      ar: "مرجع رسمي للمراجعة",
+      en: "Official reference",
     },
     contact: {
-      ar: "تفضّل التحدث معنا؟",
-      en: "Prefer to talk?",
+      ar: "ملفات الشركات والمشروعات الكبيرة",
+      en: "Business and multi-file projects",
     },
     business: {
-      ar: "للمشروعات الكبيرة أو ملفات الشركات، أرسل عدد الصفحات واللغات المطلوبة بالبريد لمناقشة طريقة تسليم الملفات.",
-      en: "For business or multi-file projects, email your page count and language pair to arrange a file transfer.",
+      ar: "أرسل عدد الصفحات واللغات المطلوبة بالبريد لمناقشة طريقة تسليم الملفات.",
+      en: "Email your page count and language pair to arrange a file transfer.",
     },
   },
   Footer: {
@@ -448,16 +344,12 @@ export const pricing = {
 
 export const homeFAQs = {
   ar: [
-    {q:'هل تقبل السفارة الترجمة المختومة من المكتب؟',a:'نراجع شروط سفارتك حسب نوع المستند واللغة المطلوبة. لا نبدأ الترجمة إلا بعد التأكد من أن السفارة تقبل اعتماد مكتبنا. وإذا طلبت تصديقًا إضافيًا، نوضّح لك ما يلزم قبل البدء.'},
-    {q:'هل يمكنني طلب الترجمة من أي محافظة أو من خارج مصر؟',a:'نعم. ارفع نسخة واضحة عبر نموذج التسعير أو تواصل معنا على واتساب. نتفق معك على طريقة الاستلام المناسبة، سواء بملف PDF أو بالشحن أو من المكتب.'},
-    {q:'كيف أعرف السعر وموعد التسليم؟',a:'نراجع عدد الصفحات واللغة المطلوبة ووضوح النص والأختام ثم نرسل لك عرضًا قبل البدء. نُنجز ترجمتك خلال 24 ساعة من تأكيد الطلب في أيام العمل الرسمية. إذا اخترت الشحن، نحدّد معك موعد وصول النسخة الورقية.'},
+    {q:'هل يمكنني طلب الترجمة من أي محافظة أو من خارج مصر؟',a:'نعم. ارفع نسخة واضحة عبر نموذج التسعير أو تواصل معنا على واتساب. اختر الاستلام بملف PDF أو من المكتب أو بالشحن. عند الشحن نؤكد معك موعد وصول النسخة الورقية.'},
     {q:'كيف أضمن تطابق الأسماء مع جواز السفر؟',a:'اكتب الاسم بالحروف اللاتينية كما ورد في جواز السفر لكل صاحب مستند. لا ترسل صورة جواز السفر بالكامل إذا كانت تهجئة الاسم تكفي.'},
     {q:'ما طرق الدفع المتاحة؟',a:'يمكنك الدفع بالتحويل البنكي أو إنستا باي أو المحافظ الإلكترونية أو نقدًا في المكتب. اتفق معنا على الطريقة المناسبة قبل الدفع.'}
   ],
   en: [
-    {q:'Will an embassy accept a translation stamped by your office?',a:'We check your embassy’s requirements for your document type and target language. We start translating only after confirming that the embassy accepts our certification. If you need additional legalisation, we explain the steps in advance.'},
-    {q:'Can I order online from anywhere in Egypt or from abroad?',a:'Yes. Upload a clear copy through the quote form or use WhatsApp. We can arrange PDF delivery, shipping or office pickup.'},
-    {q:'How do I confirm the price and delivery date?',a:'We check the page count, language pair, legibility and stamps before quoting. On working days, we complete your translation within 24 hours of order confirmation. If you need a printed copy shipped, we’ll also confirm when it should arrive.'},
+    {q:'Can I order online from anywhere in Egypt or from abroad?',a:'Yes. Upload a clear copy through the quote form or use WhatsApp. Choose PDF delivery, office pickup or shipping. For printed copies, we confirm the expected arrival date with you.'},
     {q:'How can I match passport spellings?',a:'Type each person’s name exactly as it appears in their passport. Avoid sending a full passport image when only the spelling is needed.'},
     {q:'Which payment methods are available?',a:'We accept bank transfers, InstaPay, mobile wallets and cash at the office. Agree on the method with us before paying.'}
   ]
@@ -474,7 +366,7 @@ export const services = [
       description: 'جهّز أوراق التأشيرة مع مكتب الخياط. نترجم شهادات الميلاد والزواج والقيد العائلي وكشوف الحساب. أرسل موعد السفارة لطلب سعر وموعد تسليم.',
       heading: 'ترجمة معتمدة للسفارات والقنصليات',
       summary: 'شهادات الميلاد والزواج والقيد العائلي وكشوف الحساب لملفات السفر ولمّ الشمل.',
-      intro: 'أخبرنا باسم السفارة ونوع المستند واللغة المطلوبة. نراجع شروط السفارة، ولا نبدأ الترجمة إلا بعد التأكد من أنها تقبل اعتماد مكتبنا لهذا المستند بهذه اللغة.',
+      intro: 'أخبرنا باسم السفارة ونوع المستند واللغة المطلوبة لنتحقق من شروط قبول الترجمة قبل البدء.',
       examples: [
         'شهادات الميلاد',
         'وثائق الزواج والطلاق',
@@ -505,7 +397,7 @@ export const services = [
       description: 'Get a quote from Elkhiat for certified translations of birth certificates, marriage records and bank statements for visa applications.',
       heading: 'Certified translation for embassies and visas',
       summary: 'Birth and marriage certificates, family records and bank statements for visa applications.',
-      intro: 'Tell us which embassy you’re applying to, what document you need translated and the target language. We start only after confirming that the embassy accepts our certification for that document and language.',
+      intro: 'Tell us the embassy, document type and target language so we can check the acceptance requirements before we start.',
       examples: [
         'Birth certificates',
         'Marriage and divorce records',
@@ -840,7 +732,6 @@ export const guide = {
       },
     ],
     sources: [
-      { url: offices, label: 'وزارة الخارجية المصرية — دليل مكاتب التصديقات' },
       { url: legalisation, label: 'الحكومة الهولندية — ما الذي يثبته التصديق؟' },
     ],
   },
@@ -884,7 +775,6 @@ export const guide = {
       },
     ],
     sources: [
-      { url: offices, label: 'Egyptian Ministry of Foreign Affairs — attestation offices (Arabic)' },
       { url: legalisation, label: 'NetherlandsWorldwide — what does legalisation confirm?' },
     ],
   },
@@ -906,29 +796,22 @@ export const info={
     'أوراقك الرسمية، ومشاريعك الطموحة، وخطواتك نحو العالم تستحق شريكًا لغويًا يليق بها… معنا، كل كلمة تُترجم لتفتح لك بابًا جديدًا من الثقة والنجاح.',
    ],
    standalone:'افتح صفحة من نحن',
-   sections:['عن مكتب الخياط للترجمة المعتمدة','أقسام المكتب وخدماته','اعتمادات السفارات','المستندات التي نترجمها ترجمة معتمدة'],
-   jump:['عن المكتب','الخدمات واللغات','السفارات','أنواع المستندات'],
-   story:[
-    'على مدار نحو 17 عامًا، عملنا على ترجمة وثائق شخصية وملفات أكاديمية وعقود وتقارير متخصصة. نبدأ كل مشروع بسؤالين. أين ستستخدم الترجمة؟ وما الذي تطلبه الجهة المستلمة؟ تساعدنا الإجابة في اختيار المترجم المناسب وتحديد شكل النسخة النهائية.',
-    'يضم فريقنا مترجمين من أصحاب الدرجات العلمية العليا وأوائل دفعاتهم، يجمعون بين الخبرة في مجال المستند وفهم ثقافة اللغتين. نسترشد بمعيار ISO 17100 في تنظيم العمل، ونراجع المصطلحات والأسماء والأرقام ونطابق الترجمة بالأصل قبل التسليم.',
-    'نحافظ على سرية مستنداتك ونتبع سياسات لحماية بياناتك من الاستلام إلى التسليم. نوضح لك السعر والموعد قبل البدء، ونتيح إنجاز بعض المشروعات خلال 24 ساعة في أيام العمل الرسمية. يمكنك سؤالنا عن العروض المتاحة على مدار العام.'
-   ],
-   process:['الترجمة','التدقيق','التنقيح اللغوي','المراجعة الشاملة'],
+   sections:['فريقنا وأهدافنا','خدمات الترجمة','من السفارات التي تعتمد ترجمتنا','المستندات التي نترجمها ترجمة معتمدة'],
+   jump:['فريقنا وأهدافنا','الخدمات واللغات','السفارات','أنواع المستندات'],
+   story:['بخبرة تقارب 17 عامًا، نختار لكل مشروع مترجمًا متخصصًا في مجاله من فريق يضم حَمَلة الدرجات العلمية العليا وأوائل دفعاتهم.'],
    values:[['رسالتنا','أن نساعدك على إتمام معاملتك أو الوصول إلى جمهورك بلغة دقيقة، مع الحفاظ على خصوصيتك وتقديم سعر تنافسي وموعد واضح للتسليم.'],['رؤيتنا','أن يصبح الخياط الخيار الأول للأفراد والشركات والمؤسسات في مصر والشرق الأوسط، بتطوير أدوات الترجمة وتبسيط تجربة العميل من أول استفسار حتى استلام العمل.']],
    services:[
-    ['الترجمة الكتابية','نترجم الشهادات والوثائق الرسمية وملفات السفر ترجمة معتمدة، ونقدّم ترجمة عامة للمراسلات والتقارير والمقالات. تشمل تخصصاتنا القانون والطب والمال والتجارة والهندسة والتقنية والبحث العلمي.'],
+    ['الترجمة الكتابية','نترجم المراسلات والتقارير والمقالات والنصوص الهندسية والتقنية، ونوحّد المصطلحات في جميع ملفات المشروع.'],
     ['الترجمة الفورية','ننقل حديث المتحدثين لحظة بلحظة في المؤتمرات والندوات والفعاليات الدولية.'],
     ['الترجمة الشفوية','نرافق الوفود ونترجم الحوار في الاجتماعات والمقابلات الشخصية والتجارية.'],
     ['التعريب والتوطين','نكيّف لغة المواقع والتطبيقات والبرمجيات والحملات التسويقية لتناسب ثقافة الجمهور المستهدف.'],
     ['كتابة المحتوى والتدقيق اللغوي','نكتب بأسلوب يعكس هوية علامتك التجارية، ونحرّر النصوص ونراجع اللغة واتساق المصطلحات.']
    ],
-   languages:'أكثر من 25 لغة', languageIntro:'يشارك في مشروعاتنا مترجمون متخصصون وناطقون أصليون. إذا لم تجد لغتك ضمن الأمثلة، أخبرنا بلغة الأصل واللغة المطلوبة لنؤكد توفر الخدمة.',
+   languages:'اللغات التي نترجمها', languageIntro:'إذا لم تجد لغتك ضمن الأمثلة، أخبرنا بلغة الأصل واللغة المطلوبة لنؤكد توفر الخدمة.',
    groups:[['اللغات الأوروبية','الإنجليزية، الفرنسية، الألمانية، الإيطالية، الإسبانية، البرتغالية، الهولندية، الروسية، السويدية، البولندية، اليونانية، التشيكية، الرومانية والأوكرانية.'],['اللغات الآسيوية والشرقية','الصينية، اليابانية، الكورية، التركية، التايلاندية، الهندية، الفارسية، الأردية، الإندونيسية والملايوية.']],
-   languageLink:'استكشف خدمات اللغات',embassy:'يحظى مكتب الخياط باعتماد رسمي لدى سفارات 22 دولة، من بينها السفارات التالية.',
+   languageLink:'استكشف خدمات اللغات',
    countries:['السفارة الأمريكية','السفارة البريطانية','السفارة الكندية','السفارة الأسترالية','السفارة الفرنسية','السفارة الألمانية','السفارة الإيطالية','السفارة الإسبانية','السفارة الهولندية','السفارة اليونانية','السفارة التشيكية','السفارة التايلاندية'],
    check:'تختلف شروط التقديم حسب السفارة ونوع المستند واللغة. نتحقق من قبول اعتماد المكتب لمعاملتك قبل بدء الترجمة، ونوضح لك أي تصديقات إضافية مطلوبة.',
-   embassyLink:'تجهيز أوراق السفارات والتأشيرات',
-   docsIntro:'اختر فئة المستند لعرض أمثلة من الأوراق التي نترجمها للسفر والدراسة والعمل وتأسيس الشركات.',
    docs:[
     ['الوثائق الشخصية والأحوال المدنية',['شهادات الميلاد والوفاة وعقود الزواج والطلاق، اليدوية والمميكنة.','القيود الفردية والعائلية وصحف الحالة الجنائية (الفيش والتشبيه).','بطاقات الرقم القومي وجوازات السفر ورخص القيادة.']],
     ['المستندات التعليمية والمهنية',['الشهادات الدراسية والجامعية وبيانات الدرجات وشهادات التخرج والدراسات العليا.','شهادات الخبرة وخطابات التوصية والموارد البشرية (HR Letters).','بيانات التأمينات الاجتماعية والمعاشات ومفردات المرتب.']],
@@ -949,29 +832,22 @@ export const info={
     'Your official documents, your ambitions and your next steps abroad deserve a language partner you can count on. With us, every word you translate opens a new door to opportunity and success.',
    ],
    standalone:'Visit our About page',
-   sections:['About Elkhiat Certified Translation','Our services and languages','Embassy accreditations','Certified document translation'],
-   jump:['Our office','Services and languages','Embassies','Document types'],
-   story:[
-    'In nearly 17 years of work, we have translated personal records, academic files, contracts and specialist reports. We start by asking where you will use the translation and what the recipient requires. Your answers help us choose a translator and prepare the right format.',
-    'Our translators include advanced degree holders and top graduates who understand the subject and the cultures behind both languages. We use ISO 17100 as a guide to our workflow. Before delivery, we check terminology, names and figures against the original.',
-    'We keep your documents confidential and apply data protection procedures from receipt to delivery. We confirm the price and deadline before starting. Some projects can be completed within 24 hours on working days. Ask us about special offers throughout the year.'
-   ],
-   process:['Translation','Accuracy checks','Language editing','Final review'],
+   sections:['Our team and goals','Translation services','Embassies that accredit us','Certified document translation'],
+   jump:['Our team and goals','Services and languages','Embassies','Document types'],
+   story:['Drawing on nearly 17 years of experience, we match each project with a subject specialist. Our team includes translators with advanced degrees and top graduates.'],
    values:[['Our mission','To help you complete an application or reach your audience with accurate translations, confidential service, competitive pricing and clear deadlines.'],['Our vision','To become the first choice for individuals, companies and institutions across Egypt and the Middle East by improving our translation tools and making every step from enquiry to delivery simpler.']],
    services:[
-    ['Written translation','We provide certified translations for certificates, official records and travel documents, and general translations for correspondence, reports and articles. Our specialist fields include law, medicine, finance, trade, engineering, technology and academic research.'],
+    ['Written translation','We translate correspondence, reports, articles and engineering and technical texts, keeping terminology consistent across files.'],
     ['Simultaneous interpreting','We interpret speeches in real time at conferences, seminars and international events.'],
     ['Liaison interpreting','We support visiting delegations and interpret conversations during meetings, interviews and business negotiations.'],
     ['Arabic localisation','We adapt websites, apps, software and marketing campaigns to the language and culture of your audience.'],
     ['Content writing and proofreading','We write in your brand voice, edit drafts and check grammar, style and terminology throughout each text.']
    ],
-   languages:'Over 25 languages',languageIntro:'We work with specialist translators and native speakers. If your language is missing from these examples, tell us your source and target languages so we can confirm availability.',
+   languages:'Languages we translate',languageIntro:'If your language is missing from these examples, tell us your source and target languages so we can confirm availability.',
    groups:[['European languages','English, French, German, Italian, Spanish, Portuguese, Dutch, Russian, Swedish, Polish, Greek, Czech, Romanian and Ukrainian.'],['Asian and Eastern languages','Chinese, Japanese, Korean, Turkish, Thai, Hindi, Persian, Urdu, Indonesian and Malay.']],
-   languageLink:'Explore language services',embassy:'Elkhiat is officially accredited by the embassies of 22 countries, including the following.',
+   languageLink:'Explore language services',
    countries:['US Embassy','British Embassy','Canadian Embassy','Australian Embassy','French Embassy','German Embassy','Italian Embassy','Spanish Embassy','Dutch Embassy','Greek Embassy','Czech Embassy','Thai Embassy'],
    check:'Requirements vary by embassy, document and language. Before starting, we check that the embassy accepts our certification for your application and explain any additional attestation steps.',
-   embassyLink:'Preparing embassy and visa documents',
-   docsIntro:'Select a category to see examples of the documents we translate for travel, study, employment and company formation.',
    docs:[
     ['Personal and civil records',['Birth, death, marriage and divorce certificates, both handwritten and computer-issued.','Individual and family registers and criminal record certificates.','National ID cards, passports and driving licences.']],
     ['Education and employment',['School and university certificates, transcripts, degrees and postgraduate qualifications.','Employment certificates, references and HR letters.','Social insurance records, pension statements and salary breakdowns.']],
