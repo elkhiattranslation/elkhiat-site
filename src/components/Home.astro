@@ -1,6 +1,6 @@
 ---
 import {marketing} from '../marketing.mjs';
-import { MapPin, FileCheck2, Clock3, ShieldCheck, Landmark, Scale, GraduationCap, Stethoscope, ChartNoAxesCombined, ArrowLeft, ArrowRight, LockKeyhole, FileUp, BadgeCheck, Truck, ClipboardList } from '@lucide/astro';
+import { MapPin, Award, Clock3, Globe2, Landmark, Scale, GraduationCap, Stethoscope, ChartNoAxesCombined, ArrowLeft, ArrowRight, LockKeyhole, FileUp, BadgeCheck, Truck, ClipboardList } from '@lucide/astro';
 import { copy,path,whatsapp,homeFAQs } from '../config';
 import { services } from '../services.mjs';
 import Layout from '../layouts/Layout.astro';
@@ -18,10 +18,10 @@ const title=labels.title[lang];
 const description=labels.description[lang];
 const faq=homeFAQs[lang];
 const benefits=[
-  [Clock3,labels.time[lang],labels.timeDetail[lang]],
-  [Landmark,labels.acceptance[lang],labels.acceptanceDetail[lang]],
-  [FileCheck2,labels.review[lang],labels.reviewDetail[lang]],
-  [ShieldCheck,labels.privacy[lang],labels.privacyDetail[lang]]
+  [Landmark,labels.time[lang],labels.timeDetail[lang]],
+  [Clock3,labels.acceptance[lang],labels.acceptanceDetail[lang]],
+  [Award,labels.review[lang],labels.reviewDetail[lang]],
+  [Globe2,labels.privacy[lang],labels.privacyDetail[lang]]
 ];
 const steps=[
   [FileUp,labels.send[lang],labels.sendDetail[lang]],
@@ -46,7 +46,7 @@ const steps=[
   </div>
  </section>
  <section id="why" class="proof" aria-label={labels.why[lang]}>
-  <ul class="wrap">{benefits.map(([Icon,title,label])=><li><Icon size={37} strokeWidth={1.6}/><div><strong>{title}</strong><span>{label}</span></div></li>)}</ul>
+  <ul class="wrap">{benefits.map(([Icon,title,label])=><li><Icon size={37} strokeWidth={1.6}/><div><strong>{title}</strong>{' '}<span>{label}</span></div></li>)}</ul>
  </section>
  <section id="services" class="section wrap">
    <div class="section-head">

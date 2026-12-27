@@ -16,13 +16,10 @@ const t=copy(lang);
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 const home=path(lang);
 const isQuote=page==='quote';
-const article=page.startsWith('blog/');
-const blogPages=Object.keys(info).filter(key=>key.startsWith('blog/'));
-const crumbLabel=article||page==='blog'?data.label:service?data.label:({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang]})[page];
+const crumbLabel=service?data.label:({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang]})[page];
 const breadcrumbs=[
  {label:labels.home[lang],href:home},
  ...(service?[{label:labels.services[lang],href:home+'#services'}]:[]),
- ...(article?[{label:info.blog[lang].label,href:path(lang,'blog')}]:[]),
  {label:crumbLabel,href:path(lang,page)}
 ];
 ---
@@ -56,17 +53,6 @@ const breadcrumbs=[
    <a class="link" href={home+'#pricing'}>{labels.pricing[lang]}<Arrow size={18}/></a>
   </div></div>
  </>}
- {(article||page==='blog')&&<div class="section wrap reading">
-   {article&&<article>
-     {data.sections.map(([title,text])=><section><h2>{title}</h2><p>{text}</p></section>)}
-     <a class="link" href={path(lang,'services/'+info[page].service)}>{services.find(s=>s.slug===info[page].service)[lang].heading}<Arrow size={18}/></a>
-   </article>}
-   {blogPages.filter(key=>key!==page).map(key=><section class="card post">
-     <h2><a class="link" href={path(lang,key)}>{info[key][lang].heading}<Arrow size={18}/></a></h2>
-     <p>{info[key][lang].intro}</p>
-   </section>)}
-   <Actions {lang} loc="blog"/>
- </div>}
  {page==='languages'&&<section class="section wrap">
    <h2>{labels.popular[lang]}</h2>
    <div class="language-grid">
@@ -104,9 +90,3 @@ const breadcrumbs=[
  </div>}
  {faq&&<Faq {lang} {faq}/>}
 </Layout>
-<style>
- .post{margin-block:1.5rem}
- .post h2{margin-top:0}
- .post .link{font-size:inherit;white-space:normal;line-height:1.5}
- .post p{margin-bottom:0}
-</style>

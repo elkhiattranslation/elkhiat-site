@@ -5,14 +5,12 @@ const {lang,page,service}=Astro.props;
 const t=copy(lang);
 const home=path(lang);
 const other=lang==='ar'?'en':'ar';
-import {info} from '../info.mjs';
 const links=[
   [home,t('الرئيسية','Home'),!page],
   [home+'#services',t('خدماتنا','Services'),!!service],
   [path(lang,'languages'),t('اللغات','Languages'),page==='languages'],
   [home+'#pricing',t('الأسعار','Pricing')],
   [path(lang,'guide'),t('دليل التوثيق','Attestation guide'),page==='guide'],
-  ...(info.blog?[[path(lang,'blog'),info.blog[lang].label,page==='blog']]:[]),
   ['#contact',t('تواصل معنا','Contact')]
 ];
 ---
@@ -32,9 +30,6 @@ const links=[
     </div>
   </div>
 </header>
-<style>
- @media(min-width:1051px) and (max-width:1220px){.nav{gap:.6rem;font-size:.88rem}.nav-row{gap:.65rem}}
-</style>
 <script is:inline>
   (()=>{
     const nav=document.querySelector('.nav'),btn=document.querySelector('.toggle');
