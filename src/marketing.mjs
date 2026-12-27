@@ -15,36 +15,36 @@ export const marketing = {
       en: "Certified translation for embassies and businesses across Egypt. Your translation is ready within 24 hours on working days. We check every detail before stamping.",
     },
     time: {
-      ar: "ترجمتك خلال 24 ساعة",
-      en: "Ready within 24 hours",
+      ar: "مكتب ترجمة معتمد",
+      en: "Certified translation office",
     },
     timeDetail: {
-      ar: "في أيام العمل الرسمية",
-      en: "On working days",
+      ar: "لدى السفارات والجهات الحكومية والأجنبية",
+      en: "Accredited by embassies, government agencies and foreign authorities",
     },
     acceptance: {
-      ar: "نعرف شروط سفارتك",
-      en: "Embassy requirements",
+      ar: "ترجم واستلم ترجمتك فى خلال 24 ساعة",
+      en: "Get your translation within 24 hours",
     },
     acceptanceDetail: {
-      ar: "لا نبدأ الترجمة إلا بعد التأكد من قبولها لاعتمادنا",
-      en: "We start only after confirming your embassy accepts our certification",
+      ar: "مع مكتب الخياط للترجمة المعتمدة",
+      en: "With Elkhiat Certified Translation",
     },
     review: {
-      ar: "دقّة حتى آخر حرف",
-      en: "Every detail matters",
+      ar: "أعلى جودة",
+      en: "Top quality",
     },
     reviewDetail: {
-      ar: "نراجع ترجمتك كاملةً مع الأصل قبل الختم",
-      en: "We check every word against the original before stamping",
+      ar: "بأفضل سعر",
+      en: "At the best price",
     },
     privacy: {
-      ar: "خصوصية مستنداتك",
-      en: "Your documents stay private",
+      ar: "مكتب ترجمة معتمد",
+      en: "Certified translation office",
     },
     privacyDetail: {
-      ar: "نحمي بياناتك من الاستلام حتى التسليم",
-      en: "We protect your information from receipt to delivery",
+      ar: "فى مصر والعالم العربي",
+      en: "In Egypt and the Arab world",
     },
     send: {
       ar: "حدّد طلبك",
@@ -95,7 +95,7 @@ export const marketing = {
       en: "Call or message us with your document type, target language and recipient. We check their requirements and confirm the price and delivery date before we start.",
     },
     assurance: {
-      ar: "ترجمتك خلال 24 ساعة في أيام العمل الرسمية.",
+      ar: "التسليم خلال 24 ساعة في أيام العمل الرسمية.",
       en: "Ready within 24 hours on working days.",
     },
     why: {
@@ -893,82 +893,6 @@ export const guide = {
 
 // info
 export const info={
-  blog: {
-    ar: {
-      label:'المدونة', title:'مدونة الخياط | تجهيز المستندات للترجمة المعتمدة',
-      heading:'كيف تجهّز مستنداتك للترجمة؟',
-      description:'دليل عملي لمراجعة الأسماء في أوراق السفر وتجهيز كشوف الدرجات للجامعات قبل طلب الترجمة المعتمدة من مكتب الخياط.',
-      intro:'اختر الدليل الأقرب لطلبك. يكفي أن تبدأ بمراجعة أوراقك وتعليمات الجهة المستلمة، ويمكنك الاستفسار من غير إرسال أي ملفات.',
-      faq:[{q:'ماذا أكتب في أول رسالة؟',a:'اذكر نوع المستند وعدد صفحاته واللغة المطلوبة والجهة المستلمة والموعد المستهدف. لا تحتاج إلى كتابة رقم جوازك أو رقمك القومي للاستفسار.'}]
-    },
-    en: {
-      label:'Blog', title:'Elkhiat Blog | Preparing Documents for Certified Translation',
-      heading:'Prepare your documents for translation',
-      description:'Practical guides to checking names on travel documents and preparing academic transcripts for translation before you apply.',
-      intro:'Pick a guide and compare your documents with the recipient’s instructions. You can ask a question before sharing any files.',
-      faq:[{q:'What should I include in my first message?',a:'Tell us the document type, page count, target language, recipient and deadline. Leave out passport and national ID numbers when making an initial enquiry.'}]
-    }
-  },
-  'blog/passport-names': {
-    service:'embassy',
-    ar: {
-      label:'الأسماء في أوراق السفر', title:'اختلاف كتابة الاسم في جواز السفر والشهادات | الخياط',
-      heading:'هل يطابق اسمك في الشهادة جواز السفر؟',
-      description:'راجع ترتيب الأسماء والتهجئة الإنجليزية في جواز السفر وشهادة الميلاد والقيد العائلي، واعرف متى تسأل الجهة المستلمة قبل الترجمة.',
-      intro:'قد يظهر الاسم نفسه بصيغتين مثل Mohamed وMohammed. قبل ترجمة ملف عائلي، افصل بين اختلاف التهجئة واختلاف البيانات في الأصل.',
-      sections:[
-        ['ابدأ بمرجع لكل شخص','ضع جواز كل فرد بجوار المستندات التي يظهر فيها اسمه. دوّن على ورقة خاصة بك الاسم الأول واسم العائلة كما يردان في خانات الجواز. راجع المسافات وموضع كل جزء من الاسم، خصوصًا الأسماء المركّبة.'],
-        ['راجع الاسم في أكثر من موضع','قد يتطابق اسم الأب مع جوازه في شهادته ويختلف في شهادة ميلاد ابنه. راجع خانات الوالدين أيضًا. ضع علامة أمام كل موضع مختلف واكتب اسم الوثيقة ورقم الصفحة حتى يستطيع المترجم مراجعته معك.'],
-        ['ميّز بين التهجئة والبيانات الناقصة','إذا كان الأصل بالعربية فقط، وضّح التهجئة الواردة في الجواز. أما إذا طُبع اسم مختلف بالفعل بالإنجليزية، أو غاب جزء من الاسم في الأصل، فنبّه المترجم واسأل الجهة المستلمة كيف تريد توضيح الفرق. اترك صورة المستند كما هي.'],
-        ['مثال لرسالة قبل إرسال الأوراق','«أحتاج ترجمة شهادتي ميلاد من العربية إلى الإنجليزية لملف سفر عائلي. اسم الأب مكتوب بالإنجليزية بطريقتين. ما المرجع الذي تحتاجونه للمراجعة؟» يمكنك طرح السؤال من دون إرفاق جوازات الأسرة.']
-      ],
-      faq:[{q:'ماذا أراجع قبل استلام الترجمة؟',a:'اقرأ كل اسم في سياقه وتأكد من صلة القرابة وتاريخ الميلاد. إذا وجدت فرقًا، حدّد الصفحة والسطر واطلب مراجعته مع الأصل قبل الختم.'}]
-    },
-    en: {
-      label:'Names on travel documents', title:'Checking Passport and Certificate Name Spellings | Elkhiat',
-      heading:'Does the name on your certificate match your passport?',
-      description:'Check spelling, name order and family details across passports and birth certificates before requesting a certified translation.',
-      intro:'One Arabic name may appear as Mohamed in one document and Mohammed in another. First work out whether the difference comes from spelling or from the information in the original.',
-      sections:[
-        ['Choose a reference for each person','Compare each family member’s passport with the documents that mention them. Make a private note of the given names and surname as they appear in the passport fields. Check spaces and the order of compound names.'],
-        ['Check names in every role','A father’s name may match his passport on his own certificate but appear differently on his child’s birth certificate. Include the parent fields in your check and note the document and page where each difference occurs.'],
-        ['Flag missing or conflicting details','For an Arabic-only original, tell the translator which English spelling appears in the passport. If the document already prints another English spelling or omits part of the name, flag it and ask the recipient how to explain the difference. Keep the original scan unchanged.'],
-        ['Start with a short message','“I need two birth certificates translated from Arabic into English for a family travel application. There are two spellings of the father’s name. What reference would you need to check them?” You can ask this without attaching family passports.']
-      ],
-      faq:[{q:'What should I check before collecting the translation?',a:'Read each name in context. Check relationships and dates of birth too. If anything differs, identify the page and line and ask for a comparison with the original before stamping.'}]
-    }
-  },
-  'blog/transcripts': {
-    service:'academic',
-    ar: {
-      label:'تجهيز كشف الدرجات', title:'تجهيز كشف الدرجات للترجمة والتقديم الجامعي | الخياط',
-      heading:'كيف تجهّز كشف الدرجات للترجمة الجامعية؟',
-      description:'قائمة مراجعة لصفحات كشف الدرجات ومفتاح التقديرات والساعات المعتمدة وأسماء المقررات قبل إرسال الأوراق للترجمة.',
-      intro:'قد يكون جدول الدرجات كاملًا في الصورة بينما يغيب مفتاح التقديرات المطبوع على الظهر. راجع الملف بالترتيب التالي قبل طلب الترجمة.',
-      sections:[
-        ['حدّد المستند المطلوب','راجع قائمة الجامعة. شهادة التخرج تثبت الدرجة التي حصلت عليها، وكشف الدرجات يعرض المقررات ونتائجها. إذا وجدت عبارة Academic Transcript، فتأكد من تجهيز الكشف نفسه واسأل هل يلزم إرفاق الشهادة أيضًا.'],
-        ['صوّر الجدول كاملًا','ضع الورقة على سطح مستوٍ وتجنب انعكاس الضوء فوق الختم. كبّر الصورة واقرأ أول رمز مقرر وآخر درجة في كل صف. إذا اختفى طرف الجدول، أعد تصوير الصفحة كاملة حتى تظل الدرجات مرتبطة بالمقررات الصحيحة.'],
-        ['راجع ظهر كل صفحة','ابحث عن مفتاح التقديرات، وشرح الرموز، وأي ملاحظة تخص الساعات المعتمدة أو إعادة مقرر. أضف الوجه الذي يحتوي على معلومات بعد صفحته مباشرة. رتّب الفصول وتأكد من عدم تكرار صفحة مكان أخرى.'],
-        ['جهّز تعليمات التسليم','إذا كانت جامعتك تنشر أسماء رسمية للمقررات باللغة المطلوبة، أرفق رابطها للمراجعة. حدّد ما إذا كانت الجهة تريد ملفًا واحدًا أو ملفات منفصلة، واسألها عن طريقة الإرسال إذا طلبت ظرفًا مغلقًا.'],
-        ['مثال لطلب تسعير واضح','«لديّ كشف درجات من ثلاث صفحات وظهر عليه مقياس التقديرات، وأحتاج ترجمته إلى الإنجليزية للتقديم لجامعة. هل يشمل العرض ترجمة الملاحظات ومفتاح التقديرات؟»']
-      ],
-      faq:[{q:'هل أطلب تحويل تقديري إلى معدل من أربع نقاط؟',a:'الترجمة تنقل الدرجات ومقياسها كما وردا في الأصل. إذا اشترطت الجامعة تحويل المعدل، اسألها عن طريقة التقييم والجهة التي تقبلها قبل طلب خدمة إضافية.'}]
-    },
-    en: {
-      label:'Preparing a transcript', title:'Preparing a Transcript for University Translation | Elkhiat',
-      heading:'How to prepare your academic transcript for translation',
-      description:'Check course codes, credit hours, grade keys and page order before sending a transcript for translation for a university application.',
-      intro:'A scan can show every grade and still leave out the grading key printed on the back. Use this checklist before requesting a translation.',
-      sections:[
-        ['Identify the document on the checklist','A degree certificate records the qualification awarded. A transcript lists courses and results. If the application asks for an academic transcript, find that record and check whether the university also wants the degree certificate.'],
-        ['Capture the full grid','Lay each page flat and avoid glare over stamps. Zoom in and read the first course code and the last grade in each row. If a column is cut off, rescan the whole page so the translator can match each result to the right course.'],
-        ['Turn each page over','Look for a grading key, abbreviations, credit notes or a remark about a repeated course. Place each informative reverse side directly after its front. Check the order of semesters and look for duplicate or missing pages.'],
-        ['Check delivery instructions','If your university publishes official course names in the target language, include the link for reference. Confirm whether the recipient wants a single file or separate documents. If a sealed envelope is specified, ask who should send it.'],
-        ['Ask for a precise quote','“My transcript has three pages and a grading key on the back of one page. I need an English translation for a university application. Does your quote include the notes and grading key?”']
-      ],
-      faq:[{q:'Should I request a conversion to a four-point GPA?',a:'Translation preserves the grades and scale shown on the original. If the university asks for a conversion, check which evaluation method and provider it accepts before ordering an extra service.'}]
-    }
-  },
  guide,
  languages:{
   ar:{title:'لغات الترجمة المعتمدة في مصر | الخياط',heading:'ترجمة معتمدة من العربية وإليها',description:'نترجم مستنداتك بين العربية والإنجليزية والألمانية والإيطالية ولغات أخرى في جميع محافظات مصر. أرسل لغة المستند وبلد التقديم لمعرفة السعر والموعد.',intro:'اختر اللغة المطلوبة وحدّد بلد التقديم واسم الجهة المستلمة. إذا كان لديك نموذج ترجمة أو تعليمات خاصة، أشر إليها عند طلب التسعير.',faq:[
