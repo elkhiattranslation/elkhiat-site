@@ -13,7 +13,7 @@ const phone = '+201200014211';
 const chat = '+201010058050';
 const email = 'elkhiattranslation@gmail.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
-const routes = ['', 'about/', 'guide/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
+const routes = ['', 'about/', 'guide/', 'languages/', 'privacy/', 'quote/', 'video/', ...services.map(s => 'services/' + s + '/')];
 const languages = { ar: '/', en: '/en/' };
 const pages = Object.entries(languages).flatMap(([lang, home]) =>
   routes.map(route => ({ lang, home, route, path: home + route })));
@@ -47,7 +47,7 @@ function checkAlternates(links, route) {
 const titleOf = html => visible(one([...html.matchAll(/<title\b[^>]*>(.*?)<\/title>/gs)], 'page title')[1]);
 const meta = (html, key) => one(tags(html, 'meta').filter(m => (m.name ?? m.property) === key), key).content;
 
-test('The build contains 22 indexable pages with unique titles and descriptions', () => {
+test('The build contains 24 indexable pages with unique titles and descriptions', () => {
   const files = readdirSync(dist, { recursive: true }).filter(s => s.endsWith('.html') && s !== '404.html').map(s => '/' + s.replaceAll('\\', '/'));
   assert.deepEqual(files.sort(), pages.map(p => p.path + 'index.html').sort());
   for (const getter of [titleOf, html => meta(html, 'description')]) {
@@ -92,6 +92,7 @@ test('Accreditation, recipient groups and the film are consistent in both langua
     assert.ok(statSync(new URL('assets/promo-video.mp4',dist)).size<13*1024*1024);
     for(const track of ['ar','en'])assert.equal(read('assets/'+track+'.vtt').match(/ --> /g).length,37);
     assert.ok(html.includes('href="/assets/promo-video.mp4"'));
+    assert.ok(html.includes('href="' + home + 'video/"'));
     assert.ok(html.includes('class="wa-request"'));
     for(const pic of tags(html,'img').filter(i=>i.src.startsWith('/images/'))){
       assert.ok(pic.width && pic.height && pic.srcset && pic.sizes);
@@ -315,12 +316,31 @@ for (const { lang, home, route, path } of pages) {
       else assert.ok(anchors.some(a => a.href === home + 'quote/?service=' + slug));
     }
 
+    if (route === 'video/') {
+      const video = one(nodes('VideoObject'), 'watch page video schema');
+      assert.equal(video.contentUrl, site + '/assets/promo-video.mp4');
+      assert.equal(video.thumbnailUrl, site + '/assets/video-poster.webp');
+      assert.equal(video.uploadDate, '2026-12-27T20:53:50+02:00');
+      assert.equal(video.duration, 'PT1M30S');
+      assert.equal(video.inLanguage, 'ar');
+      assert.equal(page.mainEntity?.['@id'], canonical + '#film');
+      const player = one(tags(html, 'video'), 'watch page video element');
+      assert.equal(player.preload, 'none');
+      assert.ok(!('hidden' in player) && !('autoplay' in player) && 'controls' in player && 'playsinline' in player);
+      const src = one(tags(html, 'source'), 'watch page video source');
+      assert.equal(src.src, '/assets/promo-video.mp4');
+      assert.equal(src.type, 'video/mp4');
+      assert.deepEqual(tags(html, 'track').map(i => i.srclang), ['ar', 'en']);
+      assert.ok(anchors.some(a => a.href === home));
+      assert.ok(anchors.some(a => a.href === home + 'quote/'));
+    }
+
     // The homepage also contains expandable document lists outside the FAQ.
     const faqBlocks = [...html.matchAll(/<section\b[^>]*id="faq"[^>]*>(.*?)<\/section>/gs)];
-    assert.equal(faqBlocks.length,Number(!['about/', 'quote/', 'privacy/'].includes(route)));
+    assert.equal(faqBlocks.length,Number(!['about/', 'quote/', 'privacy/', 'video/'].includes(route)));
     const visibleFaq = Array.from((faqBlocks[0]?.[1] ?? '').matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>(.*?)<\/summary>\s*<p\b[^>]*>(.*?)<\/p>\s*<\/details>/gs),
       m => [visible(m[1]), visible(m[2])]);
-    const hasFaq = !['about/', 'quote/', 'privacy/'].includes(route);
+    const hasFaq = !['about/', 'quote/', 'privacy/', 'video/'].includes(route);
     assert.equal(visibleFaq.length > 0, hasFaq);
     assert.equal(nodes('FAQPage').length, Number(hasFaq));
     if (hasFaq) {

@@ -30,13 +30,14 @@ const serviceNodes=(service?[service]:!page?services:[]).map(s=>{
 const schema={'@context':'https://schema.org','@graph':[
   org,{'@type':'WebSite','@id':root+'/#site',name:brand,url:root+'/',publisher:{'@id':id},inLanguage:['ar','en']},
   {'@type':'WebPage','@id':canonical+'#page',url:canonical,name:title,description,inLanguage:lang,isPartOf:{'@id':root+'/#site'},about:{'@id':service?serviceNodes[0]['@id']:id},
+    ...(page==='video'?{mainEntity:{'@id':canonical+'#film'}}:{}),
     ...(breadcrumbs.length?{breadcrumb:{'@id':canonical+'#breadcrumb'}}:{})},
   ...(breadcrumbs.length?[{
     '@type':'BreadcrumbList','@id':canonical+'#breadcrumb',
     itemListElement:breadcrumbs.map(({label,href},i)=>({'@type':'ListItem',position:i+1,name:label,item:root+href}))
   }]:[]),
   ...serviceNodes,
-  ...(!page?[{
+  ...(!page||page==='video'?[{
     '@type':'VideoObject','@id':canonical+'#film',
     name:t('فيديو الخياط للترجمة المعتمدة في 90 ثانية','Elkhiat Certified Translation in 90 seconds'),
     description:t('شاهد كيف نراجع الأسماء في أوراق السفر، والدرجات في الشهادات، والتفاصيل الدقيقة في عقود الشركات من أول كلمة حتى الختم.','See how we check names on travel documents, grades on transcripts and the finer details in business contracts from the first word to the final stamp.'),

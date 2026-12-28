@@ -18,7 +18,7 @@ const t=copy(lang);
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 const home=path(lang);
 const isQuote=page==='quote';
-const crumbLabel=page==='about'?data.label:service?data.label:({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang]})[page];
+const crumbLabel=page==='about'?data.label:service?data.label:({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang],video:labels.video[lang]})[page];
 const breadcrumbs=[
  {label:labels.home[lang],href:home},
  ...(service?[{label:labels.services[lang],href:home+'#services'}]:[]),
@@ -96,6 +96,24 @@ const breadcrumbs=[
  {page==='privacy'&&<div class="section wrap reading">
   {data.sections.map(([title,text])=><section><h2>{title}</h2><p>{text}</p></section>)}
   <a class="link" dir="ltr" href={'mailto:'+SITE.email}><Mail size={18}/>{SITE.email}</a>
+ </div>}
+ {page==='video'&&<div class="section wrap video-watch">
+  <div class="video-player" id="film">
+   <video controls playsinline preload="none" poster="/assets/video-poster.webp" width="1280" height="720"
+    aria-label={t('فيديو الخياط للترجمة المعتمدة','Elkhiat Certified Translation, narrated in Arabic')}>
+    <source src="/assets/promo-video.mp4" type="video/mp4"/>
+    <track kind="captions" src="/assets/ar.vtt" srclang="ar" label="العربية" default={lang==='ar'}/>
+    <track kind="subtitles" src="/assets/en.vtt" srclang="en" label="English" default={lang==='en'}/>
+   </video>
+  </div>
+  <div class="video-cta">
+   <Actions {lang} loc="video"/>
+   <a class="link" href={home}>{labels.backHome[lang]}<Arrow size={18} aria-hidden="true"/></a>
+  </div>
+  <section class="reading video-transcript">
+   <h2>{labels.transcript[lang]}</h2>
+   {data.transcript.map(paragraph=><p>{paragraph}</p>)}
+  </section>
  </div>}
  {faq&&<Faq {lang} {faq}/>}
 </Layout>

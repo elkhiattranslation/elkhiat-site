@@ -58,10 +58,14 @@ const milestones=[
     <span class="eyebrow">{t('الخياط في 90 ثانية','Elkhiat in 90 seconds')}</span>
     <h2>{t('من أول كلمة','From the first word')} <em>{t('حتى الختم','to the final stamp')}</em></h2>
     <p>{t('شاهد كيف نراجع الأسماء في أوراق السفر، والدرجات في الشهادات، والتفاصيل الدقيقة في عقود الشركات.','See how we check names on travel documents, grades on transcripts and the finer details in business contracts.')}</p>
-    <a class="link" href="#services">{t('استكشف خدمات الترجمة','Explore our services')}<Arrow size={18} aria-hidden="true"/></a>
+    <div class="stage-links">
+     <a class="link" href="#services">{t('استكشف خدمات الترجمة','Explore our services')}<Arrow size={18} aria-hidden="true"/></a>
+     <a class="link" href={path(lang,'video')}>{t('صفحة الفيديو والنص الكامل','Watch page and transcript')}<Arrow size={18} aria-hidden="true"/></a>
+    </div>
    </div>
-   <!-- Local poster and film. Only attach the MP4 after a deliberate click. -->
+   <!-- Local poster and film. Preload none keeps network idle until play. -->
    <div class="cinema">
+    <noscript><style>.cinema .poster{display:none!important}</style></noscript>
     <video controls playsinline preload="none" poster="/assets/video-poster.webp" width="1280" height="720"
      aria-label={t('فيديو الخياط للترجمة المعتمدة','Elkhiat Certified Translation, narrated in Arabic')}>
       <source src="/assets/promo-video.mp4" type="video/mp4"/>
