@@ -48,6 +48,13 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
 <html lang={lang} dir={t('rtl','ltr')}>
 <head>
   <meta charset="utf-8"/>
+  {lang === 'ar' && canonical === root + '/privacy/' && (
+    <>
+      <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/ibm-plex-sans-arabic-arabic-400-normal.woff2"/>
+      <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/amiri-arabic-700-normal.woff2"/>
+      <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/ibm-plex-sans-arabic-arabic-700-normal.woff2"/>
+    </>
+  )}
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{title}</title>
   <meta name="description" content={description}/>
