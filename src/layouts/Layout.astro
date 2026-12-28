@@ -327,13 +327,14 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       if(Object.hasOwn(events,method))window.gtag('event',events[method],{page_location:canonical});
     });
     document.addEventListener('quote:measurement',e=>{
+      e.detail.googleAllowed=permitted && readChoice(key)===true;
       e.detail.metaAllowed=adsEnabled && readChoice(adsKey)===true && safeForAds();
     });
     document.addEventListener('quote:success',e=>{
       if(!/^\/(?:en\/)?quote\/$/.test(here.pathname))return;
       const id=e?.detail?.eventId;
       const hasId=typeof id==='string' && /^[0-9a-f-]{36}$/.test(id);
-      if(permitted && readChoice(key)===true && !googleLeads.has(id)){
+      if(!e?.detail?.suppressGoogle && permitted && readChoice(key)===true && !googleLeads.has(id)){
         if(hasId)googleLeads.add(id);
         window.gtag('event','generate_lead',{method:'quote',page_location:canonical});
       }
