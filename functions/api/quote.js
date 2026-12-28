@@ -143,8 +143,8 @@ async function receiveQuote({ request, env, waitUntil }) {
   } catch {
     return fail('unavailable', 503);
   }
-  // Replays return the first receipt without another notification or conversion.
-  if (!saved.fresh) return reply(201, { ok: true, id, replay: true });
+  // Replays return the first receipt without repeating email or server delivery.
+  if (!saved.fresh) return reply(201, { ok: true, id, replay: true, eventId: saved.eventId });
   const event = onlyIf && data.service !== 'medical' ? buildMetaLead({ request, env, consent: data.meta_measurement, eventId: saved.eventId }) : null;
   if (event) waitUntil(sendMetaLead(env, event).then(ok => {
     if (!ok) console.warn('Meta lead delivery unavailable');
