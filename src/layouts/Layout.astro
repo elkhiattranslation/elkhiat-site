@@ -316,22 +316,22 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       storageFailed=false;
       refresh();
       expand(false);
-      if(fromFooter && choice.hidden)settings.focus({preventScroll:true});
+      if(fromFooter && choice.hidden)settings.focus();
       fromFooter=false;
     }
     document.querySelector('#contact .legal')?.prepend(settings);
     settings.hidden=false;
     settings.addEventListener('click',()=>{
       fromFooter=true;
-      choice.hidden=false;expand(true);settings.setAttribute('aria-expanded','true');google.focus({preventScroll:true});
+      choice.hidden=false;expand(true);settings.setAttribute('aria-expanded','true');google.focus({preventScroll:true});google.scrollIntoView?.({block:'center',behavior:'instant'});
     });
     allow.addEventListener('click',()=>save(true,true));
     decline.addEventListener('click',()=>save(false,false));
-    customize.addEventListener('click',()=>{fromFooter=false;expand(true);google.focus({preventScroll:true});});
+    customize.addEventListener('click',()=>{fromFooter=false;expand(true);google.focus({preventScroll:true});google.scrollIntoView?.({block:'center',behavior:'instant'});});
     function cancelChanges(){
       expand(false);
       refresh();
-      (fromFooter || choice.hidden ? settings : customize).focus({preventScroll:true});
+      (fromFooter || choice.hidden ? settings : customize).focus();
     }
     cancelButton.addEventListener('click',cancelChanges);
     choice.addEventListener('keydown',e=>{if(e.key==='Escape' && !details.hidden)cancelChanges()});
