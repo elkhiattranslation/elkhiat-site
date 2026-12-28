@@ -241,4 +241,9 @@ tbody tr:nth-child(even){background:#f8faf9}
  .proof strong{font-size:.82rem}
  .proof span{font-size:.72rem}
 }
+@media(max-height:480px){
+ .header{position:static}
+ .has-dock{padding-bottom:0}
+ .dock{position:static}
+}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

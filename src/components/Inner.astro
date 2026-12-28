@@ -88,7 +88,7 @@ const breadcrumbs=[
  </div>}
  {isQuote&&<div class="section wrap form-grid">
   <QuoteForm {lang}/>
-  <aside><h2>{labels.contact[lang]}</h2>
+  <aside aria-labelledby="quote-business-title"><h2 id="quote-business-title">{labels.contact[lang]}</h2>
     <p>{labels.business[lang]}</p>
     <a class="link" href={'mailto:'+SITE.email} data-track="email" data-loc="form"><Mail size={18}/><bdi dir="ltr">{SITE.email}</bdi></a>
   </aside>

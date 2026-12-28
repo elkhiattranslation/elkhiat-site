@@ -84,7 +84,10 @@ test('Accreditation, recipient groups and the film are consistent in both langua
     for(const name of home==='/'?['السفارات','المحاكم','الجامعات','هيئات الهجرة']:['Embassies','Courts','Universities','Immigration authorities']) assert.ok(recipients.includes(name));
     const player=one(tags(html,'video'),'homepage film');
     assert.equal(player.preload,'none');
-    assert.ok(!('autoplay' in player) && !('src' in player) && 'playsinline' in player && 'controls' in player);
+    assert.ok(!('hidden' in player) && !('autoplay' in player) && !('src' in player) && 'playsinline' in player && 'controls' in player);
+    const videoSource=one(tags(html,'source'),'homepage video source');
+    assert.equal(videoSource.src,'/assets/promo-video.mp4');
+    assert.equal(videoSource.type,'video/mp4');
     assert.deepEqual(tags(html,'track').map(i=>i.srclang),['ar','en']);
     assert.ok(statSync(new URL('assets/promo-video.mp4',dist)).size<13*1024*1024);
     for(const track of ['ar','en'])assert.equal(read('assets/'+track+'.vtt').match(/ --> /g).length,37);
@@ -292,6 +295,12 @@ for (const { lang, home, route, path } of pages) {
     } else {
       const priceList=one([...html.matchAll(/<table\b[^>]*>(.*?)<\/table>/gs)],'price table')[1];
       for (const slug of services) assert.ok(tags(priceList,'a').some(a=>a.href===home+'quote/?service='+slug));
+      const video=one(nodes('VideoObject'),'homepage video schema');
+      assert.equal(video.contentUrl,site+'/assets/promo-video.mp4');
+      assert.equal(video.thumbnailUrl,site+'/assets/video-poster.webp');
+      assert.equal(video.uploadDate,'2026-12-27T20:53:50+02:00');
+      assert.equal(video.duration,'PT1M30S');
+      assert.ok(video.name && video.description);
     }
     assert.equal(one(nodes('WebSite'), 'website').name, lang === 'ar' ? org.name : org.alternateName);
     const slugs = services.filter(s => !route || route === 'services/' + s + '/');
@@ -343,6 +352,9 @@ for (const { lang, home, route, path } of pages) {
       const file = one(inputs.filter(i => i.type === 'file'), 'document');
       for (const type of ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']) assert.ok(file.accept.split(',').includes(type));
       assert.ok(anchors.some(a => a.href === home + 'privacy/'));
+      const mainAside=one(tags(html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1],'aside'),'quote business aside');
+      assert.equal(mainAside['aria-labelledby'],'quote-business-title');
+      assert.match(html,/id="quote-business-title"/);
     }
   });
 }

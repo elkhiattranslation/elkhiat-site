@@ -22,7 +22,7 @@
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       video.hidden = false;
-      video.src = poster.href;
+      if (!video.querySelector('source') && !video.getAttribute('src')) video.src = poster.href;
       video.focus({ preventScroll: true });
       film.classList.add('playing');
       poster.setAttribute('tabindex','-1');

@@ -36,6 +36,17 @@ const schema={'@context':'https://schema.org','@graph':[
     itemListElement:breadcrumbs.map(({label,href},i)=>({'@type':'ListItem',position:i+1,name:label,item:root+href}))
   }]:[]),
   ...serviceNodes,
+  ...(!page?[{
+    '@type':'VideoObject','@id':canonical+'#film',
+    name:t('فيديو الخياط للترجمة المعتمدة في 90 ثانية','Elkhiat Certified Translation in 90 seconds'),
+    description:t('شاهد كيف نراجع الأسماء في أوراق السفر، والدرجات في الشهادات، والتفاصيل الدقيقة في عقود الشركات من أول كلمة حتى الختم.','See how we check names on travel documents, grades on transcripts and the finer details in business contracts from the first word to the final stamp.'),
+    thumbnailUrl:root+'/assets/video-poster.webp',
+    contentUrl:root+'/assets/promo-video.mp4',
+    uploadDate:'2026-12-27T20:53:50+02:00',
+    duration:'PT1M30S',
+    inLanguage:'ar',
+    publisher:{'@id':id}
+  }]:[]),
   ...(faq.length?[{'@type':'FAQPage','@id':canonical+'#faq',inLanguage:lang,mainEntity:faq.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]:[])
 ]};
 const gsc=import.meta.env.PUBLIC_GSC_TOKEN;
@@ -145,6 +156,10 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     }
     @media(max-width:350px){
       #analytics-summary{font-size:.8125rem}
+    }
+    @media(max-height:480px){
+      #analytics-choice,.has-dock #analytics-choice{position:static;bottom:auto;max-height:none;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+      html:has(#analytics-choice:not([hidden])),html:has(.has-dock #analytics-choice:not([hidden])){scroll-padding-bottom:0}
     }
   </style>
   <script is:inline define:vars={{GA,canonical,lang,root,pixel}}>
