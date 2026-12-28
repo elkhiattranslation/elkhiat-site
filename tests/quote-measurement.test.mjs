@@ -80,3 +80,16 @@ test('platform acceptance is checked without contacting Meta',async()=>{
   assert.equal(redirected,false);
   assert.deepEqual(calls,['manual']);
 });
+
+test('lost first response: same receipt, one archive, stable independent browser event ID on retry', async () => {
+  const store = bucket(), attempt = fresh();
+  const original = await submit(store, attempt);
+  const retry = await submit(store, attempt);
+  assert.equal(original.status, 201);
+  assert.ok(original.body.eventId);
+  assert.equal(retry.status, 201);
+  assert.equal(retry.body.id, original.body.id);
+  assert.equal(retry.body.replay, true);
+  assert.equal(retry.body.eventId, original.body.eventId);
+  assert.equal(store.rows.size, 1);
+});

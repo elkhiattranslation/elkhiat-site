@@ -19,9 +19,9 @@ const links=[
 ---
 <header class="header">
   <div class="wrap nav-row">
-    <a class="brand" href={home} aria-label={SITE.name[lang]}>
+    <a class="brand" href={home}>
       <img src="/mark.svg" width="55" height="55" alt=""/>
-      <span><b>{t('الخياط','Elkhiat')}</b><small>{t('للترجمة المعتمدة','Certified Translation')}</small></span>
+      <span><b>{t('الخياط','Elkhiat')}</b> <small>{t('للترجمة المعتمدة','Certified Translation')}</small></span>
     </a>
     <nav id="menu" class="nav" aria-label={t('التنقل الرئيسي','Main navigation')}>
       {links.map(([href,label,current])=><a href={href} aria-current={current?(href===home+'#services'?'location':'page'):undefined}>{label}</a>)}

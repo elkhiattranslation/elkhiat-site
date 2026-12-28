@@ -67,9 +67,9 @@ const milestones=[
       <track kind="captions" src="/assets/ar.vtt" srclang="ar" label="العربية"/>
       <track kind="subtitles" src="/assets/en.vtt" srclang="en" label="English" default={lang==='en'}/>
     </video>
-    <a class="poster" href="/assets/promo-video.mp4" aria-label={t('تشغيل الفيديو التعريفي، دقيقة ونصف','Play the 90-second film')}>
+    <a class="poster" href="/assets/promo-video.mp4">
       <img width="1024" height="576" alt="" loading="lazy" src="/assets/video-poster.webp"/>
-      <span class="play-tag"><i><Play size={20} aria-hidden="true" fill="currentColor"/></i>{t('تشغيل الفيديو','Play film')}<time datetime="PT90S" dir="ltr">1:30</time></span>
+      <span class="play-tag"><i><Play size={20} aria-hidden="true" fill="currentColor"/></i>{t('تشغيل الفيديو','Play film')} <time datetime="PT90S" dir="ltr">1:30</time></span>
     </a>
     <a hidden class="film-error" href="/assets/promo-video.mp4">{t('تعذّر التشغيل. افتح الفيديو مباشرةً','Playback unavailable. Open the video directly.')}</a>
    </div>

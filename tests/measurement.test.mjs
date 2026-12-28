@@ -164,3 +164,40 @@ test('A repeated success notification counts once per quote and consent is reche
     if(pixelEnabled)assert.equal(v.events().filter(x=>x[2]==='Lead').length,1);
   }
 });
+for (const path of ['/quote/', '/en/quote/']) {
+  test(path+' retry respects original consent and deduplicates browser events',()=>{
+    const v=visit(path,{storage:new Map([[gaKey,yes],[adsKey,yes]])});
+    const eventId=crypto.randomUUID();
+    const google=()=>v.window.dataLayer.filter(x=>x[1]==='generate_lead').length;
+    const meta=()=>v.events().filter(x=>x.includes('Lead')).length;
+    v.lead({eventId,suppressGoogle:true,suppressMeta:true});
+    assert.equal(google(),0);assert.equal(meta(),0);
+    const id=crypto.randomUUID();
+    v.lead({eventId:id});v.lead({eventId:id});
+    assert.equal(google(),1);assert.equal(meta(),pixelEnabled?1:0);
+  });
+}
+for (const route of ['/quote/','/en/quote/']) {
+  test(route+' consent matrix, cross-tab revocation and unavailable storage',()=>{
+    for(const google of [false,true]) for(const meta of [false,true]){
+      const no=JSON.stringify({yes:false,until:Date.now()+60000});
+      const storage=new Map([[gaKey,google?yes:no],[adsKey,meta?yes:no]]);
+      const v=visit(route,{storage});
+      const flags=()=>{
+        const detail={};
+        v.document.dispatchEvent(new CustomEvent('quote:measurement',{detail}));
+        return [detail.googleAllowed,detail.metaAllowed];
+      };
+      assert.deepEqual(flags(),[google,meta&&pixelEnabled]);
+      storage.clear();
+      v.window.dispatchEvent(Object.assign(new Event('storage'),{key:null}));
+      assert.deepEqual(flags(),[false,false]);
+    }
+    const unavailable=()=>{throw Error('storage unavailable')};
+    const v=visit(route,{storage:{get:unavailable,set:unavailable}});
+    v.click('allow');
+    v.lead({eventId:crypto.randomUUID()});
+    assert.deepEqual(v.loaded,[]);
+    assert.deepEqual(v.events(),[]);
+  });
+}

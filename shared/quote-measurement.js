@@ -25,7 +25,9 @@ export async function saveQuoteOnce(bucket, key, bytes, httpMetadata, onlyIf) {
   if (stored) return { fresh: true, eventId };
   if (!onlyIf || !bucket.head) return null;
   const existing = await bucket.head(key);
-  return existing ? { fresh: false } : null;
+  if (!existing) return null;
+  const previous = existing.customMetadata?.measurement_id;
+  return { fresh: false, ...(uuid.test(previous || '') ? { eventId: previous } : {}) };
 }
 
 function eligibleSource(request) {
