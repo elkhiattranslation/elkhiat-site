@@ -20,7 +20,7 @@ const org = {
   description:businessDescription[lang],
   address:{'@type':'PostalAddress',streetAddress:SITE.street[lang],addressLocality:SITE.city[lang],addressRegion:SITE.region[lang],postalCode:SITE.postalCode,addressCountry:'EG'},
   geo:{'@type':'GeoCoordinates',latitude:SITE.latitude,longitude:SITE.longitude},areaServed,
-  openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'08:00',closes:'16:00'}],
+  openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'09:00',closes:'20:00'}],
   contactPoint:{'@type':'ContactPoint',telephone:SITE.international,email:SITE.email,contactType:'customer service',availableLanguage:['Arabic','English']},
   ...(SITE.taxId?{taxID:SITE.taxId}:{})
 };
