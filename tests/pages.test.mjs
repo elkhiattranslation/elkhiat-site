@@ -301,12 +301,12 @@ for (const { lang, home, route, path } of pages) {
       const pricingSection=one([...html.matchAll(/<section\b[^>]*id="pricing"[^>]*>(.*?)<\/section>/gs)],'pricing section')[1];
       const pricingText=visible(pricingSection);
       if (lang === 'ar') {
-        assert.ok(pricingText.includes('تتراوح أسعار الترجمة المعتمدة من 150 إلى 350 جنيهًا مصريًا للمستند الواحد، ويُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.'));
-        assert.ok(pricingText.includes('للمستند الواحد'));
+        assert.equal(pricingText.split('من 150 إلى 350 جنيهًا مصريًا للمستند الواحد').length - 1, 1);
+        assert.ok(pricingText.includes('يُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.'));
         assert.doesNotMatch(pricingText, /للصفحة/);
       } else {
-        assert.ok(pricingText.includes('Certified translation prices range from EGP 150 to EGP 350 per document. The final price is confirmed after reviewing the document, depending on the required language, number of pages, content and certification requirements.'));
-        assert.ok(pricingText.includes('per document'));
+        assert.equal(pricingText.split('EGP 150 to EGP 350 per document').length - 1, 1);
+        assert.ok(pricingText.includes('The final price is confirmed after reviewing the document, depending on the required language, number of pages, content and certification requirements.'));
         assert.doesNotMatch(pricingText, /per page/i);
       }
       const priceList=one([...html.matchAll(/<table\b[^>]*>(.*?)<\/table>/gs)],'price table')[1];
