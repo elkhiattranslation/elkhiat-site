@@ -281,6 +281,7 @@ const ar = lang === 'ar';
   textarea { resize: vertical; }
   ::placeholder, small { color: var(--muted); opacity: 1; }
   .drop {
+    grid-template-columns: minmax(0, 1fr);
     position: relative; text-align: center; padding: 18px 10px;
     border: 1.5px dashed var(--teal); border-radius: 12px; background: var(--mist);
     justify-items: center; color: var(--teal); cursor: pointer; gap: 4px;
