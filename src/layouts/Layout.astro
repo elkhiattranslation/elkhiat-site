@@ -159,9 +159,16 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     @media(max-width:350px){
       #analytics-summary{font-size:.8125rem}
     }
-    @media(max-height:480px){
+    /* Keep the consent panel in the page flow when it would crowd narrow screens. */
+    @media(max-height:480px),(max-width:350px){
       #analytics-choice,.has-dock #analytics-choice{position:static;bottom:auto;max-height:none;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+    }
+    @media(max-height:480px){
       html:has(#analytics-choice:not([hidden])),html:has(.has-dock #analytics-choice:not([hidden])){scroll-padding-bottom:0}
+    }
+    @media(max-width:350px) and (min-height:481px){
+      html:has(#analytics-choice:not([hidden])){scroll-padding-bottom:0}
+      html:has(.has-dock #analytics-choice:not([hidden])){scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     }
   </style>
   <script is:inline define:vars={{GA,canonical,lang,root,pixel}}>
