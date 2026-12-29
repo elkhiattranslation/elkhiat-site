@@ -92,6 +92,9 @@ html[dir=rtl] .art::after{background:linear-gradient(to left,var(--hero) 1%,#0b2
 .wa-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:7px;background:#e7f5ee;color:var(--green)}
 .duo,.pricing-grid,.contact-grid,.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:2.5rem}
 .pricing-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+.price-band{display:flex;flex-direction:column;gap:.2rem;margin:.8rem 0;padding:.75rem 1rem;border-radius:10px;border:1px solid #c7dad6;border-inline-start:4px solid var(--teal);background:#f1f8f6}
+.price-band span{font-size:.86rem;font-weight:700;color:var(--teal)}
+.price-band strong{font-size:1.12rem;color:var(--ink)}
 .table-box{min-width:0;overflow:hidden;border-radius:12px;border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff}
 th,td{text-align:start;padding:.65rem;border:1px solid var(--line);vertical-align:top}
@@ -240,5 +243,10 @@ tbody tr:nth-child(even){background:#f8faf9}
  .proof svg{width:21px}
  .proof strong{font-size:.82rem}
  .proof span{font-size:.72rem}
+}
+@media(max-height:480px){
+ .header{position:static}
+ .has-dock{padding-bottom:0}
+ .dock{position:static}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

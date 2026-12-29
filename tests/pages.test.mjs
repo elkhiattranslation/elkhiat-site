@@ -13,7 +13,7 @@ const phone = '+201200014211';
 const chat = '+201010058050';
 const email = 'elkhiattranslation@gmail.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
-const routes = ['', 'about/', 'guide/', 'languages/', 'privacy/', 'quote/', ...services.map(s => 'services/' + s + '/')];
+const routes = ['', 'about/', 'guide/', 'languages/', 'privacy/', 'quote/', 'video/', ...services.map(s => 'services/' + s + '/')];
 const languages = { ar: '/', en: '/en/' };
 const pages = Object.entries(languages).flatMap(([lang, home]) =>
   routes.map(route => ({ lang, home, route, path: home + route })));
@@ -47,7 +47,7 @@ function checkAlternates(links, route) {
 const titleOf = html => visible(one([...html.matchAll(/<title\b[^>]*>(.*?)<\/title>/gs)], 'page title')[1]);
 const meta = (html, key) => one(tags(html, 'meta').filter(m => (m.name ?? m.property) === key), key).content;
 
-test('The build contains 22 indexable pages with unique titles and descriptions', () => {
+test('The build contains 24 indexable pages with unique titles and descriptions', () => {
   const files = readdirSync(dist, { recursive: true }).filter(s => s.endsWith('.html') && s !== '404.html').map(s => '/' + s.replaceAll('\\', '/'));
   assert.deepEqual(files.sort(), pages.map(p => p.path + 'index.html').sort());
   for (const getter of [titleOf, html => meta(html, 'description')]) {
@@ -84,11 +84,15 @@ test('Accreditation, recipient groups and the film are consistent in both langua
     for(const name of home==='/'?['السفارات','المحاكم','الجامعات','هيئات الهجرة']:['Embassies','Courts','Universities','Immigration authorities']) assert.ok(recipients.includes(name));
     const player=one(tags(html,'video'),'homepage film');
     assert.equal(player.preload,'none');
-    assert.ok(!('autoplay' in player) && !('src' in player) && 'playsinline' in player && 'controls' in player);
+    assert.ok(!('hidden' in player) && !('autoplay' in player) && !('src' in player) && 'playsinline' in player && 'controls' in player);
+    const videoSource=one(tags(html,'source'),'homepage video source');
+    assert.equal(videoSource.src,'/assets/promo-video.mp4');
+    assert.equal(videoSource.type,'video/mp4');
     assert.deepEqual(tags(html,'track').map(i=>i.srclang),['ar','en']);
     assert.ok(statSync(new URL('assets/promo-video.mp4',dist)).size<13*1024*1024);
     for(const track of ['ar','en'])assert.equal(read('assets/'+track+'.vtt').match(/ --> /g).length,37);
     assert.ok(html.includes('href="/assets/promo-video.mp4"'));
+    assert.ok(html.includes('href="' + home + 'video/"'));
     assert.ok(html.includes('class="wa-request"'));
     for(const pic of tags(html,'img').filter(i=>i.src.startsWith('/images/'))){
       assert.ok(pic.width && pic.height && pic.srcset && pic.sizes);
@@ -271,10 +275,14 @@ for (const { lang, home, route, path } of pages) {
       assert.equal(node.email, email);
     }
     assert.equal(org.address.addressCountry, 'EG');
+    assert.equal(org.address.postalCode, '34621');
+    assert.equal(org.priceRange, '150-350 EGP');
+    assert.equal('priceRange' in org.address, false);
     const address = visible(one([...html.matchAll(/<address\b[^>]*>(.*?)<\/address>/gs)], 'office address')[1]);
-    for (const part of ['streetAddress', 'addressLocality', 'addressRegion']) {
+    for (const part of ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode']) {
       assert.ok(org.address[part] && address.includes(org.address[part]));
     }
+    assert.doesNotMatch(html, /@outlook\./i);
     const page = one(nodes('WebPage'), 'page schema');
     assert.equal(page.url, canonical);
     assert.equal(page.inLanguage, lang);
@@ -290,8 +298,25 @@ for (const { lang, home, route, path } of pages) {
         assert.ok(visible(html).includes(part.name));
       });
     } else {
+      const pricingSection=one([...html.matchAll(/<section\b[^>]*id="pricing"[^>]*>(.*?)<\/section>/gs)],'pricing section')[1];
+      const pricingText=visible(pricingSection);
+      if (lang === 'ar') {
+        assert.ok(pricingText.includes('تتراوح أسعار الترجمة المعتمدة من 150 إلى 350 جنيهًا مصريًا للمستند الواحد، ويُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.'));
+        assert.ok(pricingText.includes('للمستند الواحد'));
+        assert.doesNotMatch(pricingText, /للصفحة/);
+      } else {
+        assert.ok(pricingText.includes('Certified translation prices range from EGP 150 to EGP 350 per document. The final price is confirmed after reviewing the document, depending on the required language, number of pages, content and certification requirements.'));
+        assert.ok(pricingText.includes('per document'));
+        assert.doesNotMatch(pricingText, /per page/i);
+      }
       const priceList=one([...html.matchAll(/<table\b[^>]*>(.*?)<\/table>/gs)],'price table')[1];
       for (const slug of services) assert.ok(tags(priceList,'a').some(a=>a.href===home+'quote/?service='+slug));
+      const video=one(nodes('VideoObject'),'homepage video schema');
+      assert.equal(video.contentUrl,site+'/assets/promo-video.mp4');
+      assert.equal(video.thumbnailUrl,site+'/assets/video-poster.webp');
+      assert.equal(video.uploadDate,'2026-12-27T20:53:50+02:00');
+      assert.equal(video.duration,'PT1M30S');
+      assert.ok(video.name && video.description);
     }
     assert.equal(one(nodes('WebSite'), 'website').name, lang === 'ar' ? org.name : org.alternateName);
     const slugs = services.filter(s => !route || route === 'services/' + s + '/');
@@ -306,12 +331,31 @@ for (const { lang, home, route, path } of pages) {
       else assert.ok(anchors.some(a => a.href === home + 'quote/?service=' + slug));
     }
 
+    if (route === 'video/') {
+      const video = one(nodes('VideoObject'), 'watch page video schema');
+      assert.equal(video.contentUrl, site + '/assets/promo-video.mp4');
+      assert.equal(video.thumbnailUrl, site + '/assets/video-poster.webp');
+      assert.equal(video.uploadDate, '2026-12-27T20:53:50+02:00');
+      assert.equal(video.duration, 'PT1M30S');
+      assert.equal(video.inLanguage, 'ar');
+      assert.equal(page.mainEntity?.['@id'], canonical + '#film');
+      const player = one(tags(html, 'video'), 'watch page video element');
+      assert.equal(player.preload, 'none');
+      assert.ok(!('hidden' in player) && !('autoplay' in player) && 'controls' in player && 'playsinline' in player);
+      const src = one(tags(html, 'source'), 'watch page video source');
+      assert.equal(src.src, '/assets/promo-video.mp4');
+      assert.equal(src.type, 'video/mp4');
+      assert.deepEqual(tags(html, 'track').map(i => i.srclang), ['ar', 'en']);
+      assert.ok(anchors.some(a => a.href === home));
+      assert.ok(anchors.some(a => a.href === home + 'quote/'));
+    }
+
     // The homepage also contains expandable document lists outside the FAQ.
     const faqBlocks = [...html.matchAll(/<section\b[^>]*id="faq"[^>]*>(.*?)<\/section>/gs)];
-    assert.equal(faqBlocks.length,Number(!['about/', 'quote/', 'privacy/'].includes(route)));
+    assert.equal(faqBlocks.length,Number(!['about/', 'quote/', 'privacy/', 'video/'].includes(route)));
     const visibleFaq = Array.from((faqBlocks[0]?.[1] ?? '').matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>(.*?)<\/summary>\s*<p\b[^>]*>(.*?)<\/p>\s*<\/details>/gs),
       m => [visible(m[1]), visible(m[2])]);
-    const hasFaq = !['about/', 'quote/', 'privacy/'].includes(route);
+    const hasFaq = !['about/', 'quote/', 'privacy/', 'video/'].includes(route);
     assert.equal(visibleFaq.length > 0, hasFaq);
     assert.equal(nodes('FAQPage').length, Number(hasFaq));
     if (hasFaq) {
@@ -343,6 +387,9 @@ for (const { lang, home, route, path } of pages) {
       const file = one(inputs.filter(i => i.type === 'file'), 'document');
       for (const type of ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']) assert.ok(file.accept.split(',').includes(type));
       assert.ok(anchors.some(a => a.href === home + 'privacy/'));
+      const mainAside=one(tags(html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1],'aside'),'quote business aside');
+      assert.equal(mainAside['aria-labelledby'],'quote-business-title');
+      assert.match(html,/id="quote-business-title"/);
     }
   });
 }
@@ -368,4 +415,25 @@ test('robots and sitemap index expose all and only the bilingual page URLs', () 
     }
   }
   assert.deepEqual(found.sort(), pages.map(p => site + p.path).sort());
+});
+
+test('Postal code 34621, priceRange 150-350 EGP, per-document pricing and Gmail are consistent across all 24 pages', () => {
+  for (const { lang, path } of pages) {
+    const html = load(path);
+    const scripts = Array.from(html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs))
+      .filter(m => attributes(m[1]).type === 'application/ld+json').map(m => JSON.parse(m[2]));
+    const graph = scripts.flatMap(s => s['@graph'] ?? [s]);
+    const office = one(graph.filter(n => n['@type'] === 'LocalBusiness'), path + ' LocalBusiness');
+    assert.equal(office.priceRange, '150-350 EGP');
+    assert.equal(office.address.postalCode, '34621');
+    assert.equal(office.email, email);
+    assert.equal(office.contactPoint.email, email);
+    assert.ok(html.includes('mailto:' + email), path + ' mailto');
+    const footer = one([...html.matchAll(/<footer\b[^>]*>(.*?)<\/footer>/gs)], path + ' footer')[1];
+    assert.ok(visible(footer).includes('34621'), path + ' footer postal code');
+    if (path === '/' || path === '/en/') {
+      const pricing = visible(one([...html.matchAll(/<section\b[^>]*id="pricing"[^>]*>(.*?)<\/section>/gs)], path + ' pricing')[1]);
+      assert.ok(pricing.includes(lang === 'ar' ? 'من 150 إلى 350 جنيهًا مصريًا للمستند الواحد' : 'EGP 150 to EGP 350 per document'));
+    }
+  }
 });

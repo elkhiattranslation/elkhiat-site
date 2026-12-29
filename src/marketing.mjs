@@ -133,7 +133,7 @@ export const marketing = {
       en: "Birth or marriage certificate",
     },
     certificateUnit: {
-      ar: "للوثيقة",
+      ar: "للمستند الواحد",
       en: "per document",
     },
     transcript: {
@@ -141,40 +141,48 @@ export const marketing = {
       en: "Diploma or transcript",
     },
     transcriptUnit: {
-      ar: "للصفحة حسب الجداول",
-      en: "per page, based on tables",
+      ar: "للمستند الواحد (حسب الجداول وعدد الصفحات)",
+      en: "per document (based on tables and page count)",
     },
     contract: {
       ar: "عقد أو توكيل",
       en: "Contract or power of attorney",
     },
     contractUnit: {
-      ar: "للصفحة حسب كثافة النص",
-      en: "per page, based on length",
+      ar: "للمستند الواحد (حسب البنود وعدد الصفحات)",
+      en: "per document (based on clauses and page count)",
     },
     medical: {
       ar: "تقرير طبي",
       en: "Medical report",
     },
     medicalUnit: {
-      ar: "للتقرير حسب التخصص",
-      en: "per report, based on specialty",
+      ar: "للمستند الواحد (حسب التخصص وعدد الصفحات)",
+      en: "per document (based on specialty and page count)",
     },
     financial: {
       ar: "قوائم مالية",
       en: "Financial statements",
     },
     financialUnit: {
-      ar: "للصفحة حسب التنسيق",
-      en: "per page, based on layout",
+      ar: "للمستند الواحد (حسب التنسيق وعدد الصفحات)",
+      en: "per document (based on layout and page count)",
     },
     heading: {
       ar: "أسعار الترجمة ومدة التسليم",
       en: "Pricing and turnaround",
     },
+    rangeLabel: {
+      ar: "نطاق أسعار الترجمة المعتمدة",
+      en: "Certified translation price range",
+    },
+    rangeValue: {
+      ar: "من 150 إلى 350 جنيهًا مصريًا للمستند الواحد",
+      en: "EGP 150 to EGP 350 per document",
+    },
     intro: {
-      ar: "نحدد السعر النهائي بالجنيه المصري وموعد التسليم بعد معاينة المستند، حسب اللغة وعدد الصفحات ومتطلبات التصديق. تُحسب مدة الترجمة من تأكيد الطلب في أيام العمل الرسمية. اسألنا عن العروض المتاحة.",
-      en: "We confirm the price in Egyptian pounds and turnaround after reviewing your file, language pair, page count and attestation requirements. Turnaround starts when you confirm the order and is measured in working days. Ask about current offers.",
+      ar: "تتراوح أسعار الترجمة المعتمدة من 150 إلى 350 جنيهًا مصريًا للمستند الواحد، ويُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.",
+      en: "Certified translation prices range from EGP 150 to EGP 350 per document. The final price is confirmed after reviewing the document, depending on the required language, number of pages, content and certification requirements.",
     },
     caption: {
       ar: "مؤشرات تسعير الترجمة ومدتها",
@@ -231,6 +239,18 @@ export const marketing = {
     privacy: {
       ar: "الخصوصية",
       en: "Privacy",
+    },
+    video: {
+      ar: "الفيديو التعريفي",
+      en: "Intro film",
+    },
+    transcript: {
+      ar: "النص الكامل للفيديو",
+      en: "Full transcript",
+    },
+    backHome: {
+      ar: "العودة إلى الرئيسية",
+      en: "Back to home",
     },
     home: {
       ar: "الرئيسية",
@@ -884,6 +904,36 @@ export const info={
     ['Third-party services','The embedded Google map may share connection information with Google when it loads. WhatsApp and email have their own privacy policies. The form does not forward fields or files to analytics tools.'],
     ['Correction or deletion','Contact us using the details you gave on the form. Include your reference and request date without resending the document. We may need to confirm your identity first.']
   ]}
+ },
+ video:{
+  ar:{
+   title:'فيديو الخياط للترجمة المعتمدة في 90 ثانية | الخياط',
+   heading:'الخياط للترجمة المعتمدة في 90 ثانية',
+   description:'شاهد الفيديو التعريفي لمكتب الخياط للترجمة المعتمدة في 90 ثانية مع الترجمة العربية والإنجليزية والنص الكامل لآلية المراجعة والاعتماد.',
+   intro:'شاهد كيف نراجع الأسماء في أوراق السفر، والدرجات في الشهادات، والتفاصيل الدقيقة في عقود الشركات من أول كلمة حتى الختم.',
+   transcript:[
+    'يا ترى… ورقك هياخدك لفين؟ لجامعة بتحلم بيها؟ ولا لفرصة شغل مستنّياك برّه مصر؟ من سنة ٢٠٠٩، وإحنا في الخيّاط للترجمة المعتمدة، بنخدم عملاءنا في كل محافظات مصر.',
+    'مسافر مع عيلتك؟ بنترجم شهادات الميلاد وعقود الزواج، وبنطابق كل اسم مع جواز السفر. ولو حلمك الدراسة برّه مصر، بنترجم شهادات التخرّج وكشوف الدرجات، بكل دقّة واهتمام.',
+    'عقود شركات، تقارير طبية، أو قوائم مالية… لكل مجال مترجم متخصّص، فاهم أدقّ تفاصيله. وبأكتر من ٢٥ لغة، بنوصل رسالتك للعالم، باللغة اللي يفهمها.',
+    'مكتبنا معتمد لدى سفارات ٢٢ دولة، وقبل ما نبدأ، بنتأكد من شروط سفارتك. وقبل الختم، بنراجع ترجمتك بالكامل مع الأصل، اسم باسم، ورقم برقم.',
+    'ولأن خصوصيتك تهمّنا، بنحافظ على سرّية مستنداتك، من لحظة الاستلام لحد التسليم. وفي أيام العمل الرسمية، تقدر تستلم ترجمة بعض مستنداتك خلال ٢٤ ساعة بس.',
+    'كلّمنا دلوقتي، أو ابعتلنا على واتساب، وهنحدّد لك التكلفة وميعاد الاستلام. الخيّاط للترجمة المعتمدة… بكل كلمة بنترجمها، بنقرّبك خطوة من حلمك.'
+   ]
+  },
+  en:{
+   title:'Elkhiat Certified Translation in 90 Seconds | Watch Film',
+   heading:'Elkhiat Certified Translation in 90 seconds',
+   description:'Watch Elkhiat Certified Translation’s 90-second introductory film with Arabic and English subtitles and the complete transcript.',
+   intro:'See how we check names on travel documents, grades on transcripts and the finer details in business contracts from the first word to the final stamp.',
+   transcript:[
+    'Where could your documents take you? To your dream university? Or to a new job abroad? Since 2009, we at Elkhiat Certified Translation have served clients across Egypt.',
+    'Travelling with your family? We translate birth and marriage certificates and check each name against the passport. If you dream of studying abroad, we translate your diplomas and transcripts with the utmost care.',
+    'Business contracts, medical reports, financial statements… Every field has a specialist translator who understands the finer details. In more than 25 languages, we share your message with the world in words people understand.',
+    'Embassies of 22 countries recognise our office. Before we start, we check your embassy’s requirements. Before we stamp your translation, we check it against the original, name by name, number by number.',
+    'Your privacy matters. We keep your documents confidential from the moment we receive them until delivery. On working days, you can get some documents translated in as little as 24 hours.',
+    'Give us a call or message us on WhatsApp for a price and delivery date. Elkhiat Certified Translation. With every word we translate, we bring you closer to your dream.'
+   ]
+  }
  }
 };
 export const languages=[
