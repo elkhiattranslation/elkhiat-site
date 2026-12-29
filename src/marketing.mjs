@@ -319,8 +319,8 @@ export const marketing = {
       en: "Contact Elkhiat from anywhere in Egypt",
     },
     hours: {
-      ar: "السبت إلى الخميس، من 8 صباحًا إلى 4 مساءً",
-      en: "Saturday to Thursday, 8 am to 4 pm",
+      ar: "السبت إلى الخميس، من 9 صباحًا إلى 8 مساءً (الإجازة يوم الجمعة)",
+      en: "Saturday to Thursday, 9 am to 8 pm (Closed Friday)",
     },
     business: {
       ar: "لطلبات الشركات والمؤسسات",
