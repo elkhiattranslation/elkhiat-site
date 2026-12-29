@@ -1,6 +1,7 @@
 // Run after astro build. All assertions use the files destined for the web server.
 import test from 'node:test';
-import { info } from '../src/marketing.mjs';
+import { info, marketing } from '../src/marketing.mjs';
+import { SITE, assertUniqueReviews } from '../src/config.ts';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 
@@ -393,6 +394,58 @@ for (const { lang, home, route, path } of pages) {
     }
   });
 }
+
+test('Both homepage descriptions limit 24-hour delivery to select documents on working days', () => {
+  for (const [lang, home] of Object.entries(languages)) {
+    const html = load(home);
+    const qualifier = lang === 'ar' ? 'لبعض المستندات في أيام العمل' : 'for select documents on working days';
+    const duration = lang === 'ar' ? '24 ساعة' : '24 hours';
+    const description = meta(html, 'description').toLowerCase();
+    assert.ok(description.includes(duration + ' ' + qualifier), home);
+    assert.equal(description.split(duration).length, 2, home);
+    assert.ok(visible(html).toLowerCase().includes(qualifier), home);
+  }
+});
+
+test('The approved review appears once per language and every rendered review has a distinct ID, text and citation', () => {
+  const featured = SITE.featuredReview;
+  assert.equal(featured.id, 'ziad-mostafa');
+  assert.equal(featured.rating, 5);
+  assertUniqueReviews([featured, ...SITE.reviews]);
+  for (const [lang, home] of Object.entries(languages)) {
+    const html = load(home);
+    const section = one([...html.matchAll(/<section\b[^>]*id="reviews"[^>]*>(.*?)<\/section>/gs)], home)[1];
+    const quotes = [...section.matchAll(/<blockquote\b([^>]*)>(.*?)<\/blockquote>/gs)].map(([, attrs, body]) => {
+      const tag = attributes(attrs);
+      return {id: tag['data-review-id'], url: tag.cite, body: visible(body)};
+    });
+    assertUniqueReviews(quotes);
+    const review = one(quotes.filter(r => r.id === featured.id), home + ' featured review');
+    assert.equal(review.body, featured.body[lang]);
+    assert.equal(review.url, featured.url);
+    assert.equal(visible(html).split(review.body).length, 2, home);
+    assert.equal(visible(html).split(featured.caption[lang]).length, 2, home);
+    assert.ok(visible(section).includes('★'.repeat(featured.rating)));
+  }
+});
+
+test('Reject duplicate review identifiers, Arabic or translated text and equivalent source links', () => {
+  const featured = SITE.featuredReview;
+  const extra = {id:'study-example', body:'Independent example', url:'https://example.org/reviews/2'};
+  const check = overrides => assertUniqueReviews([featured, {...extra, ...overrides}]);
+  assert.doesNotThrow(() => check({}));
+  assert.throws(() => check({id:' ZIAD-MOSTAFA '}), /Duplicate review id/);
+  assert.throws(() => check({body:featured.body.ar.replace(/[«»ُّ]/g,'')}), /Duplicate review text/);
+  assert.throws(() => check({body:featured.body.en.toUpperCase()}), /Duplicate review text/);
+  assert.throws(() => check({url:featured.url + '/?utm_source=share#reviews'}), /Duplicate review URL/);
+  assert.throws(() => assertUniqueReviews([featured, extra, {...extra, id:'trade-example'}]), /Duplicate review URL/);
+});
+
+test('Footer formatting follows the schedule, including minute changes and noon', () => {
+  const hours = {...SITE.hours, opens:'08:30', closes:'12:00'};
+  assert.match(marketing.Footer.hours('ar', hours), /8:30 صباحًا إلى 12 مساءً/);
+  assert.match(marketing.Footer.hours('en', hours), /8:30 am to 12 pm/);
+});
 
 test('All footers use the official office pin, the page locale and the matching directions link', () => {
   for (const { path, lang } of pages) {
