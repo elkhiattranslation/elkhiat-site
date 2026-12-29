@@ -133,7 +133,7 @@ export const marketing = {
       en: "Birth or marriage certificate",
     },
     certificateUnit: {
-      ar: "للوثيقة",
+      ar: "للمستند الواحد",
       en: "per document",
     },
     transcript: {
@@ -141,40 +141,48 @@ export const marketing = {
       en: "Diploma or transcript",
     },
     transcriptUnit: {
-      ar: "للصفحة حسب الجداول",
-      en: "per page, based on tables",
+      ar: "للمستند الواحد (حسب الجداول وعدد الصفحات)",
+      en: "per document (based on tables and page count)",
     },
     contract: {
       ar: "عقد أو توكيل",
       en: "Contract or power of attorney",
     },
     contractUnit: {
-      ar: "للصفحة حسب كثافة النص",
-      en: "per page, based on length",
+      ar: "للمستند الواحد (حسب البنود وعدد الصفحات)",
+      en: "per document (based on clauses and page count)",
     },
     medical: {
       ar: "تقرير طبي",
       en: "Medical report",
     },
     medicalUnit: {
-      ar: "للتقرير حسب التخصص",
-      en: "per report, based on specialty",
+      ar: "للمستند الواحد (حسب التخصص وعدد الصفحات)",
+      en: "per document (based on specialty and page count)",
     },
     financial: {
       ar: "قوائم مالية",
       en: "Financial statements",
     },
     financialUnit: {
-      ar: "للصفحة حسب التنسيق",
-      en: "per page, based on layout",
+      ar: "للمستند الواحد (حسب التنسيق وعدد الصفحات)",
+      en: "per document (based on layout and page count)",
     },
     heading: {
       ar: "أسعار الترجمة ومدة التسليم",
       en: "Pricing and turnaround",
     },
+    rangeLabel: {
+      ar: "نطاق أسعار الترجمة المعتمدة",
+      en: "Certified translation price range",
+    },
+    rangeValue: {
+      ar: "من 150 إلى 350 جنيهًا مصريًا للمستند الواحد",
+      en: "EGP 150 to EGP 350 per document",
+    },
     intro: {
-      ar: "نحدد السعر النهائي بالجنيه المصري وموعد التسليم بعد معاينة المستند، حسب اللغة وعدد الصفحات ومتطلبات التصديق. تُحسب مدة الترجمة من تأكيد الطلب في أيام العمل الرسمية. اسألنا عن العروض المتاحة.",
-      en: "We confirm the price in Egyptian pounds and turnaround after reviewing your file, language pair, page count and attestation requirements. Turnaround starts when you confirm the order and is measured in working days. Ask about current offers.",
+      ar: "تتراوح أسعار الترجمة المعتمدة من 150 إلى 350 جنيهًا مصريًا للمستند الواحد، ويُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.",
+      en: "Certified translation prices range from EGP 150 to EGP 350 per document. The final price is confirmed after reviewing the document, depending on the required language, number of pages, content and certification requirements.",
     },
     caption: {
       ar: "مؤشرات تسعير الترجمة ومدتها",

@@ -15,7 +15,7 @@ const map='https://www.google.com/maps?q='+SITE.latitude+','+SITE.longitude+'&z=
   <div class="contact-grid">
     <div>
       <div class="contact-heading"><div><h2>{labels.heading[lang]}</h2>
-      <address><MapPin/>{SITE.city[lang]}{t('، ',', ')}{SITE.region[lang]}{t('، مصر',' Governorate, Egypt')}<br/>{SITE.street[lang]}</address>
+      <address><MapPin/>{SITE.city[lang]}{t('، ',', ')}{SITE.region[lang]}{t('، مصر',' Governorate, Egypt')}<br/>{SITE.street[lang]}{t(' — الرمز البريدي ', ', Postal Code ')}<bdi dir="ltr">{SITE.postalCode}</bdi></address>
       <p><Clock/>{labels.hours[lang]}</p>
       </div><Photo name="contact"/></div>
       <h3><Phone/>{t('اتصل بنا على أحد الأرقام الستة','Call any of our six numbers')}</h3>

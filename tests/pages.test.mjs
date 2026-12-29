@@ -275,10 +275,14 @@ for (const { lang, home, route, path } of pages) {
       assert.equal(node.email, email);
     }
     assert.equal(org.address.addressCountry, 'EG');
+    assert.equal(org.address.postalCode, '34621');
+    assert.equal(org.priceRange, '150-350 EGP');
+    assert.equal('priceRange' in org.address, false);
     const address = visible(one([...html.matchAll(/<address\b[^>]*>(.*?)<\/address>/gs)], 'office address')[1]);
-    for (const part of ['streetAddress', 'addressLocality', 'addressRegion']) {
+    for (const part of ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode']) {
       assert.ok(org.address[part] && address.includes(org.address[part]));
     }
+    assert.doesNotMatch(html, /@outlook\./i);
     const page = one(nodes('WebPage'), 'page schema');
     assert.equal(page.url, canonical);
     assert.equal(page.inLanguage, lang);
@@ -294,6 +298,17 @@ for (const { lang, home, route, path } of pages) {
         assert.ok(visible(html).includes(part.name));
       });
     } else {
+      const pricingSection=one([...html.matchAll(/<section\b[^>]*id="pricing"[^>]*>(.*?)<\/section>/gs)],'pricing section')[1];
+      const pricingText=visible(pricingSection);
+      if (lang === 'ar') {
+        assert.ok(pricingText.includes('تتراوح أسعار الترجمة المعتمدة من 150 إلى 350 جنيهًا مصريًا للمستند الواحد، ويُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.'));
+        assert.ok(pricingText.includes('للمستند الواحد'));
+        assert.doesNotMatch(pricingText, /للصفحة/);
+      } else {
+        assert.ok(pricingText.includes('Certified translation prices range from EGP 150 to EGP 350 per document. The final price is confirmed after reviewing the document, depending on the required language, number of pages, content and certification requirements.'));
+        assert.ok(pricingText.includes('per document'));
+        assert.doesNotMatch(pricingText, /per page/i);
+      }
       const priceList=one([...html.matchAll(/<table\b[^>]*>(.*?)<\/table>/gs)],'price table')[1];
       for (const slug of services) assert.ok(tags(priceList,'a').some(a=>a.href===home+'quote/?service='+slug));
       const video=one(nodes('VideoObject'),'homepage video schema');
@@ -400,4 +415,25 @@ test('robots and sitemap index expose all and only the bilingual page URLs', () 
     }
   }
   assert.deepEqual(found.sort(), pages.map(p => site + p.path).sort());
+});
+
+test('Postal code 34621, priceRange 150-350 EGP, per-document pricing and Gmail are consistent across all 24 pages', () => {
+  for (const { lang, path } of pages) {
+    const html = load(path);
+    const scripts = Array.from(html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs))
+      .filter(m => attributes(m[1]).type === 'application/ld+json').map(m => JSON.parse(m[2]));
+    const graph = scripts.flatMap(s => s['@graph'] ?? [s]);
+    const office = one(graph.filter(n => n['@type'] === 'LocalBusiness'), path + ' LocalBusiness');
+    assert.equal(office.priceRange, '150-350 EGP');
+    assert.equal(office.address.postalCode, '34621');
+    assert.equal(office.email, email);
+    assert.equal(office.contactPoint.email, email);
+    assert.ok(html.includes('mailto:' + email), path + ' mailto');
+    const footer = one([...html.matchAll(/<footer\b[^>]*>(.*?)<\/footer>/gs)], path + ' footer')[1];
+    assert.ok(visible(footer).includes('34621'), path + ' footer postal code');
+    if (path === '/' || path === '/en/') {
+      const pricing = visible(one([...html.matchAll(/<section\b[^>]*id="pricing"[^>]*>(.*?)<\/section>/gs)], path + ' pricing')[1]);
+      assert.ok(pricing.includes(lang === 'ar' ? 'من 150 إلى 350 جنيهًا مصريًا للمستند الواحد' : 'EGP 150 to EGP 350 per document'));
+    }
+  }
 });
