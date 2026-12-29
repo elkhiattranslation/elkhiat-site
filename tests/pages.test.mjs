@@ -9,7 +9,7 @@ const read = path => readFileSync(new URL(path.replace(/^\//, ''), dist), 'utf8'
 const site = 'https://elkhiattranslation.com';
 const officeLines = ['01200014211', '01211101499', '01203999044', '01010058050', '01093367089', '01101167089'];
 const internationalLines = officeLines.map(n => '+20' + n.slice(1));
-const phone = '+201200014211';
+const phone = '+201010058050';
 const chat = '+201010058050';
 const email = 'elkhiattranslation@gmail.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
