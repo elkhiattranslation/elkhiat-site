@@ -1,5 +1,5 @@
 ---
-import {businessDescription} from '../marketing.mjs';
+import {businessDescription,film} from '../marketing.mjs';
 import '../styles/site.css';
 import thumbnail from '../elkhiat-share.png';
 import Header from '../components/Header.astro';
@@ -40,12 +40,12 @@ const schema={'@context':'https://schema.org','@graph':[
   ...serviceNodes,
   ...(!page||page==='video'?[{
     '@type':'VideoObject','@id':canonical+'#film',
-    name:t('فيديو الخياط للترجمة المعتمدة في 90 ثانية','Elkhiat Certified Translation in 90 seconds'),
-    description:t('شاهد كيف نراجع الأسماء في أوراق السفر، والدرجات في الشهادات، والتفاصيل الدقيقة في عقود الشركات من أول كلمة حتى الختم.','See how we check names on travel documents, grades on transcripts and the finer details in business contracts from the first word to the final stamp.'),
-    thumbnailUrl:root+'/assets/video-poster.webp',
-    contentUrl:root+'/assets/promo-video.mp4',
-    uploadDate:'2026-12-27T20:53:50+02:00',
-    duration:'PT1M30S',
+    name:film.name[lang],
+    description:film.description[lang],
+    thumbnailUrl:root+film.poster,
+    contentUrl:root+film.source,
+    uploadDate:film.uploadDate,
+    duration:`PT${Math.floor(film.durationSeconds/60)}M${film.durationSeconds%60}S`,
     inLanguage:'ar',
     publisher:{'@id':id}
   }]:[]),

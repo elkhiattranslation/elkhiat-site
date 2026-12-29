@@ -578,7 +578,7 @@ export const services = [
     ar: {
       label: 'الترجمة الطبية',
       title: 'ترجمة نتائج التحاليل الطبية والتقارير والأشعة في مصر | الخياط',
-      description: 'ترجمة معتمدة لنتائج التحاليل الطبية وتقارير الأشعة والمستشفيات أونلاين خلال 24 ساعة في أيام العمل. نراجع أسماء الفحوص والقيم ووحدات القياس بدقة.',
+      description: 'ترجمة معتمدة لنتائج التحاليل الطبية وتقارير المستشفيات والأشعة. ننجز أغلب نتائج التحاليل وتقارير الأشعة القصيرة خلال 24 ساعة في أيام العمل.',
       heading: 'ترجمة نتائج التحاليل الطبية والتقارير والأشعة',
       summary: 'تقارير المستشفيات ونتائج التحاليل الطبية وتقارير الأشعة وشهادات التطعيم للسفر والعلاج بالخارج.',
       intro: 'سواء كنت تقدّم نتائج التحاليل الطبية لطبيب أو سفارة أو مستشفى بالخارج، نترجم التحاليل والتقارير الطبية مع مراجعة أسماء الفحوص والأدوية والتواريخ، والحفاظ الدقيق على القيم ووحدات القياس والمدى المرجعي الوارد في كل تحليل.',
@@ -613,7 +613,7 @@ export const services = [
     en: {
       label: 'Medical translation',
       title: 'Certified Medical Lab Results & Report Translation in Egypt | Elkhiat',
-      description: 'Certified translation of medical lab results, hospital reports and radiology findings online within 24 hours on working days. Test names, values and units checked.',
+      description: 'Certified translation of lab results and medical reports in Egypt. Most lab results and short radiology reports are ready within 24 hours on working days.',
       heading: 'Medical translation for lab results, hospital and radiology reports',
       summary: 'Hospital records, medical lab results, radiology reports and vaccination certificates for travel and care abroad.',
       intro: 'Whether you are sharing lab results with a specialist, embassy or hospital abroad, we check test names, medication names and dates, keeping every value alongside the units and reference range printed on your original report.',
@@ -768,8 +768,8 @@ export const guide = {
     ],
   },
   en: {
-    title: 'Document Legalisation and Translation in Egypt | Elkhiat',
-    description: 'Find an attestation office in Egypt, check which translators your recipient accepts and decide whether to translate before or after legalisation.',
+    title: 'Egyptian Foreign Ministry Attestation and Translation | Elkhiat',
+    description: 'Learn how Egyptian Ministry of Foreign Affairs attestation differs from certified translation and when to translate your documents for the receiving authority.',
     heading: 'How to prepare Egyptian documents for use abroad',
     intro: 'A university reviewing a transcript may have different requirements from an embassy processing a birth certificate. Use these questions to work out which steps apply to your document and in what order.',
     steps: [
@@ -966,4 +966,14 @@ export const languages=[
 export const businessDescription = {
   ar: "يقدّم مكتب الخياط خدمات الترجمة المعتمدة للأفراد والشركات في جميع محافظات مصر والعالم العربي.",
   en: "Elkhiat provides certified translations for individuals and businesses across Egypt and the Arab world.",
+};
+
+// The watch page and video sitemap describe the same Arabic film in each locale.
+export const film = {
+  durationSeconds: 90,
+  uploadDate: '2026-12-27T20:53:50+02:00',
+  poster: '/assets/video-poster.webp',
+  source: '/assets/promo-video.mp4',
+  name: {ar: 'فيديو الخياط للترجمة المعتمدة في 90 ثانية', en: info.video.en.heading},
+  description: {ar: info.video.ar.intro, en: info.video.en.intro}
 };

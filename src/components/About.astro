@@ -26,6 +26,7 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
    <nav class="jumps" aria-label={d.label}>
     {ids.map((id,i)=><a href={'#'+id}><b dir="ltr">0{i+1}</b>{d.jump[i]}<ChevronDown aria-hidden="true" size={17}/></a>)}
     {embedded&&<a class="standalone" href={path(lang,'about')}>{d.standalone}<Arrow aria-hidden="true" size={18}/></a>}
+    {!embedded&&<a class="standalone" href={path(lang,'video')}>{lang==='ar'?'شاهد فيديو المكتب واقرأ النص الكامل':'Watch our film and read the transcript'}<Arrow aria-hidden="true" size={18}/></a>}
    </nav>
   </div>
  </div>

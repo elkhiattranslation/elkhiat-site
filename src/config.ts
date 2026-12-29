@@ -1,6 +1,6 @@
 import {pricing} from './marketing.mjs';
 export type Lang = 'ar' | 'en';
-// Keep the six telephone lines in the requested order. WhatsApp has its own destination.
+// The footer's display order is independent of the Google Business Profile number.
 const lines = [
   '01200014211', '01211101499', '01203999044',
   '01010058050', '01093367089', '01101167089'
@@ -9,7 +9,7 @@ const lines = [
   return { phone, international, tel: 'tel:' + international };
 });
 const primary = lines.find(line => line.phone === '01010058050')!;
-const chat = lines.find(line => line.phone === '01010058050')!;
+const chat = primary;
 export const SITE = {
   name: { ar: 'الخياط للترجمة المعتمدة', en: 'Elkhiat Certified Translation' },
   url: 'https://elkhiattranslation.com',
@@ -24,6 +24,7 @@ export const SITE = {
   priceCurrency: 'EGP',
   priceRange: '150-350 EGP',
   maps: 'https://maps.app.goo.gl/drFTwguk5m9Fayob9',
+  mapFeatureId: '0x14f9e1a6521c9017:0x2f3245222a01171d',
   latitude: 31.3551628, longitude: 31.6868686,
   social: ['https://www.facebook.com/Translation.Eg/', 'https://www.instagram.com/elkhiattranslation', 'https://x.com/elkhiat_tl'],
   registration: '', taxId: '',
@@ -32,6 +33,14 @@ export const SITE = {
   // Confirmed starting prices in EGP. Leave an amount or turnaround empty until agreed.
   pricing: pricing as Record<string,{egp:number|null, ar:string, en:string}>,
 };
+// Keep the Maps share embed intact, including both locale markers and the listing ID.
+export function officeMap(lang: Lang) {
+  const locale = `!1s${lang}!2seg`;
+  return 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d852.875'
+    + `!2d${SITE.longitude}!3d${SITE.latitude}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2`
+    + `!1s${encodeURIComponent(SITE.mapFeatureId)}!2z2KfZhNiu2YrYp9i3INmE2YTYqtix2KzZhdipINin2YTZhdi52KrZhdiv2Kk`
+    + `!5e0!3m2${locale}!4v1700000000000!5m2${locale}`;
+}
 export function whatsapp(lang: Lang, service?: string) {
   const message = lang==='ar'
     ? (service ? 'مرحباً، أرغب في طلب خدمة: ' + service + '. ما التكلفة وموعد التسليم؟' : 'مرحباً، أريد معرفة تكلفة ترجمة مستند وموعد التسليم.')

@@ -1,5 +1,6 @@
 
 import sitemap from '@astrojs/sitemap';
+import { film } from './src/marketing.mjs';
 export default ({
   site: 'https://elkhiattranslation.com',
   trailingSlash: 'always',
@@ -7,6 +8,17 @@ export default ({
     serialize(item) {
       const page = item.url.replace(/^https:\/\/elkhiattranslation\.com\/(?:en\/)?/, '');
       const root = 'https://elkhiattranslation.com/';
+      if (page === 'video/') {
+        const lang = item.url === root + 'en/video/' ? 'en' : 'ar';
+        item.video = [{
+          thumbnail_loc: new URL(film.poster, root).href,
+          content_loc: new URL(film.source, root).href,
+          title: film.name[lang],
+          description: film.description[lang],
+          duration: film.durationSeconds,
+          publication_date: film.uploadDate
+        }];
+      }
       item.links = [{lang:'ar',url:root+page},{lang:'en',url:root+'en/'+page},{lang:'x-default',url:root+page}];
       return item;
     }
