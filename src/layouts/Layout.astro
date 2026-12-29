@@ -11,6 +11,7 @@ const t=copy(lang);
 const root=SITE.url, home=root+path(lang), canonical=root+path(lang,page);
 const brand=SITE.name[lang], ogImage=new URL(thumbnail.src,root).href;
 const id=root+'/#office';
+const {dayOfWeek,opens,closes}=SITE.hours;
 const areaServed=[{'@type':'Country',name:t('مصر','Egypt')},{'@type':'Place',name:t('العالم العربي','Arab world')}];
 const org = {
   '@type':'LocalBusiness','@id':id,name:SITE.name.ar,alternateName:SITE.name.en,
@@ -20,7 +21,7 @@ const org = {
   description:businessDescription[lang],
   address:{'@type':'PostalAddress',streetAddress:SITE.street[lang],addressLocality:SITE.city[lang],addressRegion:SITE.region[lang],postalCode:SITE.postalCode,addressCountry:'EG'},
   geo:{'@type':'GeoCoordinates',latitude:SITE.latitude,longitude:SITE.longitude},areaServed,
-  openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek:['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday'],opens:'09:00',closes:'20:00'}],
+  openingHoursSpecification:[{'@type':'OpeningHoursSpecification',dayOfWeek,opens,closes}],
   contactPoint:{'@type':'ContactPoint',telephone:SITE.international,email:SITE.email,contactType:'customer service',availableLanguage:['Arabic','English']},
   ...(SITE.taxId?{taxID:SITE.taxId}:{})
 };
