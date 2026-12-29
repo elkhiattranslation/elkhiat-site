@@ -16,7 +16,7 @@ const map=officeMap(lang);
     <div>
       <div class="contact-heading"><div><h2>{labels.heading[lang]}</h2>
       <address><MapPin/>{SITE.city[lang]}{t('، ',', ')}{SITE.region[lang]}{t('، مصر',' Governorate, Egypt')}<br/>{SITE.street[lang]}{t(' — الرمز البريدي ', ', Postal Code ')}<bdi dir="ltr">{SITE.postalCode}</bdi></address>
-      <p><Clock/>{labels.hours[lang]}</p>
+      <p><Clock/>{labels.hours(lang, SITE.hours)}</p>
       </div><Photo name="contact"/></div>
       <h3><Phone/>{t('اتصل بنا على أحد الأرقام الستة','Call any of our six numbers')}</h3>
       <ul class="phone-lines">
