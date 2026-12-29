@@ -181,8 +181,8 @@ export const marketing = {
       en: "EGP 150 to EGP 350 per document",
     },
     intro: {
-      ar: "تتراوح أسعار الترجمة المعتمدة من 150 إلى 350 جنيهًا مصريًا للمستند الواحد، ويُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.",
-      en: "Certified translation prices range from EGP 150 to EGP 350 per document. The final price is confirmed after reviewing the document, depending on the required language, number of pages, content and certification requirements.",
+      ar: "يُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.",
+      en: "The final price is confirmed after reviewing the document, depending on the required language, number of pages, content and certification requirements.",
     },
     caption: {
       ar: "مؤشرات تسعير الترجمة ومدتها",
