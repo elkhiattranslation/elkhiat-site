@@ -8,7 +8,7 @@ const lines = [
   const international = '+20' + phone.slice(1);
   return { phone, international, tel: 'tel:' + international };
 });
-const [primary] = lines;
+const primary = lines.find(line => line.phone === '01010058050')!;
 const chat = lines.find(line => line.phone === '01010058050')!;
 export const SITE = {
   name: { ar: 'الخياط للترجمة المعتمدة', en: 'Elkhiat Certified Translation' },
