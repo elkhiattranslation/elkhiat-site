@@ -577,11 +577,11 @@ export const services = [
     slug: 'medical',
     ar: {
       label: 'الترجمة الطبية',
-      title: 'ترجمة تقارير طبية وتحاليل في مصر | الخياط',
-      description: 'اطلب ترجمة تقرير طبي أو نتائج تحاليل وأشعة للمستشفى أو جهة العلاج بالخارج. يراجع فريق الخياط أسماء الفحوص والقيم ووحدات القياس.',
-      heading: 'ترجمة التقارير الطبية والتحاليل والأشعة',
-      summary: 'تقارير المستشفيات ونتائج التحاليل وتقارير الأشعة وشهادات التطعيم للعلاج بالخارج.',
-      intro: 'عند إرسال ملفك إلى مستشفى خارج مصر، نترجم تقاريرك مع مراجعة أسماء الفحوص والأدوية والتواريخ. ونحافظ على ترتيب النتائج ووحدات القياس والمدى المرجعي الوارد في كل تحليل.',
+      title: 'ترجمة نتائج التحاليل الطبية والتقارير والأشعة في مصر | الخياط',
+      description: 'ترجمة معتمدة لنتائج التحاليل الطبية وتقارير الأشعة والمستشفيات أونلاين خلال 24 ساعة في أيام العمل. نراجع أسماء الفحوص والقيم ووحدات القياس بدقة.',
+      heading: 'ترجمة نتائج التحاليل الطبية والتقارير والأشعة',
+      summary: 'تقارير المستشفيات ونتائج التحاليل الطبية وتقارير الأشعة وشهادات التطعيم للسفر والعلاج بالخارج.',
+      intro: 'سواء كنت تقدّم نتائج التحاليل الطبية لطبيب أو سفارة أو مستشفى بالخارج، نترجم التحاليل والتقارير الطبية مع مراجعة أسماء الفحوص والأدوية والتواريخ، والحفاظ الدقيق على القيم ووحدات القياس والمدى المرجعي الوارد في كل تحليل.',
       examples: [
         'تقارير المستشفى وملخصات الخروج',
         'نتائج التحاليل المعملية',
@@ -604,15 +604,19 @@ export const services = [
           q: 'هل تشرح الترجمة نتيجة التحليل؟',
           a: 'نترجم نص التقرير والقيم والملاحظات كما كتبها المختبر. تفسير النتائج وتحديد العلاج من اختصاص الطبيب المعالج.',
         },
+        {
+          q: 'كم تستغرق ترجمة نتائج التحاليل الطبية؟',
+          a: 'تُنجز أغلب نتائج التحاليل المعملية وتقارير الأشعة القصيرة خلال 24 ساعة في أيام العمل، وتُسلّم نسخة PDF واضحة أو نسخة ورقية مختومة حسب طلبك.',
+        },
       ],
     },
     en: {
       label: 'Medical translation',
-      title: 'Medical Report Translation in Egypt | Elkhiat',
-      description: 'Request a quote from Elkhiat for medical report translation. We check test names, values and units in lab and radiology reports.',
-      heading: 'Medical translation for hospital, lab and radiology reports',
-      summary: 'Hospital records, lab results, radiology reports and vaccination certificates for care abroad.',
-      intro: 'Sending records to a hospital abroad? We check test names, medication names and dates. We keep each result alongside the units and reference range printed on your original report.',
+      title: 'Certified Medical Lab Results & Report Translation in Egypt | Elkhiat',
+      description: 'Certified translation of medical lab results, hospital reports and radiology findings online within 24 hours on working days. Test names, values and units checked.',
+      heading: 'Medical translation for lab results, hospital and radiology reports',
+      summary: 'Hospital records, medical lab results, radiology reports and vaccination certificates for travel and care abroad.',
+      intro: 'Whether you are sharing lab results with a specialist, embassy or hospital abroad, we check test names, medication names and dates, keeping every value alongside the units and reference range printed on your original report.',
       examples: [
         'Hospital reports and discharge summaries',
         'Laboratory results',
@@ -634,6 +638,10 @@ export const services = [
         {
           q: 'Does the translation explain my test results?',
           a: 'We translate the report, values and comments as recorded by the laboratory. Your treating clinician can interpret the results and explain treatment options.',
+        },
+        {
+          q: 'How long does it take to translate medical lab results?',
+          a: 'Most laboratory results and short radiology reports are completed within 24 hours on working days, delivered as a clear PDF or a stamped paper copy.',
         },
       ],
     },
@@ -713,8 +721,8 @@ const legalisation = 'https://www.netherlandsworldwide.nl/legalisation/what-is-l
 
 export const guide = {
   ar: {
-    title: 'دليل توثيق الأوراق وترجمتها في مصر | الخياط',
-    description: 'هل تترجم أوراقك قبل تصديق الخارجية المصرية أم بعده؟ تعرّف على كيفية اختيار مكتب التصديقات، وما تسأل عنه الجهة المستلمة قبل طلب الترجمة.',
+    title: 'دليل توثيق الخارجية المصرية وترجمة الأوراق المعتمدة | الخياط',
+    description: 'دليل عملي لمكاتب توثيق وتصديق وزارة الخارجية المصرية وعلاقتها بالترجمة المعتمدة: هل تترجم قبل التصديق أم بعده؟ وكيف تجهّز مستنداتك للسفارات.',
     heading: 'كيف تجهّز أوراقك للتصديق والترجمة في مصر؟',
     intro: 'إذا كنت تقدّم شهادة ميلاد لسفارة أو كشف درجات لجامعة بالخارج، فابدأ بشروط الجهة التي ستستلم أوراقك. استخدم هذا الدليل لتحديد الخطوات التي تنطبق على مستندك وترتيبها.',
     steps: [
@@ -749,6 +757,10 @@ export const guide = {
       {
         q: 'هل أترجم المستند قبل تصديق الخارجية أم بعده؟',
         a: 'يتوقف الترتيب على الجهة المستلمة. إذا طلبت ترجمة ختم الخارجية، فجهّز الأصل المصدّق أولًا. وإذا طلبت تصديق الترجمة نفسها، فتأكد قبل طلبها من المترجم المقبول وكيفية اعتماد توقيعه.',
+      },
+      {
+        q: 'هل يقوم مكتب الترجمة بتوثيق الأوراق في وزارة الخارجية؟',
+        a: 'توثيق وتصديق الأختام يتم مباشرة عبر مكاتب تصديقات وزارة الخارجية المصرية بالمحافظات، بينما يختص مكتب الخياط بإعداد الترجمة المعتمدة والمختومة وإرشادك لترتيب خطوات التصديق والترجمة المطلوب لجهتك.',
       },
     ],
     sources: [
@@ -792,6 +804,10 @@ export const guide = {
       {
         q: 'Should I translate my document before or after attestation?',
         a: 'Follow the recipient’s instructions. If they need the ministry stamp translated, have the original attested first. If they require attestation of the translation itself, check which translators they accept and how the signature must be authenticated before ordering.',
+      },
+      {
+        q: 'Does the translation office handle Ministry of Foreign Affairs attestation?',
+        a: 'Official attestation is issued directly by Egyptian Ministry of Foreign Affairs ratification offices across the governorates. Elkhiat provides the certified stamped translation and guides you on the right order of attestation and translation for your recipient.',
       },
     ],
     sources: [
