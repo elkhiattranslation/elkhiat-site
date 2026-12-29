@@ -394,6 +394,97 @@ for (const { lang, home, route, path } of pages) {
   });
 }
 
+test('All footers use the official office pin, the page locale and the matching directions link', () => {
+  for (const { path, lang } of pages) {
+    const footer = one([...load(path).matchAll(/<footer\b[^>]*>(.*?)<\/footer>/gs)], path)[1];
+    const frame = one(tags(footer, 'iframe'), path + ' map');
+    const map = new URL(frame.src);
+    assert.equal(map.origin + map.pathname, 'https://www.google.com/maps/embed', path);
+    const pb = map.searchParams.get('pb') ?? '';
+    assert.ok(pb.includes('!1s0x14f9e1a6521c9017:0x2f3245222a01171d!'), path);
+    assert.ok(pb.includes('!2d31.6868686!3d31.3551628!'), path);
+    assert.deepEqual([...pb.matchAll(/!1s([a-z]+)!2seg/g)].map(m => m[1]), [lang,lang], path);
+    assert.equal(frame.loading, 'lazy', path);
+    assert.equal(frame.title, lang === 'ar' ? 'موقع مكتب الخياط على الخريطة' : 'Map of the Elkhiat office', path);
+    one(tags(footer, 'a').filter(a => a.href === 'https://maps.app.goo.gl/drFTwguk5m9Fayob9'), path + ' map link');
+  }
+});
+
+test('Visible office hours match the six working days, 09:00–20:00, and Friday closure', () => {
+  for (const { path, lang } of pages) {
+    const html = load(path);
+    const footer = one([...html.matchAll(/<footer\b[^>]*>(.*?)<\/footer>/gs)], path)[1];
+    const hours = lang === 'ar'
+      ? 'السبت إلى الخميس، من 9 صباحًا إلى 8 مساءً (الإجازة يوم الجمعة)'
+      : 'Saturday to Thursday, 9 am to 8 pm (Closed Friday)';
+    assert.ok(visible(footer).includes(hours), path);
+    const office = one(schemaNodes(html, 'LocalBusiness'), path + ' office');
+    assert.equal(office.hasMap, 'https://maps.app.goo.gl/drFTwguk5m9Fayob9', path);
+    assert.deepEqual(office.geo, {'@type':'GeoCoordinates', latitude:31.3551628, longitude:31.6868686}, path);
+    const schedule = one(office.openingHoursSpecification, path + ' hours');
+    assert.equal(schedule['@type'], 'OpeningHoursSpecification');
+    assert.deepEqual([...schedule.dayOfWeek].sort(), ['Monday','Saturday','Sunday','Thursday','Tuesday','Wednesday'], path);
+    assert.equal(schedule.opens, '09:00', path);
+    assert.equal(schedule.closes, '20:00', path);
+  }
+});
+
+function schemaNodes(html, type) {
+  return [...html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs)]
+    .filter(m => attributes(m[1]).type === 'application/ld+json')
+    .flatMap(m => { const data = JSON.parse(m[2]); return data['@graph'] ?? [data]; })
+    .filter(n => n['@type'] === type);
+}
+
+test('Each watch page is linked from its homepage and office overview in the same language', () => {
+  for (const home of Object.values(languages)) {
+    for (const path of [home, home + 'about/']) {
+      const main = one([...load(path).matchAll(/<main\b[^>]*>(.*?)<\/main>/gs)], path)[1];
+      const watch = one([...main.matchAll(/<a\b([^>]*)>(.*?)<\/a>/gs)].filter(m =>
+        attributes(m[1]).href === home + 'video/'), path + ' watch page link');
+      assert.match(visible(watch[2]), home === '/' ? /فيديو/ : /watch/i);
+    }
+  }
+});
+
+test('Only watch pages expose sitemap video entries matching the localized player and schema', () => {
+  const xml = read('sitemap-0.xml');
+  assert.ok(xml.includes('xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"'));
+  const found = [];
+  for (const [,entry] of xml.matchAll(/<url\b[^>]*>(.*?)<\/url>/gs)) {
+    const loc = one([...entry.matchAll(/<loc>(.*?)<\/loc>/g)], 'loc')[1];
+    const {pathname} = new URL(loc);
+    const videos = [...entry.matchAll(/<video:video>(.*?)<\/video:video>/gs)];
+    if (!videos.length) continue;
+    found.push(pathname);
+    const fields = one(videos, pathname + ' video')[1];
+    const values = [...fields.matchAll(/<video:(\w+)>(.*?)<\/video:\1>/gs)];
+    const field = key => decode(one(values.filter(m => m[1] === key), key)[2]);
+    const html = load(pathname);
+    const video = one(schemaNodes(html, 'VideoObject'), pathname);
+    assert.equal(field('title'), video.name);
+    assert.equal(field('description'), video.description);
+    assert.equal(field('content_loc'), video.contentUrl);
+    assert.equal(field('thumbnail_loc'), video.thumbnailUrl);
+    assert.equal(field('publication_date'), video.uploadDate);
+    assert.equal(field('duration'), '90');
+    assert.equal(site + one(tags(html, 'video'), 'player').poster, video.thumbnailUrl);
+    for (const url of [video.thumbnailUrl, video.contentUrl]) {
+      assert.ok(statSync(new URL(new URL(url).pathname.slice(1), dist)).size > 0);
+    }
+  }
+  assert.deepEqual(found.sort(), ['/en/video/', '/video/']);
+});
+
+test('Medical turnaround is qualified and the new questions remain visible in both languages', () => {
+  for (const [lang,home] of Object.entries(languages)) {
+    const medical = load(home + 'services/medical/');
+    assert.match(meta(medical, 'description'), lang === 'ar' ? /أغلب.*24 ساعة في أيام العمل/ : /Most.*24 hours on working days/);
+    assert.ok(visible(medical).includes(lang === 'ar' ? 'كم تستغرق ترجمة نتائج التحاليل الطبية؟' : 'How long does it take to translate medical lab results?'));
+    assert.ok(visible(load(home + 'guide/')).includes(lang === 'ar' ? 'هل يقوم مكتب الترجمة بتوثيق الأوراق في وزارة الخارجية؟' : 'Does the translation office handle Ministry of Foreign Affairs attestation?'));
+  }
+});
+
 test('robots and sitemap index expose all and only the bilingual page URLs', () => {
   const robots = read('robots.txt');
   assert.match(robots, /^User-agent:\s*\*\s*$/im);
