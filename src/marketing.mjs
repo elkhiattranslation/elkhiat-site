@@ -11,8 +11,8 @@ export const marketing = {
       en: "Certified Translation Services Across Egypt | Elkhiat",
     },
     description: {
-      ar: "ترجمة معتمدة للسفارات والشركات في جميع محافظات مصر. نُنجز ترجمتك خلال 24 ساعة في أيام العمل الرسمية، ونراجعها حرفًا بحرف قبل الختم. اطلب عرض سعر.",
-      en: "Certified translation for embassies and businesses across Egypt. Your translation is ready within 24 hours on working days. We check every detail before stamping.",
+      ar: "ترجمة معتمدة للسفارات والشركات في جميع محافظات مصر. تتوفر الترجمة خلال 24 ساعة لبعض المستندات في أيام العمل. نراجع كل مستند قبل الختم. اطلب عرض سعر.",
+      en: "Certified translation for embassies and businesses across Egypt. Translation is available within 24 hours for select documents on working days.",
     },
     time: {
       ar: "مكتب ترجمة معتمد",
@@ -318,9 +318,22 @@ export const marketing = {
       ar: "تواصل مع الخياط من أي محافظة في مصر",
       en: "Contact Elkhiat from anywhere in Egypt",
     },
-    hours: {
-      ar: "السبت إلى الخميس، من 9 صباحًا إلى 8 مساءً (الإجازة يوم الجمعة)",
-      en: "Saturday to Thursday, 9 am to 8 pm (Closed Friday)",
+    hours(lang, {dayOfWeek, closedDay, opens, closes}) {
+      const arabic = {
+        Saturday: 'السبت', Sunday: 'الأحد', Monday: 'الإثنين', Tuesday: 'الثلاثاء',
+        Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة'
+      };
+      const day = name => lang === 'ar' ? arabic[name] : name;
+      const time = value => {
+        const [hour, minutes] = value.split(':');
+        const period = lang === 'ar' ? ['صباحًا', 'مساءً'] : ['am', 'pm'];
+        return (Number(hour) % 12 || 12) + (minutes === '00' ? '' : ':' + minutes)
+          + ' ' + period[Number(hour) < 12 ? 0 : 1];
+      };
+      const first = day(dayOfWeek[0]), last = day(dayOfWeek.at(-1));
+      return lang === 'ar'
+        ? `${first} إلى ${last}، من ${time(opens)} إلى ${time(closes)} (الإجازة يوم ${day(closedDay)})`
+        : `${first} to ${last}, ${time(opens)} to ${time(closes)} (Closed ${day(closedDay)})`;
     },
     business: {
       ar: "لطلبات الشركات والمؤسسات",
