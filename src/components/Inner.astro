@@ -18,7 +18,7 @@ const t=copy(lang);
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 const home=path(lang);
 const isQuote=page==='quote';
-const crumbLabel=data.label?data.label:service?data.label:({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang],video:labels.video[lang]})[page];
+const crumbLabel=data.label??({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang],video:labels.video[lang]})[page];
 const breadcrumbs=[
  {label:labels.home[lang],href:home},
  ...(service?[{label:labels.services[lang],href:home+'#services'}]:[]),
@@ -64,7 +64,7 @@ const breadcrumbs=[
    <div><p>{estimate[lang]}</p><p>{delivery[lang]}</p></div>
    <a class="link" href={path(lang,'guide')}>{labels.guideLink[lang]}<Arrow size={18}/></a>
    <a class="link" href={path(lang,'languages')}>{labels.languagesLink[lang]}<Arrow size={18}/></a>
-   {['academic','financial'].includes(service.slug)&&<a class="link" href={path(lang,'new-damietta')}>{t('الطلاب والشركات في دمياط الجديدة','New Damietta students and businesses')}</a>}
+   {['academic','financial'].includes(service.slug)&&<a class="link" href={path(lang,'new-damietta')}>{t('الطلاب والشركات في دمياط الجديدة','New Damietta students and businesses')}<Arrow size={18}/></a>}
    <a class="link" href={home+'#pricing'}>{labels.pricing[lang]}<Arrow size={18}/></a>
   </div></div>
  </>}
