@@ -1,6 +1,6 @@
 ---
 import { BadgeCheck, Landmark, Scale, GraduationCap, Plane, LockKeyhole, Play, ArrowLeft, ArrowRight, ChevronDown } from '@lucide/astro';
-import { info, marketing, services } from '../marketing.mjs';
+import { film, info, marketing, services } from '../marketing.mjs';
 import { copy, homeFAQs, path, whatsapp } from '../config';
 import Layout from '../layouts/Layout.astro';
 import About from './About.astro';
@@ -10,6 +10,8 @@ import Faq from './Faq.astro';
 import Evidence from './Evidence.astro';
 import WhatsApp from './WhatsApp.astro';
 const {lang}=Astro.props;
+const seconds=film.durationSeconds;
+const runtime=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 const t=copy(lang), labels=marketing.Home;
 const title=labels.title[lang], description=labels.description[lang], faq=homeFAQs[lang];
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
@@ -33,16 +35,16 @@ const milestones=[
   </div>
   <div class="wrap hero-grid">
    <div class="headline">
-    <a class="location" href="#embassies"><BadgeCheck size={20} aria-hidden="true"/>{t('معتمد لدى 22 سفارة','Recognised by 22 embassies')}</a>
+    <a class="location" href="#embassies"><BadgeCheck size={20} aria-hidden="true"/>{t('متطلبات التقديم للسفارات','Embassy requirements')}</a>
     <h1>{labels.heading[lang]}{' '}<span>{labels.audience[lang]}</span></h1>
     <p>{labels.intro[lang]}</p>
     <Actions {lang}/>
     <small><LockKeyhole size={16} aria-hidden="true"/>{labels.assurance[lang]}</small>
    </div>
-   <a class="watch" href="#film"><Play size={16} fill="currentColor" aria-hidden="true"/>{t('شاهد الفيديو','Watch the film')} <bdi dir="ltr">1:30</bdi><ChevronDown size={16} aria-hidden="true"/></a>
+   <a class="watch" href="#film"><Play size={16} fill="currentColor" aria-hidden="true"/>{t('شاهد الفيديو','Watch the film')} <bdi dir="ltr">{runtime}</bdi><ChevronDown size={16} aria-hidden="true"/></a>
    <dl class="figures">
     <div><dt>{t('نخدمكم منذ','Serving you since')}</dt><dd>2009</dd></div>
-    <div><dt>{t('لغة للترجمة','Languages')}</dt><dd dir="ltr">25+</dd></div>
+    <div><dt>{t('طرق للاستلام','Delivery options')}</dt><dd dir="ltr">3</dd></div>
     <div><dt>{t('لبعض المستندات في أيام العمل','For select documents on working days')}</dt><dd>{t('24 ساعة','24 hours')}</dd></div>
    </dl>
   </div>
@@ -55,7 +57,7 @@ const milestones=[
  <section class="film-stage" id="film">
   <div class="wrap stage-grid">
    <div class="stage-copy">
-    <span class="eyebrow">{t('الخياط في 90 ثانية','Elkhiat in 90 seconds')}</span>
+    <span class="eyebrow">{t('الخياط في '+seconds+' ثانية','Elkhiat in '+seconds+' seconds')}</span>
     <h2>{t('من أول كلمة','From the first word')} <em>{t('حتى الختم','to the final stamp')}</em></h2>
     <p>{t('شاهد كيف نراجع الأسماء في أوراق السفر، والدرجات في الشهادات، والتفاصيل الدقيقة في عقود الشركات.','See how we check names on travel documents, grades on transcripts and the finer details in business contracts.')}</p>
     <div class="stage-links">
@@ -74,7 +76,7 @@ const milestones=[
     </video>
     <a class="poster" href="/assets/promo-video.mp4">
       <img width="1024" height="576" alt="" loading="lazy" src="/assets/video-poster.webp"/>
-      <span class="play-tag"><i><Play size={20} aria-hidden="true" fill="currentColor"/></i>{t('تشغيل الفيديو','Play film')} <time datetime="PT90S" dir="ltr">1:30</time></span>
+      <span class="play-tag"><i><Play size={20} aria-hidden="true" fill="currentColor"/></i>{t('تشغيل الفيديو','Play film')} <time datetime={'PT'+seconds+'S'} dir="ltr">{runtime}</time></span>
     </a>
     <a hidden class="film-error" href="/assets/promo-video.mp4">{t('تعذّر التشغيل. افتح الفيديو مباشرةً','Playback unavailable. Open the video directly.')}</a>
    </div>
@@ -83,12 +85,13 @@ const milestones=[
  <About {lang} data={info.about[lang]} embedded servicesOnly/>
  <section class="journey section">
   <div class="wrap">
-   <span class="eyebrow">{t('اطلب من أي محافظة في مصر','Available across Egypt')}</span>
+   <span class="eyebrow">{t('من مقرنا في كفر سعد إلى مدن دمياط','Serving Damietta from Kafr Saad')}</span>
    <h2>{t('ترجمتك في ثلاث خطوات','Your translation in three steps')}</h2>
    <ol>{milestones.map(([name,text],i)=><li><b aria-hidden="true">0{i+1}</b><h3>{name}</h3><p>{text}</p></li>)}</ol>
   </div>
  </section>
  <Pricing {lang}/>
+ <div class="wrap related"><a class="link" href={path(lang,'damietta-delivery')}>{t('الاستلام من كفر سعد والتوصيل داخل دمياط','Kafr Saad pickup and delivery across Damietta')}<Arrow size={18}/></a><a class="link" href={path(lang,'new-damietta')}>{t('ترجمة لطلاب وشركات دمياط الجديدة','Translation for students and businesses in New Damietta')}<Arrow size={18}/></a></div>
  <Evidence {lang}/>
  <div id="about" role="region" aria-labelledby="about-title">
   <About {lang} data={info.about[lang]} embedded/>

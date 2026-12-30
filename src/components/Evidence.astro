@@ -4,7 +4,6 @@ import { MapPin,Plane,GraduationCap,Building2 } from '@lucide/astro';
 import {SITE} from '../config';
 const {lang}=Astro.props;
 const labels=marketing.Evidence;
-const featured=SITE.featuredReview;
 const examples=[
  ['travel',Plane,labels.travel[lang],labels.travelExample[lang]],
  ['study',GraduationCap,labels.study[lang],labels.studyExample[lang]],
@@ -22,15 +21,8 @@ const examples=[
    return <article><Icon size={26}/><h3>{title}</h3>{review?<><blockquote data-review-id={review.id} cite={review.url} dir="auto" lang={review.lang}>{review.body}</blockquote><a href={review.url}>{labels.source[lang]}</a></>:<p>{body}</p>}</article>
   })}</div>
   <div class="review-panel">
-    <div>
-      <h2>{lang==='ar'?'آراء عملائنا':'Client reviews'}</h2>
-      <a class="link" href={SITE.maps} target="_blank" rel="noopener"><MapPin size={18}/>{labels.reviews[lang]}</a>
-    </div>
-    <figure>
-      <span role="img" aria-label={lang==='ar'?'خمس نجوم من خمس':'5 out of 5 stars'}>{'★'.repeat(featured.rating)}</span>
-      <blockquote data-review-id={featured.id} cite={featured.url}>{featured.body[lang]}</blockquote>
-      <figcaption>{featured.caption[lang]}</figcaption>
-    </figure>
+    <h2>{lang==='ar'?'آراء عملائنا':'Client reviews'}</h2>
+    <a class="link" href={SITE.maps} target="_blank" rel="noopener"><MapPin size={18}/>{labels.reviews[lang]}</a>
   </div>
  </div>
 </section>

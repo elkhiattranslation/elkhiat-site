@@ -1,8 +1,8 @@
-import { MAX_FILE_BYTES, extension, normalizePhone, isValidEmail, validateFile } from '../../shared/quote.js';
+import { MAX_TOTAL_BYTES, extension, normalizePhone, isValidEmail, validateFiles } from '../../shared/quote.js';
 
 import { quoteAttempt, saveQuoteOnce, buildMetaLead, sendMetaLead } from '../../shared/quote-measurement.js';
 
-const MAX_BODY = MAX_FILE_BYTES + 64 * 1024;
+const MAX_BODY = MAX_TOTAL_BYTES + 64 * 1024;
 const fields = new Set(['name', 'phone', 'email', 'contact', 'service', 'target', 'notes', 'lang', 'consent', 'website', 'document', 'attempt', 'meta_measurement']);
 const services = new Map([
   ['embassy', 'السفارات'], ['legal', 'القانونية'], ['academic', 'الأكاديمية'],
@@ -23,7 +23,7 @@ function reply(status, data) {
 const fail = (code, status = 400) => reply(status, { ok: false, code });
 
 // Write one standard uncompressed POSIX tar to R2. No orphaned attachments or
-// partial requests. Both entry names are generated entirely by the server.
+// partial requests. All entry names are generated entirely by the server.
 function entry(name, blob, time) {
   const header = new Uint8Array(512);
   const write = (offset, text) => header.set(new TextEncoder().encode(text), offset);
@@ -38,7 +38,7 @@ function entry(name, blob, time) {
   return [header, blob, new Uint8Array((512 - blob.size % 512) % 512)];
 }
 
-function archive(id, date, data, document) {
+function archive(id, date, data, files) {
   const details = [
     'مرجع طلب التسعير', id, date.toISOString(), '',
     'الاسم', data.name, 'رقم واتساب أو الهاتف', data.phone,
@@ -47,9 +47,15 @@ function archive(id, date, data, document) {
     ...(data.email ? ['البريد الإلكتروني', data.email] : []),
     'ملاحظات العميل', data.notes || '—'
   ].join('\r\n');
+  // One attachment retains the original layout. A bounded index lets the
+  // office open any member of a larger batch without loading the other files.
+  const index = files.map(file => ({ext:extension(file), size:file.size}));
+  const manifest = new Blob([JSON.stringify({version:1, files:index})]);
   return new Blob([
     ...entry('request.txt', new Blob(['\uFEFF', details]), date),
-    ...entry('document.' + extension(document), document, date),
+    ...(files.length > 1 ? entry('files.json', manifest, date) : []),
+    ...files.flatMap((file, i) => entry('document' +
+      (files.length > 1 ? '-' + (i + 1) : '') + '.' + index[i].ext, file, date)),
     new Uint8Array(1024)
   ]);
 }
@@ -78,38 +84,69 @@ async function notify(env, key) {
   }
 }
 
-async function receiveQuote({ request, env, waitUntil }) {
+// Workers share an isolate across requests. Bound concurrent multipart data
+// as well as each body. Never queue another customer's stream in memory.
+let inFlight = 0;
+const UPLOAD_BUDGET = MAX_BODY + 4 * 1024 * 1024;
+async function receiveQuote(context) {
+  const meter = { bytes:0 };
+  try { return await handleQuote(context, meter); }
+  finally { inFlight -= meter.bytes; }
+}
+async function handleQuote({ request, env, waitUntil }, meter) {
   if (request.method !== 'POST') return fail('method', 405);
   if (request.headers.get('Origin') !== new URL(request.url).origin) return fail('forbidden', 403);
   const mime = request.headers.get('Content-Type') || '';
   if (!/^multipart\/form-data\s*;/i.test(mime) || !request.body) return fail('fields', 415);
-  if (Number(request.headers.get('Content-Length')) > MAX_BODY) return fail('file_size', 413);
+  const declared = Number(request.headers.get('Content-Length'));
+  if (declared > MAX_BODY) return fail('file_total', 413);
   if (!env.QUOTES?.put) return fail('unavailable', 503);
+  // Reserve known bodies early so two large uploads don't starve each other.
+  if (Number.isSafeInteger(declared) && declared > 0) {
+    if (inFlight + declared > UPLOAD_BUDGET) return fail('busy', 503);
+    meter.bytes = declared;
+    inFlight += declared;
+  }
 
-  // Enforce the limit even if Content-Length is absent.
-  let form, received = 0;
+  // Count actual bytes including multipart overhead even without Content-Length.
+  // Stream to the native parser once. Do not retain a second copy of the body.
+  const reader = request.body.getReader();
+  let form, limit, received = 0;
   try {
-    const reader = request.body.getReader();
-    const chunks = [];
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      received += value.byteLength;
-      if (received > MAX_BODY) {
-        await reader.cancel();
-        return fail('file_size', 413);
-      }
-      chunks.push(value);
-    }
-    form = await new Response(new Blob(chunks), { headers: { 'Content-Type': mime } }).formData();
+    const stream = new ReadableStream({
+      async pull(controller) {
+        const { value, done } = await reader.read();
+        if (done) return controller.close();
+        received += value.byteLength;
+        const length = Math.max(0, received - meter.bytes);
+        if (received > MAX_BODY) limit = 'file_total';
+        else if (inFlight + length > UPLOAD_BUDGET) limit = 'busy';
+        if (limit) {
+          controller.error(new Error(limit));
+          await reader.cancel();
+          return;
+        }
+        inFlight += length;
+        meter.bytes += length;
+        controller.enqueue(value);
+      },
+      cancel(reason) { return reader.cancel(reason); }
+    });
+    form = await new Response(stream, { headers: { 'Content-Type': mime } }).formData();
   } catch {
-    return received > MAX_BODY ? fail('file_size', 413) : fail('fields');
+    if (limit === 'busy') return fail('busy', 503);
+    return limit ? fail(limit, 413) : fail('fields');
   }
   const data = Object.create(null);
+  const documents = [];
   for (const [key, value] of form) {
-    if (!fields.has(key) || key in data) return fail('fields');
-    if (key !== 'document' && typeof value !== 'string') return fail('fields');
-    data[key] = typeof value === 'string' ? value.trim().replace(/\r\n?/g, '\n') : value;
+    if (key === 'document') {
+      if (typeof value === 'string') return fail('file_required');
+      documents.push(value);
+      continue;
+    }
+    if (!fields.has(key) || key in data || typeof value !== 'string') return fail('fields');
+    data[key] = value.trim().replace(/\r\n?/g, '\n');
   }
   if (data.website) return fail('forbidden', 403);
   if (data.consent !== 'yes') return fail('consent');
@@ -124,8 +161,8 @@ async function receiveQuote({ request, env, waitUntil }) {
     || /[\u0000\u202a-\u202e\u2066-\u2069]/u.test(data.name + data.target + (data.notes || ''))) {
     return fail('fields');
   }
-  const error = await validateFile(data.document);
-  if (error) return fail(error, error === 'file_size' ? 413 : 400);
+  const error = await validateFiles(documents);
+  if (error) return fail(error, ['file_size', 'file_total'].includes(error) ? 413 : 400);
 
   const attempt = quoteAttempt(data.attempt);
   if (!attempt) return fail('attempt');
@@ -133,8 +170,8 @@ async function receiveQuote({ request, env, waitUntil }) {
   const key = 'quotes/' + date.toISOString().slice(0, 10) + '/' + id + '.tar';
   let saved;
   try {
-    const bundle = archive(id, date, data, data.document);
-    saved = await saveQuoteOnce(env.QUOTES, key, await bundle.arrayBuffer(), {
+    const bundle = archive(id, date, data, documents);
+    saved = await saveQuoteOnce(env.QUOTES, key, bundle, {
       contentType: 'application/x-tar',
       contentDisposition: 'attachment; filename="' + id + '.tar"',
       cacheControl: 'private, no-store'
@@ -164,16 +201,16 @@ export async function onRequest(context) {
   const {ok, id, code} = await response.json();
   const title = ok ? 'استلمنا طلب التسعير' : 'تعذّر تأكيد استلام الطلب';
   const heading = ok ? 'We received your request' : 'We could not confirm your request';
-  const ar = ok ? 'احتفظ برقم الطلب للمتابعة. سنتواصل معك بعد مراجعة المستند.' :
-    code === 'unavailable' ? 'حاول لاحقًا أو اتصل بالمكتب.' :
+  const ar = ok ? 'احتفظ برقم الطلب للمتابعة. سنتواصل معك بعد مراجعة المرفقات.' :
+    ['unavailable','busy'].includes(code) ? 'حاول لاحقًا أو اتصل بالمكتب.' :
     code === 'phone' || code === 'contact' ? 'أدخل رقم واتساب أو هاتف صحيحًا. البريد الإلكتروني اختياري.' :
     code === 'email' ? 'صحّح البريد الإلكتروني أو اترك الخانة فارغة.' :
-    'تحقق من وسيلة التواصل وموافقة الخصوصية وأرفق ملفًا واحدًا صالحًا بحجم يصل إلى ٨ ميجابايت.';
-  const en = ok ? 'Keep this reference for follow-up. We will contact you after reviewing the document.' :
-    code === 'unavailable' ? 'Please try again later or contact our office.' :
+    'تحقق من وسيلة التواصل وموافقة الخصوصية وأرفق من ملف إلى ٨ ملفات، حتى ٨ ميجابايت لكل ملف و٢٤ ميجابايت إجمالًا.';
+  const en = ok ? 'Keep this reference for follow-up. We will contact you after reviewing your files.' :
+    ['unavailable','busy'].includes(code) ? 'Please try again later or contact our office.' :
     code === 'phone' || code === 'contact' ? 'Enter a valid WhatsApp or phone number. Email is optional.' :
     code === 'email' ? 'Correct your email address or leave it blank.' :
-    'Check your contact details, privacy consent and attachment. Send one PDF, JPEG, PNG or WebP file up to 8 MB.';
+    'Check your contact details, privacy consent and attachments. Send 1–8 PDF, JPEG, PNG or WebP files up to 8 MB each and 24 MB total.';
   return new Response(`<!doctype html><html lang="ar" dir="rtl">
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${title} | الخياط للترجمة المعتمدة</title>

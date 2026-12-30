@@ -27,7 +27,7 @@ const map=officeMap(lang);
     </div>
     <div class="map">
       <iframe src={map} title={t('موقع مكتب الخياط على الخريطة','Map of the Elkhiat office')} width="560" height="278" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      <a href={SITE.maps} target="_blank" rel="noopener"><Navigation size={18}/>{labels.map[lang]}</a>
+      <a href={SITE.directions} data-track="directions" data-loc="footer" target="_blank" rel="noopener"><Navigation size={18}/>{labels.map[lang]}</a>
     </div>
   </div>
   <div id="registration">
@@ -36,6 +36,7 @@ const map=officeMap(lang);
   </div>
   <div class="legal">
     <span>© {new Date().getFullYear()} {SITE.name[lang]}</span>
+    {page!=='damietta-delivery'&&<a href={path(lang,'damietta-delivery')}>{t('طرق الاستلام','Pickup and delivery')}</a>}
     <a href={path(lang,'privacy')}>{t('سياسة الخصوصية','Privacy policy')}</a>
     <div class="social">{SITE.social.map((url,i)=><a href={url} rel="noopener" target="_blank">{[t('فيسبوك','Facebook'),t('إنستجرام','Instagram'),'X'][i]}</a>)}</div>
   </div>

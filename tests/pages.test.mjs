@@ -14,7 +14,7 @@ const phone = '+201010058050';
 const chat = '+201010058050';
 const email = 'elkhiattranslation@gmail.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
-const routes = ['', 'about/', 'guide/', 'languages/', 'privacy/', 'quote/', 'video/', ...services.map(s => 'services/' + s + '/')];
+const routes = ['', 'about/', 'new-damietta/', 'damietta-delivery/', 'guide/', 'languages/', 'privacy/', 'quote/', 'video/', ...services.map(s => 'services/' + s + '/')];
 const languages = { ar: '/', en: '/en/' };
 const pages = Object.entries(languages).flatMap(([lang, home]) =>
   routes.map(route => ({ lang, home, route, path: home + route })));
@@ -48,7 +48,7 @@ function checkAlternates(links, route) {
 const titleOf = html => visible(one([...html.matchAll(/<title\b[^>]*>(.*?)<\/title>/gs)], 'page title')[1]);
 const meta = (html, key) => one(tags(html, 'meta').filter(m => (m.name ?? m.property) === key), key).content;
 
-test('The build contains 24 indexable pages with unique titles and descriptions', () => {
+test('The build contains 28 indexable pages with unique titles and descriptions', () => {
   const files = readdirSync(dist, { recursive: true }).filter(s => s.endsWith('.html') && s !== '404.html').map(s => '/' + s.replaceAll('\\', '/'));
   assert.deepEqual(files.sort(), pages.map(p => p.path + 'index.html').sort());
   for (const getter of [titleOf, html => meta(html, 'description')]) {
@@ -56,7 +56,7 @@ test('The build contains 24 indexable pages with unique titles and descriptions'
   }
 });
 
-test('Only the footer address and the matching business address mention the office locality', () => {
+test('One Kafr Saad office serves Damietta across all pages, service nodes and contact hours', () => {
   const local = /كفر\s*سعد|دمياط|kafr[\s-]*sa['’]?a?d|damietta/i;
   for (const {path,lang} of pages) {
     const html=load(path);
@@ -64,20 +64,74 @@ test('Only the footer address and the matching business address mention the offi
     const address=one([...footer.matchAll(/<address\b[^>]*>(.*?)<\/address>/gs)],path)[0];
     const names=lang==='ar'?['مدينة كفر سعد','دمياط']:['Kafr Saad','Damietta'];
     for (const name of names) assert.ok(visible(address).includes(name),path);
-    const outside=html.replace(address,'').replace(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs,(_,data)=>{
-      const schema=JSON.parse(data);
-      const office=one(schema['@graph'].filter(n=>n['@type']==='LocalBusiness'),path);
-      assert.equal(office.address.addressLocality,names[0]);
-      assert.equal(office.address.addressRegion,names[1]);
-      delete office.address;
-      return JSON.stringify(schema);
-    });
-    assert.doesNotMatch(decode(outside),local,path);
+    const office=one(schemaNodes(html,'LocalBusiness'),path);
+    assert.equal(office.address.addressLocality,names[0]);
+    assert.equal(office.address.addressRegion,names[1]);
+    const area={'@type':'AdministrativeArea',name:lang==='ar'?'محافظة دمياط':'Damietta Governorate'};
+    for(const node of [office,...schemaNodes(html,'Service')])assert.deepEqual(node.areaServed,area);
+    assert.deepEqual(office.contactPoint.hoursAvailable,office.openingHoursSpecification);
+    assert.ok(visible(footer).includes(lang==='ar'?'نرد على واتساب في مواعيد العمل نفسها':'We reply on WhatsApp during office hours'));
+    assert.doesNotMatch(html,/01016916270|جميع محافظات مصر|كل محافظات مصر|أي محافظة في مصر|across egypt|all of egypt|24\/7|واتساب طوال اليوم/i);
+    if(path==='/'||path==='/en/'||path.includes('/services/')){
+      assert.match(titleOf(html),local);
+      assert.match(meta(html,'description'),local);
+      assert.match(visible(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)[1]),local);
+      assert.match(visible(html),/التوصيل داخل محافظة دمياط|delivery within Damietta Governorate/);
+    }
   }
-  assert.doesNotMatch(read('404.html'),local);
+  assert.equal(titleOf(load('/')),'الخياط للترجمة المعتمدة في دمياط | ترجمة للسفارات');
+  assert.equal(titleOf(load('/en/')),'Certified Translation in Damietta, Egypt | Elkhiat');
+  for(const [lang,phrase] of [['ar','بنخدم عملاءنا.'],['en','have served our clients.']]){
+    assert.ok(read('assets/'+lang+'.vtt').replace(/\r/g,'').includes('00:00:11.751 --> 00:00:14.384\n'+phrase));
+    assert.ok(visible(load(languages[lang]+'video/')).includes(phrase));
+  }
 });
 
-test('Accreditation, recipient groups and the film are consistent in both languages', () => {
+test('Unsupported certifications and numeric claims stay out of copy, metadata, schema and captions', () => {
+  const normalise = text => decode(text).normalize('NFKC').replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)%16))
+    .replace(/[\p{M}\p{Cf}ـ]/gu,'').replace(/[\s+–—-]+/g,' ');
+  const forbidden = [
+    /(?:iso|أيزو|آيزو|ايزو)\s*:?\s*17\s*100/i,
+    /(?<!\d)22\s*(?:دول|سفار|countr|embass)/i,
+    /(?<!\d)25\s*(?:لغ[ةا]|language)/i,
+    /(?:لغة للترجمة|languages)\s*25(?!\d)/i,
+    /(?:معتمد لدى السفارات|تعتمد ترجمتنا|accredited by (?:the )?embassies|embassies that accredit us)/i
+  ];
+  const check = (text,file) => {
+    for (const pattern of forbidden) assert.doesNotMatch(normalise(text),pattern,file);
+  };
+  for (const file of readdirSync(dist,{recursive:true}).filter(f=>/\.(html|xml|vtt|json|js)$/i.test(f))) {
+    const html=read(file.replaceAll('\\','/'));
+    check(html,file);
+    check(visible(html),file);
+  }
+  check(readFileSync(new URL('../src/marketing.mjs',import.meta.url),'utf8'),'marketing');
+});
+
+test('Both caption tracks describe the same 84-second edit and match the full transcripts', () => {
+  let times;
+  for (const lang of ['ar','en']) {
+    const cues=read('assets/'+lang+'.vtt').trim().replace(/\r/g,'').split('\n\n').slice(1);
+    const ranges=cues.map(c=>c.split('\n')[0]);
+    assert.equal(cues.length,35);
+    if(times) assert.deepEqual(ranges,times);
+    times=ranges;
+    assert.equal(ranges[15],'00:00:39.150 --> 00:00:41.001');
+    assert.equal(ranges[17],'00:00:44.356 --> 00:00:45.374');
+    let last=0;
+    for(const range of ranges) {
+      const [start,end]=range.split(' --> ').map(s=>Number(s.slice(3,5))*60+Number(s.slice(6,12)));
+      assert.ok(last<=start && start<end && end<=84,range);
+      last=end;
+    }
+    const spoken=cues.map(c=>c.split('\n').slice(1).join(' ')).join(' ');
+    assert.equal(spoken,info.video[lang].transcript.join(' '));
+    assert.ok(visible(load(languages[lang]+'video/')).includes(spoken));
+    assert.match(load(languages[lang]),/datetime="PT84S"[^>]*>1:24</);
+  }
+});
+
+test('Embassy requirements, recipient groups and the film are consistent in both languages', () => {
   for(const {path} of pages) assert.doesNotMatch(decode(load(path)),/15[,٬]?000\+?|100\+? (?:لغة|languages)|معظم السفارات|most embassies/i,path);
   for(const home of ['/','/en/']){
     const html=load(home);
@@ -91,7 +145,7 @@ test('Accreditation, recipient groups and the film are consistent in both langua
     assert.equal(videoSource.type,'video/mp4');
     assert.deepEqual(tags(html,'track').map(i=>i.srclang),['ar','en']);
     assert.ok(statSync(new URL('assets/promo-video.mp4',dist)).size<13*1024*1024);
-    for(const track of ['ar','en'])assert.equal(read('assets/'+track+'.vtt').match(/ --> /g).length,37);
+    for(const track of ['ar','en'])assert.equal(read('assets/'+track+'.vtt').match(/ --> /g).length,35);
     assert.ok(html.includes('href="/assets/promo-video.mp4"'));
     assert.ok(html.includes('href="' + home + 'video/"'));
     assert.ok(html.includes('class="wa-request"'));
@@ -110,10 +164,8 @@ test('No obsolete sample, repeated paragraphs or duplicate service links on any 
     assert.equal(new Set(paragraphs).size,paragraphs.length,'Repeated paragraph on '+path);
     const links=tags(body,'a');
     if (!route || route==='about/') {
-      const text=visible(body);
-      for (const pattern of [/ISO 17100/g,/22 (?:دولة|countries)/g,/25 (?:لغة|languages)/g]) {
-        assert.equal(text.match(pattern)?.length,1,path+' '+pattern);
-      }
+      assert.match(visible(body),/ما الذي نراجعه قبل التقديم للسفارة|What we check before an embassy submission/);
+      assert.match(visible(body),/تهجئة الاسم في الجواز|Name as shown on passport/);
       for (const slug of services) {
         one(links.filter(a=>a.href===home+'services/'+slug+'/'),path+' '+slug);
         one(links.filter(a=>a['data-track']==='whatsapp' && a['data-loc']===slug),path+' WhatsApp '+slug);
@@ -218,10 +270,9 @@ for (const { lang, home, route, path } of pages) {
       const body=html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
       assert.equal(tags(body,'section').length,4);
       assert.equal(tags(body,'details').length,4);
-      assert.equal(tags(body,'img').filter(i=>i.src.startsWith('data:image/svg+xml')).length,12);
-      assert.equal(tags(body,'img').length,15);
+      assert.equal(tags(body,'img').length,3);
       assert.match(body,/2009/);
-      assert.match(body,/ISO 17100/);
+      assert.match(body,/بعدة لغات|multiple languages/);
       assert.doesNotMatch(body,/100%/);
     }
     const toggle = one(anchors.filter(a => a.hreflang === other), 'language switch');
@@ -316,7 +367,7 @@ for (const { lang, home, route, path } of pages) {
       assert.equal(video.contentUrl,site+'/assets/promo-video.mp4');
       assert.equal(video.thumbnailUrl,site+'/assets/video-poster.webp');
       assert.equal(video.uploadDate,'2026-12-27T20:53:50+02:00');
-      assert.equal(video.duration,'PT1M30S');
+      assert.equal(video.duration,'PT1M24S');
       assert.ok(video.name && video.description);
     }
     assert.equal(one(nodes('WebSite'), 'website').name, lang === 'ar' ? org.name : org.alternateName);
@@ -337,7 +388,7 @@ for (const { lang, home, route, path } of pages) {
       assert.equal(video.contentUrl, site + '/assets/promo-video.mp4');
       assert.equal(video.thumbnailUrl, site + '/assets/video-poster.webp');
       assert.equal(video.uploadDate, '2026-12-27T20:53:50+02:00');
-      assert.equal(video.duration, 'PT1M30S');
+      assert.equal(video.duration, 'PT1M24S');
       assert.equal(video.inLanguage, 'ar');
       assert.equal(page.mainEntity?.['@id'], canonical + '#film');
       const player = one(tags(html, 'video'), 'watch page video element');
@@ -386,6 +437,7 @@ for (const { lang, home, route, path } of pages) {
       assert.ok(!('required' in email));
       assert.ok(!inputs.some(i => i.name === 'contact'));
       const file = one(inputs.filter(i => i.type === 'file'), 'document');
+      assert.ok('multiple' in file);
       for (const type of ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']) assert.ok(file.accept.split(',').includes(type));
       assert.ok(anchors.some(a => a.href === home + 'privacy/'));
       const mainAside=one(tags(html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1],'aside'),'quote business aside');
@@ -407,38 +459,29 @@ test('Both homepage descriptions limit 24-hour delivery to select documents on w
   }
 });
 
-test('The approved review appears once per language and every rendered review has a distinct ID, text and citation', () => {
-  const featured = SITE.featuredReview;
-  assert.equal(featured.id, 'ziad-mostafa');
-  assert.equal(featured.rating, 5);
-  assertUniqueReviews([featured, ...SITE.reviews]);
-  for (const [lang, home] of Object.entries(languages)) {
+test('Reviews point directly to Maps without a direction event or unauthorised excerpts', () => {
+  assert.deepEqual(SITE.reviews, []);
+  for (const home of Object.values(languages)) {
     const html = load(home);
     const section = one([...html.matchAll(/<section\b[^>]*id="reviews"[^>]*>(.*?)<\/section>/gs)], home)[1];
-    const quotes = [...section.matchAll(/<blockquote\b([^>]*)>(.*?)<\/blockquote>/gs)].map(([, attrs, body]) => {
-      const tag = attributes(attrs);
-      return {id: tag['data-review-id'], url: tag.cite, body: visible(body)};
-    });
-    assertUniqueReviews(quotes);
-    const review = one(quotes.filter(r => r.id === featured.id), home + ' featured review');
-    assert.equal(review.body, featured.body[lang]);
-    assert.equal(review.url, featured.url);
-    assert.equal(visible(html).split(review.body).length, 2, home);
-    assert.equal(visible(html).split(featured.caption[lang]).length, 2, home);
-    assert.ok(visible(section).includes('★'.repeat(featured.rating)));
+    const link = one(tags(section,'a'), 'Maps reviews');
+    assert.equal(link.href, SITE.maps);
+    assert.ok(!('data-track' in link));
+    assert.doesNotMatch(html,/<blockquote\b|data-review-id|★|aggregateRating|reviewRating/i);
+    assert.equal(tags(section,'article').length,3);
   }
 });
 
 test('Reject duplicate review identifiers, Arabic or translated text and equivalent source links', () => {
-  const featured = SITE.featuredReview;
+  const prior = {id:'test-one',body:{ar:'نصّ تجريبيّ',en:'Example text'},url:'https://example.org/reviews/1'};
   const extra = {id:'study-example', body:'Independent example', url:'https://example.org/reviews/2'};
-  const check = overrides => assertUniqueReviews([featured, {...extra, ...overrides}]);
+  const check = overrides => assertUniqueReviews([prior, {...extra, ...overrides}]);
   assert.doesNotThrow(() => check({}));
-  assert.throws(() => check({id:' ZIAD-MOSTAFA '}), /Duplicate review id/);
-  assert.throws(() => check({body:featured.body.ar.replace(/[«»ُّ]/g,'')}), /Duplicate review text/);
-  assert.throws(() => check({body:featured.body.en.toUpperCase()}), /Duplicate review text/);
-  assert.throws(() => check({url:featured.url + '/?utm_source=share#reviews'}), /Duplicate review URL/);
-  assert.throws(() => assertUniqueReviews([featured, extra, {...extra, id:'trade-example'}]), /Duplicate review URL/);
+  assert.throws(() => check({id:' TEST-ONE '}), /Duplicate review id/);
+  assert.throws(() => check({body:'نص تجريبي.'}), /Duplicate review text/);
+  assert.throws(() => check({body:prior.body.en.toUpperCase()}), /Duplicate review text/);
+  assert.throws(() => check({url:prior.url + '/?utm_source=share#reviews'}), /Duplicate review URL/);
+  assert.throws(() => assertUniqueReviews([prior, extra, {...extra, id:'trade-example'}]), /Duplicate review URL/);
 });
 
 test('Footer formatting follows the schedule, including minute changes and noon', () => {
@@ -459,7 +502,13 @@ test('All footers use the official office pin, the page locale and the matching 
     assert.deepEqual([...pb.matchAll(/!1s([a-z]+)!2seg/g)].map(m => m[1]), [lang,lang], path);
     assert.equal(frame.loading, 'lazy', path);
     assert.equal(frame.title, lang === 'ar' ? 'موقع مكتب الخياط على الخريطة' : 'Map of the Elkhiat office', path);
-    one(tags(footer, 'a').filter(a => a.href === 'https://maps.app.goo.gl/drFTwguk5m9Fayob9'), path + ' map link');
+    const button=one(tags(footer,'a').filter(a=>a['data-track']==='directions'),path+' directions');
+    assert.equal(button.href,SITE.directions);
+    const directions=new URL(button.href);
+    assert.equal(directions.pathname,'/maps/dir/');
+    assert.equal(directions.searchParams.get('destination'),'31.3551628,31.6868686');
+    assert.equal(directions.searchParams.get('destination_place_id'),'ChIJF5AcUqbh-RQRHRcBKiJFMi8');
+    assert.equal(tags(load(path),'a').filter(a=>a['data-track']==='directions').length,1);
   }
 });
 
@@ -520,7 +569,7 @@ test('Only watch pages expose sitemap video entries matching the localized playe
     assert.equal(field('content_loc'), video.contentUrl);
     assert.equal(field('thumbnail_loc'), video.thumbnailUrl);
     assert.equal(field('publication_date'), video.uploadDate);
-    assert.equal(field('duration'), '90');
+    assert.equal(field('duration'), '84');
     assert.equal(site + one(tags(html, 'video'), 'player').poster, video.thumbnailUrl);
     for (const url of [video.thumbnailUrl, video.contentUrl]) {
       assert.ok(statSync(new URL(new URL(url).pathname.slice(1), dist)).size > 0);
@@ -532,7 +581,7 @@ test('Only watch pages expose sitemap video entries matching the localized playe
 test('Medical turnaround is qualified and the new questions remain visible in both languages', () => {
   for (const [lang,home] of Object.entries(languages)) {
     const medical = load(home + 'services/medical/');
-    assert.match(meta(medical, 'description'), lang === 'ar' ? /أغلب.*24 ساعة في أيام العمل/ : /Most.*24 hours on working days/);
+    assert.match(meta(medical, 'description'), lang === 'ar' ? /بعض.*24 ساعة في أيام العمل/ : /Some.*24 hours on working days/);
     assert.ok(visible(medical).includes(lang === 'ar' ? 'كم تستغرق ترجمة نتائج التحاليل الطبية؟' : 'How long does it take to translate medical lab results?'));
     assert.ok(visible(load(home + 'guide/')).includes(lang === 'ar' ? 'هل يقوم مكتب الترجمة بتوثيق الأوراق في وزارة الخارجية؟' : 'Does the translation office handle Ministry of Foreign Affairs attestation?'));
   }
@@ -561,7 +610,7 @@ test('robots and sitemap index expose all and only the bilingual page URLs', () 
   assert.deepEqual(found.sort(), pages.map(p => site + p.path).sort());
 });
 
-test('Postal code 34621, priceRange 150-350 EGP, per-document pricing and Gmail are consistent across all 24 pages', () => {
+test('Postal code 34621, priceRange 150-350 EGP, per-document pricing and Gmail are consistent across all 28 pages', () => {
   for (const { lang, path } of pages) {
     const html = load(path);
     const scripts = Array.from(html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs))
@@ -580,4 +629,18 @@ test('Postal code 34621, priceRange 150-350 EGP, per-document pricing and Gmail 
       assert.ok(pricing.includes(lang === 'ar' ? 'من 150 إلى 350 جنيهًا مصريًا للمستند الواحد' : 'EGP 150 to EGP 350 per document'));
     }
   }
+});
+
+test('Regional pages have reciprocal navigation, geographic context and one real office',()=>{
+ for(const [lang,home] of Object.entries(languages)){
+   for(const route of ['new-damietta/','damietta-delivery/']){
+     const html=load(home+route);
+     assert.ok(tags(load(home),'a').some(a=>a.href===home+route));
+     assert.ok(tags(html,'a').some(a=>a.href===home+(route==='new-damietta/'?'damietta-delivery/':'new-damietta/')));
+     assert.ok(one(schemaNodes(html,'WebPage'),route).spatialCoverage.name);
+     assert.match(visible(html),lang==='ar'?/مقرنا الوحيد في كفر سعد/:/only office is in Kafr Saad/i);
+     assert.doesNotMatch(visible(html),/فرعنا في|our branch in/i);
+     assert.equal(schemaNodes(html,'LocalBusiness').length,1);
+   }
+ }
 });

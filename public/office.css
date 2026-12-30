@@ -176,3 +176,5 @@ summary{font-size:.92rem;color:var(--red);font-weight:700;min-height:36px}
  header a svg{display:none}
 }
 @media print{body{display:none}}
+
+#attachments{max-width:100%;width:auto;min-height:44px}#attachments[hidden]{display:none}.file{flex-wrap:wrap}

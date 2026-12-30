@@ -201,3 +201,25 @@ for (const route of ['/quote/','/en/quote/']) {
     assert.deepEqual(v.events(),[]);
   });
 }
+
+test('Only consented directions clicks record a single canonical URL, never a review or after withdrawal',()=>{
+  for(const path of ['/','/en/']){
+    const v=visit(path+'?private=ignored');
+    const hits=()=>Array.from(v.window.dataLayer??[],event=>Array.from(event)).filter(e=>e[0]==='event');
+    const track=method=>{
+      v.document.closest=selector=>selector==='a[data-track]' && method ? {dataset:{track:method}} : null;
+      v.document.dispatchEvent(new Event('click'));
+    };
+    track('directions');v.click('decline');track('directions');
+    assert.equal(hits().length,0);
+    v.click('options');v.elem('google').checked=true;v.click('save');
+    track(null);assert.equal(hits().length,0);
+    track('directions');
+    assert.equal(hits().length,1);
+    assert.equal(hits()[0][1],'maps_directions_click');
+    assert.deepEqual({...hits()[0][2]},{page_location:root+path});
+    v.click('options');v.click('decline');track('directions');
+    assert.equal(hits().length,1);
+    assert.equal(v.events().length,0);
+  }
+});

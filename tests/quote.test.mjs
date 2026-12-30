@@ -2,7 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { onRequest } from '../functions/api/quote.js';
-import { normalizePhone, isValidEmail, MAX_FILE_BYTES, validateFile } from '../shared/quote.js';
+import { normalizePhone, isValidEmail, MAX_FILE_BYTES, validateFile, validateFiles, uploadTimeoutMs } from '../shared/quote.js';
+
+test('Allow for mobile upload time on both 24 MiB batch shapes without delaying small upload timeouts', () => {
+  const mib = 1024 ** 2;
+  assert.equal(uploadTimeoutMs([{size:65536}]),90000);
+  assert.equal(uploadTimeoutMs([{size:8*mib}]),126000);
+  assert.equal(uploadTimeoutMs(Array(8).fill({size:3*mib})),300000);
+  assert.equal(uploadTimeoutMs(Array(3).fill({size:8*mib})),300000);
+});
 
 const origin = 'https://office.example';
 const url = origin + '/api/quote';
@@ -43,7 +51,7 @@ test('one private archive, no user-supplied filename, correct Arabic and origina
   assert.match(key, /^quotes\/\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}\.tar$/);
   assert.ok(key.endsWith(result.id + '.tar'));
   assert.equal(options.httpMetadata.cacheControl, 'private, no-store');
-  const contents = Buffer.from(bytes);
+  const contents = Buffer.from(await bytes.arrayBuffer());
   assert.equal(contents.includes('private-name'), false);
   assert.ok(contents.includes(png));
   assert.ok(contents.includes('اسم تجريبي'));
@@ -84,7 +92,7 @@ test('file limits apply at 8 MiB and to streamed requests without a content leng
     assert.equal(status, 413);
     assert.deepEqual(result, { ok: false, code: 'file_size' });
   }
-  assert.equal((await submit(form(), { headers: { 'Content-Length': '10000000' } })).status, 413);
+  assert.equal((await submit(form(), { headers: { 'Content-Length': '30000000' } })).status, 413);
 });
 
 test('phone is mandatory even with email, with support for local and international numbers', async () => {
@@ -129,7 +137,7 @@ test('rejects bad input and missing consent without storing files', async () => 
     assert.deepEqual((await submit(form(changes))).result, { ok: false, code: expected });
   }
   const duplicate = form();
-  duplicate.append('document', sample);
+  duplicate.append('target', 'English');
   assert.equal((await submit(duplicate)).result.code, 'fields');
 });
 
@@ -184,4 +192,40 @@ test('optional alerts contain no client data and a failed alert cannot lose a qu
   const { body } = recorder.mock.calls[0].arguments[1];
   assert.ok(body.includes(result.id));
   assert.doesNotMatch(body, /اسم تجريبي|demo@example|Test details|private-name|attachments|الألمانية|01012345678|١٢٣٤/);
+});
+
+test('Eight documents share one private archive, with no supplied file names', async () => {
+  const group=form();
+  for(let n=1;n<8;n++)group.append('document',sample);
+  const {status,stored}=await submit(group);
+  assert.equal(status,201);
+  assert.equal(stored.length,1);
+  const raw=Buffer.from(await stored[0][1].arrayBuffer());
+  assert.equal(raw.includes('private-name'),false);
+  for(let n=1;n<=8;n++) assert.equal(raw.includes('document-'+n+'.png'),true);
+  group.append('document',sample);
+  assert.equal((await submit(group)).result.code,'file_count');
+  const mixed=form();
+  mixed.append('document',new File(['invalid'],'bad.pdf'));
+  assert.equal((await submit(mixed)).result.code,'file_type');
+  mixed.set('document','oops');
+  assert.equal((await submit(mixed)).result.code,'file_required');
+});
+test('24 MiB inclusive, aggregate rejection and streamed request ceiling',async()=>{
+  const pdf=new File(['%PDF-1.4\n',new Uint8Array(MAX_FILE_BYTES-14),'%%EOF'],'test.pdf');
+  const group=form({document:pdf});
+  for(let n=0;n<2;n++) group.append('document',pdf);
+  assert.equal((await submit(group)).status,201);
+  group.append('document',sample);
+  assert.equal((await submit(group)).result.code,'file_total');
+  group.append('document',pdf);
+  assert.equal((await submit(group)).status,413);
+});
+
+test('A later invalid file takes priority over an aggregate error before JPEG compression', async()=>{
+  const pdf=new File(['%PDF-1.4\n',new Uint8Array(MAX_FILE_BYTES-14),'%%EOF'],'test.pdf');
+  const over=[pdf,pdf,pdf,sample];
+  assert.equal(await validateFiles(over),'file_total');
+  assert.equal(await validateFiles([...over,new File(['x'],'bad.txt')]),'file_type');
+  assert.equal(await validateFiles([...over,new File([pdf,'x'],'too-large.pdf')]),'file_size');
 });
