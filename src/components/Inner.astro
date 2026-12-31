@@ -72,7 +72,7 @@ const breadcrumbs=[
   <div class="section tint"><div class="wrap related">
    <h2>{labels.plan[lang]}</h2>
    <div><p>{estimate[lang]}</p><p>{delivery[lang]}</p></div>
-   <a class="link" href={path(lang,'damietta-delivery')}>{t('اختيار طريقة الاستلام','Compare delivery options')}<Arrow size={18}/></a>
+   <a class="link" href={path(lang,'damietta-delivery')}>{t('اختيار طريقة الاستلام','Choose a delivery method')}<Arrow size={18}/></a>
    <a class="link" href={path(lang,'guide')}>{labels.guideLink[lang]}<Arrow size={18}/></a>
    <a class="link" href={path(lang,'languages')}>{labels.languagesLink[lang]}<Arrow size={18}/></a>
    {['academic','financial'].includes(service.slug)&&<a class="link" href={path(lang,'new-damietta')}>{t('الطلاب والشركات في دمياط الجديدة','New Damietta students and businesses')}<Arrow size={18}/></a>}
@@ -97,20 +97,20 @@ const breadcrumbs=[
  </section>}
  {page==='guide'&&<div class="section wrap reading">
     <section class="review-list">
-     <h2>{t('كيف تراجع عرض الترجمة قبل الدفع؟','How to compare quotes before paying')}</h2>
+     <h2>{t('كيف تطلب عرض سعر من الخياط؟','How to request a quote from Elkhiat')}</h2>
      <ul>
-      <li>{t('قارن عروضًا لنفس اللغة والصفحات، بما فيها ظهر المستند والأختام.','Compare the same language pair and pages, including reverse sides and stamps.')}</li>
-      <li>{t('راجع عدد النسخ المختومة وتكلفة كل مستند، واسأل عن رسوم التصديق والتوصيل كلٍّ على حدة.','Check stamped copy counts and each document’s cost. Ask for attestation and delivery fees separately.')}</li>
-      <li>{t('تأكّد هل الموعد للتجهيز أم للوصول، وطابق صيغة الترجمة مع تعليمات الجهة المستلمة.','Check whether the date is for completion or arrival. Match the translation format to the recipient’s requirements.')}</li>
+      <li>{t('أرسل صور الصفحات كاملة، بما فيها الأختام والملاحظات على الظهر.','Send clear scans of all pages, including stamps and notes on the back.')}</li>
+      <li>{t('حدّد اللغة وعدد النسخ المختومة وموعد التقديم وطريقة الاستلام.','Specify the language, number of stamped copies, submission date and delivery method.')}</li>
+      <li>{t('نرسل لك تكلفة الترجمة وموعد التجهيز، ونوضّح رسوم التصديق والتوصيل لكل خدمة تطلبها.','We confirm the translation price and preparation time and detail the fees for any attestation or delivery you request.')}</li>
      </ul>
-     <a href={path(lang,'quote')+'#quote-form'} class="link" data-track="quote_start" data-loc="guide-list">{t('راجع متطلبات ملفك مع المكتب','Check your file with our office')}<Arrow size={18}/></a>
+     <a href={path(lang,'quote')+'#quote-form'} class="link" data-track="quote_start" data-loc="guide-list">{t('اطلب عرض سعر من الخياط','Get a quote from Elkhiat')}<Arrow size={18}/></a>
     </section>
     <ol class="guide-steps">{data.steps.map(step=><li>
      <h2>{step.title}</h2><p>{step.text}</p>
      {step.link&&<a href={step.link.url} class="link" target="_blank" rel="noopener">{step.link.label}<ExternalLink size={16}/></a>}
     </li>)}</ol>
     <div class="sources"><h2>{labels.sources[lang]}</h2>
-     <p>{t('راجعنا روابط الجهات في','We reviewed the official guidance on')} <time datetime="2026-12-31">{t('31 ديسمبر 2026','31 December 2026')}</time>. {t('قد تتغيّر التعليمات. راجع رابط الجهة المختصة قبل التقديم.','Check the relevant authority’s current instructions before submitting.')}</p>
+     <p>{t('راجعنا روابط الجهات في','We reviewed the official guidance on')} <time datetime="2026-12-31">{t('31 ديسمبر 2026','31 December 2026')}</time>. {t('نستخدم هذه المراجع في مراجعة خطوات الترجمة والتصديق.','We use these sources to review translation and attestation steps.')}</p>
      {data.sources.map(s=><a class="link" href={s.url} target="_blank" rel="noopener">{s.label}<ExternalLink size={16}/></a>)}
     </div>
     <Actions {lang} loc="guide"/>
@@ -124,7 +124,7 @@ const breadcrumbs=[
     <Fragment set:html="<!--email_off-->"/><a class="link" href={'mailto:'+SITE.email} data-track="email" data-loc="form"><Mail size={18}/><bdi dir="ltr">{SITE.email}</bdi></a><Fragment set:html="<!--/email_off-->"/>
     <h3>{t('متى تستلم ترجمتك؟','When will my translation be ready?')}</h3>
     <p>{estimate[lang]}</p><p>{delivery[lang]}</p>
-    <a class="link" href={path(lang,'damietta-delivery')}>{t('قارن طرق الاستلام','Compare delivery options')}<Arrow size={18}/></a>
+    <a class="link" href={path(lang,'damietta-delivery')}>{t('اختر طريقة الاستلام','Choose a delivery method')}<Arrow size={18}/></a>
   </aside>
  </div>}
  {page==='privacy'&&<div class="section wrap reading">
@@ -144,7 +144,7 @@ const breadcrumbs=[
    <Actions {lang} loc="video"/>
    <a class="link" href={home}>{labels.backHome[lang]}<Arrow size={18} aria-hidden="true"/></a>
   </div>
-  <p class="reading">{t('متطلبات كل سفارة بتختلف. أرسل لنا تعليمات الجهة قبل الترجمة لنتأكد من الشروط الخاصة بمستندك. مدة التجهيز لا تشمل التوصيل.','Embassy requirements vary. Share the instructions for your document before translation so we can check them with you. Delivery time is separate.')}</p>
+  <p class="reading">{t('أرسل لنا نوع المستند واللغة وموعد التقديم لنحدّد معك التكلفة وموعد الاستلام. مدة التجهيز لا تشمل التوصيل.','Tell us the document type, language and submission date so we can confirm the cost and collection time. Delivery time is separate.')}</p>
   <section class="reading video-transcript">
    <h2>{labels.transcript[lang]}</h2>
    {data.transcript.map(paragraph=><p>{paragraph}</p>)}

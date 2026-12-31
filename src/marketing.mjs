@@ -6,8 +6,8 @@ import {areas} from './areas.mjs';
 // Inner الصفحات الداخلية • Footer التواصل • homeFAQs الأسئلة • services الخدمات
 // guide دليل التصديقات • info اللغات والتسعير والخصوصية • languages قائمة اللغات
 export const delivery = {
-  ar: 'استلم الترجمة من مكتبنا في كفر سعد، أو اطلب توصيلها إلى أي محافظة في مصر، أو اختر ملف PDF قابلًا للطباعة إذا قبلته الجهة المستلمة. نؤكد معك رسوم التوصيل وموعد الوصول قبل البدء.',
-  en: 'Collect your translation in Kafr Saad, request delivery anywhere in Egypt or choose a printable PDF if your recipient accepts it. We confirm delivery costs and timing before we start.'
+  ar: 'استلم الترجمة من مكتبنا في كفر سعد، أو اطلب توصيلها إلى أي محافظة في مصر، أو اختر نسخة PDF جاهزة للطباعة. نؤكد معك رسوم التوصيل وموعد الوصول قبل البدء.',
+  en: 'Collect your translation in Kafr Saad, request delivery anywhere in Egypt or choose a printable PDF. We confirm delivery costs and timing before we start.'
 };
 export const estimate = {
   ar: 'نجهّز ترجمتك خلال 24 ساعة في أيام العمل الرسمية. وقت التوصيل يُحسب بشكل منفصل.',
@@ -68,8 +68,8 @@ export const marketing = {
       en: "for visas and business",
     },
     intro: {
-      ar: "من مكتبنا في كفر سعد نخدم دمياط ودمياط الجديدة. أخبرنا بنوع المستند واللغة لتعرف التكلفة. استلم من المكتب، أو بالتوصيل لأي محافظة في مصر، أو بصيغة PDF إذا قبلتها الجهة.",
-      en: "Our Kafr Saad office serves Damietta and New Damietta. Tell us the document type and language for a quote. Choose pickup, delivery across Egypt or a printable PDF if accepted.",
+      ar: "من مكتبنا في كفر سعد نخدم دمياط ودمياط الجديدة. أخبرنا بنوع المستند واللغة لتعرف التكلفة. استلم من المكتب، أو بالتوصيل لأي محافظة في مصر، أو احصل على نسخة PDF جاهزة للطباعة.",
+      en: "Our Kafr Saad office serves Damietta and New Damietta. Tell us the document type and language for a quote. Choose pickup, delivery across Egypt or a printable PDF.",
     },
     assurance: {
       ar: "يمكنك الاستفسار من غير إرسال مستنداتك.",
@@ -101,7 +101,7 @@ export const marketing = {
     },
     travelExample: {
       ar: "عند تجهيز ملف عائلي، نطابق كتابة اسم كل فرد بين شهادة الميلاد والقيد العائلي وجواز السفر.",
-      en: "For a family visa file, we compare spellings across birth certificates, family records and passports.",
+      en: "For a family visa file, we check name spellings across birth certificates, family records and passports.",
     },
     study: {
       ar: "الطلاب والباحثون",
@@ -420,12 +420,12 @@ export const services = [
       tip: 'إذا كان الطلب عائليًا، راجع طريقة كتابة اسم كل فرد في جميع الشهادات قبل تسليم الملف.',
       faq: [
         {
-          q: 'هل تقبل السفارة نسخة إلكترونية من الترجمة؟',
-          a: 'راجع قائمة المستندات الخاصة بتأشيرتك. إذا طلبت السفارة نسخة ورقية مختومة، أخبرنا بموعدك ومكان الاستلام لندخل وقت التوصيل في الحساب.',
+          q: 'كيف أستلم ترجمة أوراق التأشيرة؟',
+          a: 'اختر نسخة PDF جاهزة للطباعة أو نسخة ورقية مختومة. يمكنك استلام الورق من مكتب كفر سعد أو طلب توصيله إلى عنوانك.',
         },
         {
-          q: 'ماذا لو اشترطت السفارة مترجمًا من قائمة محددة؟',
-          a: 'نراجع قائمة السفارة للغة المطلوبة قبل قبول طلبك. إذا لم يكن اعتماد مكتبنا مقبولًا، نخبرك بذلك ولا نبدأ الترجمة.',
+          q: 'كيف أرتّب استلام الترجمة قبل موعد السفارة؟',
+          a: 'حدّد موعد المقابلة ووقت سفرك وعدد النسخ. نؤكّد لك موعد تجهيز الترجمة ونحسب وقت التوصيل إلى مدينتك على حدة.',
         },
       ],
     },
@@ -451,12 +451,12 @@ export const services = [
       tip: 'For family applications, check that each person’s name is spelled consistently across all certificates before submission.',
       faq: [
         {
-          q: 'Will the embassy accept a digital copy?',
-          a: 'Check the document list for your visa category. If the embassy requires a stamped paper copy, tell us when and where you need it so we can allow time for delivery.',
+          q: 'How can I receive my translated visa documents?',
+          a: 'Choose a printable PDF or a stamped paper copy. Collect the paper copy from our Kafr Saad office or have it delivered to your address.',
         },
         {
-          q: 'What if my embassy requires a translator from an approved list?',
-          a: 'We check the embassy’s list for your language before accepting your order. If the embassy does not accept our certification, we tell you and do not start the translation.',
+          q: 'How do I arrange delivery before my embassy appointment?',
+          a: 'Tell us your appointment time, when you plan to travel and how many copies you need. We confirm when the translation will be ready and calculate delivery time separately.',
         },
       ],
     },
@@ -486,7 +486,7 @@ export const services = [
       faq: [
         {
           q: 'هل يمكن ترجمة ملحق عقد فقط؟',
-          a: 'يمكن تسعير الملحق منفصلًا. أرسل البنود والتعريفات التي يحيل إليها للمراجعة، وتحقّق من أن الجهة المستلمة تقبل ترجمة جزئية.',
+          a: 'نعم، نترجم الملحق وحده ونسعّره بشكل مستقل. أرفق البنود والتعريفات التي يحيل إليها الملحق لمراجعة المصطلحات في سياقها.',
         },
         {
           q: 'ماذا لو كانت للشركة ترجمة سابقة للعقد؟',
@@ -517,7 +517,7 @@ export const services = [
       faq: [
         {
           q: 'Can you translate just one annex?',
-          a: 'We can quote for an annex separately. Include the clauses and definitions it refers to for context, and check that the recipient accepts a partial translation.',
+          a: 'Yes. We can translate and quote for the annex separately. Include the clauses and definitions it refers to so we can check the terms in context.',
         },
         {
           q: 'What if our company already has an earlier translation?',
@@ -551,7 +551,7 @@ export const services = [
       faq: [
         {
           q: 'هل تحوّلون التقديرات إلى معدل تراكمي بنظام آخر؟',
-          a: 'ننقل الدرجات ومقياس التقدير كما وردا في الأصل. إذا طلبت الجامعة معادلة للمعدل، اسألها عن جهة التقييم التي تعتمدها.',
+          a: 'ننقل الدرجات ومقياس التقدير كما وردا في الأصل. تحويل المعدل إلى نظام آخر خدمة تقييم أكاديمي منفصلة عن الترجمة.',
         },
         {
           q: 'هل يمكن طلب ترجمة ملخص الرسالة وحده؟',
@@ -582,7 +582,7 @@ export const services = [
       faq: [
         {
           q: 'Will you convert my grades to a different GPA scale?',
-          a: 'We reproduce the grades and grading scale shown on the original. If your university asks for a conversion, check which credential evaluation service it accepts.',
+          a: 'We reproduce the grades and grading scale shown on the original. Converting a GPA to a different scale is a separate academic evaluation service.',
         },
         {
           q: 'Can I order a translation of just the abstract?',
@@ -615,8 +615,8 @@ export const services = [
       tip: 'لترجمة تقرير أشعة، أرسل الصفحة التي كتب فيها الطبيب النتائج والخلاصة. صور الأشعة وحدها لا تحتوي على النص المطلوب ترجمته.',
       faq: [
         {
-          q: 'ماذا يحدث إذا تعذّرت قراءة كلمة بخط اليد؟',
-          a: 'نحدّد موضع الكلمة ونطلب صورة أوضح أو نسخة مطبوعة من الجهة المصدرة قبل اعتماد النص.',
+          q: 'كيف تراجعون التقارير المكتوبة بخط اليد؟',
+          a: 'نراجع المصطلحات والأرقام والوحدات مع الأصل. أرسل صورة واضحة للصفحة كاملة، ولقطة قريبة للملاحظات المكتوبة بخط اليد.',
         },
         {
           q: 'هل تشرح الترجمة نتيجة التحليل؟',
@@ -624,7 +624,7 @@ export const services = [
         },
         {
           q: 'كم تستغرق ترجمة نتائج التحاليل الطبية؟',
-          a: 'نجهّز الترجمة خلال 24 ساعة في أيام العمل الرسمية. أخبرنا إذا كانت الجهة تطلب نسخة ورقية مختومة لنحدّد وقت التوصيل بشكل منفصل.',
+          a: 'نجهّز الترجمة خلال 24 ساعة في أيام العمل الرسمية. للتوصيل، أخبرنا بمدينتك لنحدّد موعد وصول النسخة الورقية المختومة.',
         },
       ],
     },
@@ -650,8 +650,8 @@ export const services = [
       tip: 'For radiology, send the written findings and conclusion. Scan images alone do not provide the report text we need to translate.',
       faq: [
         {
-          q: 'What if a handwritten term is unclear?',
-          a: 'We identify the exact passage and ask for a clearer scan or a typed copy from the issuer before finalising the translation.',
+          q: 'How do you review handwritten reports?',
+          a: 'We check terminology, numbers and units against the original. Send a clear scan of the full page and a close-up of handwritten notes.',
         },
         {
           q: 'Does the translation explain my test results?',
@@ -659,7 +659,7 @@ export const services = [
         },
         {
           q: 'How long does it take to translate medical lab results?',
-          a: 'We prepare the translation within 24 hours on working days. If you need a stamped copy, allow extra time for delivery.',
+          a: 'We prepare the translation within 24 hours on working days. For delivery, tell us your town so we can confirm when your stamped copy will arrive.',
         },
       ],
     },
@@ -735,10 +735,10 @@ export const services = [
 // guide
 const questions = {
  embassy:['كيف أطلب ترجمة شهادة ميلاد لملف عائلي؟','أرسل صورة كاملة تشمل الأختام على الوجهين إن وجدت. اكتب أسماء الوالدين كما تظهر في جوازات السفر، ونبّهنا لأي اختلاف في تهجئة الاسم بين الشهادات.','How do I request a birth certificate translation for a family application?','Include stamps on both sides where present. Give the parents’ names as written in their passports and flag spelling differences across certificates.'],
- legal:['كيف نراجع عقد توريد أثاث ثنائي اللغة؟','أرسل النسخة النهائية وجدول المواصفات. نطابق أرقام البنود والإحالات إلى الملاحق ووحدات القياس بين النصين، ونلفت انتباهك إلى أي اختلاف في الأصل. مثلًا، إذا أحال بند التسليم إلى الملحق «ب» بينما تشير الترجمة إلى الملحق «أ»، نراجع الإحالة معك قبل اعتماد النسخة.','What do you check in a bilingual furniture supply agreement?','Share the final agreement and specifications. We compare clause numbers, annex references and units across both texts and flag discrepancies in the source. For example, if the delivery clause refers to Annex B and the translation cites Annex A, we check the reference with you before finalising the text.'],
- medical:['هل ترجمة التحاليل الطبية تشمل تفسير النتائج؟','نترجم أسماء الفحوص والملاحظات المكتوبة في التقرير. ننقل كل نتيجة مع وحدتها والنطاق المرجعي المقابل لها كما ورد، دون تشخيص أو إضافة تفسير طبي. مثلًا، إذا وردت نتيجة أقل من 5 في صورة «<5» نحافظ على علامة المقارنة، لأن كتابة 5 وحدها تغيّر المعنى.','Does a lab report translation explain my results?','We translate test names and written comments and preserve each value, unit and reference range as recorded. We do not add a diagnosis or medical interpretation. For example, a value reported as “<5” stays “<5”. Removing the sign would turn a limit into an exact result.'],
+ legal:['كيف نراجع عقد توريد أثاث ثنائي اللغة؟','أرسل النسخة النهائية وجدول المواصفات. نطابق أرقام البنود والإحالات إلى الملاحق ووحدات القياس بين النصين، ونلفت انتباهك إلى أي اختلاف في الأصل. مثلًا، إذا أحال بند التسليم إلى الملحق «ب» بينما تشير الترجمة إلى الملحق «أ»، نراجع الإحالة معك قبل اعتماد النسخة.','What do you check in a bilingual furniture supply agreement?','Share the final agreement and specifications. We check clause numbers, annex references and units in both languages and flag discrepancies in the source. For example, if the delivery clause refers to Annex B and the translation cites Annex A, we check the reference with you before finalising the text.'],
+ medical:['هل ترجمة التحاليل الطبية تشمل تفسير النتائج؟','نترجم أسماء الفحوص والملاحظات المكتوبة في التقرير. ننقل كل نتيجة مع وحدتها والنطاق المرجعي المقابل لها كما ورد، دون تشخيص أو إضافة تفسير طبي. مثلًا، إذا وردت نتيجة أقل من 5 في صورة «<5» نحافظ على علامة «أقل من»، لأن كتابة 5 وحدها تغيّر المعنى.','Does a lab report translation explain my results?','We translate test names and written comments and preserve each value, unit and reference range as recorded. We do not add a diagnosis or medical interpretation. For example, a value reported as “<5” stays “<5”. Removing the sign would turn a limit into an exact result.'],
  academic:['ماذا لو اختلف اسم التخصص بين الشهادة وكشف الدرجات؟','أرسل الوثيقتين وأي مسمى رسمي صادر عن الجامعة. نراجع الاختلاف معك قبل الختم مع الحفاظ على ما ورد في كل أصل.','What if my major is named differently on my degree and transcript?','Send both documents and any official programme title from the university. We flag differences before stamping while preserving the wording of each original.'],
- financial:['كيف أجهّز فاتورة تصدير معها قائمة تعبئة؟','استخدم آخر نسخة من كل ملف وبيّن مرجع الشحنة. نطابق أكواد الأصناف والكميات والعملة مع المستندات ونراجع معك أي اختلاف قبل التسليم. مثلًا، إذا ذكرت الفاتورة 120 قطعة والقائمة 10 صناديق، نراجع عدد القطع في كل صندوق قبل المقارنة.','How should I submit an export invoice and packing list?','Send the latest version of each with the shipment reference. We check item codes, quantities and currency against the documents and flag differences before delivery. If an invoice lists 120 items and the packing list shows 10 cartons, we check the number of items per carton before comparing quantities.']
+ financial:['كيف أجهّز فاتورة تصدير معها قائمة تعبئة؟','استخدم آخر نسخة من كل ملف وبيّن مرجع الشحنة. نطابق أكواد الأصناف والكميات والعملة مع المستندات ونراجع معك أي اختلاف قبل التسليم. مثلًا، إذا ذكرت الفاتورة 120 قطعة والقائمة 10 صناديق، نراجع عدد القطع في كل صندوق للتأكد من تطابق الإجمالي.','How should I submit an export invoice and packing list?','Send the latest version of each with the shipment reference. We check item codes, quantities and currency against the documents and flag differences before delivery. If an invoice lists 120 items and the packing list shows 10 cartons, we check the number of items per carton to verify the total.']
 };
 for(const service of services){
  const [q,a,enQ,enA]=questions[service.slug];
@@ -748,9 +748,9 @@ for(const service of services){
 const fileExamples = {
  academic: [
   'درست بالخارج وسأقدّم شهادتي في مصر. ماذا أرسل؟',
-  'اذكر اسم الجامعة أو الجهة في مصر واللغة التي طلبتها. إذا طلبت ترجمة الشهادة إلى العربية، تحقّق هل تحتاج معها إلى كشف الدرجات ووصف المقررات. أرسل التعليمات وحدّد كتابة اسمك بالعربية كما ترد في أوراقك الرسمية.',
+  'اذكر اسم الجامعة أو الجهة في مصر ولغة الترجمة. حدّد المستندات التي تريد ترجمتها، مثل الشهادة وكشف الدرجات ووصف المقررات. اكتب اسمك بالعربية كما ورد في أوراقك الرسمية.',
   'I studied abroad and need to submit my degree in Egypt. What should I send?',
-  'Tell us which Egyptian institution will receive it and the language it requires. If it asks for an Arabic translation, check whether it also needs your transcript and course descriptions. Share its instructions and the Arabic spelling of your name on official records.'
+  'Tell us the Egyptian institution and target language. List the documents you need translated, such as your degree, transcript and course descriptions. Include the Arabic spelling of your name as it appears on official records.'
  ],
  financial: [
   'هل أرفق كتالوج الأثاث وشهادة المنشأ مع فاتورة التصدير؟',
@@ -760,9 +760,9 @@ const fileExamples = {
  ],
  embassy: [
   'ما المطلوب لترجمة برنت التأمينات للعمل بالخارج؟',
-  'إذا طلبت جهة العمل بيان التأمينات، اسألها هل تحتاج كل فترات الاشتراك أم فترة محددة. أرسل تعليماتها مع صورة واضحة لأسماء جهات العمل وتواريخ بداية كل فترة ونهايتها، بما فيها أي أختام على الظهر.',
+  'حدّد فترات الاشتراك المطلوب ترجمتها. أرسل صورة واضحة لأسماء جهات العمل وتواريخ بداية كل فترة ونهايتها، مع الأختام على ظهر المستند.',
   'What do I need to translate a social insurance statement for work abroad?',
-  'Ask the employer whether they need your full contribution history or specific periods. Include their instructions and a clear copy showing employer names, start and end dates and any stamps on the back.'
+  'Specify the contribution periods to translate. Include a clear copy showing employer names, start and end dates and any stamps on the back.'
  ]
 };
 for (const service of services) {
@@ -780,27 +780,27 @@ const legalisation = 'https://www.netherlandsworldwide.nl/legalisation/what-is-l
 export const guide = {
   ar: {
     title: 'توثيق الخارجية في دمياط وترجمة المستندات في مصر | الخياط',
-    description: 'دليل عملي لمكاتب توثيق وتصديق وزارة الخارجية المصرية وعلاقتها بالترجمة المعتمدة: هل تترجم قبل التصديق أم بعده؟ وكيف تجهّز مستنداتك للسفارات.',
+    description: 'نجهّز ترجمة مستنداتك المعتمدة في دمياط ونساعدك في إجراءات تصديق الخارجية المصرية. تعرّف على ترتيب الترجمة والتصديق وتجهيز أوراق السفارات.',
     heading: 'كيف تجهّز أوراقك للتصديق والترجمة في مصر؟',
-    intro: 'إذا كنت تقدّم شهادة ميلاد لسفارة أو كشف درجات لجامعة بالخارج، فابدأ بشروط الجهة التي ستستلم أوراقك. استخدم هذا الدليل لتحديد الخطوات التي تنطبق على مستندك وترتيبها.',
+    intro: 'في الخياط نراجع مستنداتك ونرتّب معك خطوات الترجمة والتصديق، من شهادة الميلاد لملف السفر إلى كشف الدرجات للتقديم الجامعي.',
     steps: [
       {
-        title: 'اطلب قائمة المتطلبات',
-        text: 'اسأل الجهة المستلمة عن لغة الترجمة، وهل تحتاج إلى أصل حديث أو نسخة رسمية، وما إذا كانت تقبل ملفًا إلكترونيًا. احتفظ بتعليماتها المكتوبة لتشاركها مع المترجم.',
+        title: 'جهّز بيانات طلب الترجمة',
+        text: 'حدّد لغة الترجمة ونوع المستند وعدد النسخ وموعد التقديم. أرفق التعليمات المكتوبة مع صورة واضحة للمستند من الوجهين.',
       },
       {
-        title: 'تأكد ممن يحق له الترجمة',
-        text: 'قد تشترط الجهة مترجمًا من قائمة محددة. فمثلًا، إذا اخترت ترجمة وثيقة مصرية في مصر لاستخدامها في هولندا، فتحقّق من شرط الترجمة لدى المكتب الحكومي التابع للوزارة المصدرة للوثيقة.',
+        title: 'تجهيز وثيقة مصرية للاستخدام في هولندا',
+        text: 'يشرح الدليل الهولندي الرسمي خطوات ترجمة الوثائق المصرية وتصديقها. ابدأ بالقسم الخاص بنوع وثيقتك، وحدّد بلد إجراء الترجمة لترتيب الخطوات.',
         link: { url: netherlands, label: 'شروط هولندا للوثائق المصرية' },
       },
       {
         title: 'حدّد الأختام المطلوبة وترتيبها',
-        text: 'اسأل جهة الإصدار عن الاعتمادات اللازمة قبل تصديق الخارجية المصرية. ثم راجع تعليمات السفارة لمعرفة ما إذا كان التصديق يشمل الأصل والترجمة معًا، وهل عليك تقديمهما للسفارة أيضًا.',
+        text: 'نراجع معك الأختام الموجودة على الأصل وتعليمات السفارة، ونرتّب خطوات تصديق الأصل والترجمة قبل موعد التقديم.',
       },
       {
-        title: 'كيف تجد مكتب تصديقات الخارجية في دمياط؟',
-        text: 'للبحث عن مكتب توثيق الخارجية في دمياط، افتح دليل الوزارة أدناه وراجع بيانات مكتب التصديقات قبل التحرك. مقر الخياط في كفر سعد مخصص للترجمة. تأكّد من أن المكتب يتعامل مع نوع مستندك، واسأل عن المواعيد والرسوم والأوراق المطلوبة قبل الذهاب.',
-        link: { url: offices, label: 'دليل مكاتب التصديقات في مصر' },
+        title: 'كيف يساعدك الخياط في تصديقات الخارجية بدمياط؟',
+        text: 'أرسل لنا نوع المستند وبلد الاستخدام وموعد التقديم. نجهّز الترجمة المعتمدة في مكتبنا بكفر سعد ونساعدك في إجراءات التصديق الرسمي الذي تصدره وزارة الخارجية المصرية.',
+        link: { url: offices, label: 'بيانات التصديقات على موقع وزارة الخارجية المصرية' },
       },
       {
         title: 'ما المطلوب لترجمة أوراق تأشيرة زيارة بريطانيا؟',
@@ -809,17 +809,17 @@ export const guide = {
       },
       {
         title: 'راجع المستند قبل تقديمه',
-        text: 'طابق كتابة الأسماء مع جواز السفر، وراجع التواريخ والأرقام وعدد الصفحات. إذا أُضيف ختم بعد الترجمة، فاسأل الجهة المستلمة إن كانت تحتاج إلى ترجمة نصّه أيضًا.',
+        text: 'طابق كتابة الأسماء مع جواز السفر، وراجع التواريخ والأرقام وعدد الصفحات. أرسل لنا صورة أي ختم جديد لنراجع نصّه معك.',
       },
     ],
     faq: [
       {
         q: 'ما الفرق بين اعتماد الترجمة وتصديق الخارجية؟',
-        a: 'باعتماد الترجمة يؤكد المترجم مطابقة النص للمستند المقدم. أما التصديق الرسمي فيتعلق بصحة الأختام والتوقيعات على الوثيقة. إذا اشترطت الجهة تصديق الخارجية، فيلزم إتمامه حتى مع وجود ختم المترجم.',
+        a: 'باعتماد الترجمة يؤكد المترجم مطابقة النص للمستند المقدم. أما التصديق الرسمي فيتعلق بصحة الأختام والتوقيعات على الوثيقة. وختم المترجم وتصديق الخارجية إجراءان منفصلان.',
       },
       {
         q: 'هل أترجم المستند قبل تصديق الخارجية أم بعده؟',
-        a: 'يتوقف الترتيب على الجهة المستلمة. إذا طلبت ترجمة ختم الخارجية، فجهّز الأصل المصدّق أولًا. وإذا طلبت تصديق الترجمة نفسها، فتأكد قبل طلبها من المترجم المقبول وكيفية اعتماد توقيعه.',
+        a: 'لترجمة نص ختم الخارجية، جهّز الأصل المصدّق أولًا حتى يظهر الختم في الترجمة. أمّا لتصديق الترجمة نفسها، فتبدأ بترجمة المستند ثم تستكمل إجراءات التصديق على النسخة المترجمة.',
       },
       {
         q: 'هل يقوم مكتب الترجمة بتوثيق الأوراق في وزارة الخارجية؟',
@@ -832,27 +832,27 @@ export const guide = {
   },
   en: {
     title: 'Document Attestation and Translation in Egypt | Elkhiat',
-    description: 'Check when to translate an Egyptian document, what to ask the recipient and where to find Ministry of Foreign Affairs attestation offices.',
+    description: 'Elkhiat helps you prepare certified translations in Damietta and plan Egyptian Ministry of Foreign Affairs attestation for your documents.',
     heading: 'How to prepare Egyptian documents for use abroad',
-    intro: 'A university reviewing a transcript may have different requirements from an embassy processing a birth certificate. Use these questions to work out which steps apply to your document and in what order.',
+    intro: 'At Elkhiat, we review your documents and plan translation and attestation with you, from a birth certificate for a visa to a transcript for university admission.',
     steps: [
       {
-        title: 'Get the requirements in writing',
-        text: 'Ask the recipient which languages they accept, whether they need a recently issued original or an official copy, and whether you can submit a digital file. Save their instructions for the translator.',
+        title: 'Prepare your translation request',
+        text: 'Note the target language, document type, number of copies and submission deadline. Share any written instructions and clear scans of both sides with your translator.',
       },
       {
-        title: 'Check who can translate the document',
-        text: 'Some authorities accept only specific translators. For example, if you plan to have an Egyptian document translated in Egypt for use in the Netherlands, check the Dutch requirement to use the issuing ministry’s government translation office.',
+        title: 'Prepare an Egyptian document for use in the Netherlands',
+        text: 'The official Dutch guide explains how to translate and legalise Egyptian documents. Find your document type and the country where you plan to have it translated to identify the steps in order.',
         link: { url: netherlands, label: 'Dutch requirements for Egyptian documents' },
       },
       {
         title: 'Confirm which stamps you need and when',
-        text: 'Ask the issuing authority what endorsements you need before Egyptian Ministry of Foreign Affairs attestation. Check the embassy’s instructions to see whether both the original and the translation need legalisation and whether the embassy must also stamp them.',
+        text: 'We review the stamps on your original and the embassy instructions with you, then plan the attestation steps for the original and the translation before your appointment.',
       },
       {
-        title: 'Choose an attestation office',
-        text: 'If you need attestation, use the Egyptian Ministry of Foreign Affairs directory to find a nearby office. Check that it handles your type of document and confirm opening hours, fees and required paperwork before you travel.',
-        link: { url: offices, label: 'Find an attestation office in Egypt (Arabic)' },
+        title: 'How Elkhiat helps with attestation in Damietta',
+        text: 'Send us the document type, destination country and submission date. Our Kafr Saad team prepares your certified translation and helps with the attestation process. The Egyptian Ministry of Foreign Affairs issues the official attestation.',
+        link: { url: offices, label: 'Egyptian Ministry of Foreign Affairs attestation information (Arabic)' },
       },
       {
         title: 'What should a translation for a UK visit visa include?',
@@ -861,17 +861,17 @@ export const guide = {
       },
       {
         title: 'Review the complete set before submission',
-        text: 'Match name spellings to the passport and check dates, numbers and page counts. If a stamp was added after translation, ask the recipient whether they also need the stamp translated.',
+        text: 'Match name spellings to the passport and check dates, numbers and page counts. Send us a scan of any new stamp so we can review its wording with you.',
       },
     ],
     faq: [
       {
         q: 'How does certified translation differ from legalisation?',
-        a: 'The translator certifies that the translation matches the document provided. Legalisation authenticates official stamps and signatures. If the recipient requires ministry attestation, you still need that step even when the translation is certified.',
+        a: 'The translator certifies that the translation matches the document provided. Legalisation authenticates official stamps and signatures. Ministry attestation and the translator’s stamp are separate steps.',
       },
       {
         q: 'Should I translate my document before or after attestation?',
-        a: 'Follow the recipient’s instructions. If they need the ministry stamp translated, have the original attested first. If they require attestation of the translation itself, check which translators they accept and how the signature must be authenticated before ordering.',
+        a: 'To include the ministry stamp in the translation, have the original attested first. To obtain attestation of the translation itself, prepare the translation first and then complete the attestation steps for that copy.',
       },
       {
         q: 'Does the translation office handle Ministry of Foreign Affairs attestation?',
@@ -912,11 +912,11 @@ export const info={
     ['التعريب والتوطين','نكيّف لغة المواقع والتطبيقات والبرمجيات والحملات التسويقية لتناسب ثقافة الجمهور المستهدف.'],
     ['كتابة المحتوى والتدقيق اللغوي','نكتب بأسلوب يعكس هوية علامتك التجارية، ونحرّر النصوص ونراجع اللغة واتساق المصطلحات.']
    ],
-   languages:'اللغات التي نترجمها', languageIntro:'إذا لم تجد لغتك ضمن الأمثلة، أخبرنا بلغة الأصل واللغة المطلوبة لنؤكد توفر الخدمة.',
+   languages:'اللغات التي نترجمها', languageIntro:'أخبرنا بلغة المستند واللغة المطلوبة ونوع النص، ونحدّد لك التكلفة وموعد التسليم.',
    groups:[['اللغات الأوروبية','الإنجليزية، الفرنسية، الألمانية، الإيطالية، الإسبانية، البرتغالية، الهولندية، الروسية، السويدية، البولندية، اليونانية، التشيكية، الرومانية والأوكرانية.'],['اللغات الآسيوية والشرقية','الصينية، اليابانية، الكورية، التركية، التايلاندية، الهندية، الفارسية، الأردية، الإندونيسية والملايوية.']],
    languageLink:'استكشف خدمات اللغات',
    requirements:['اسم السفارة','غرض التقديم','نوع المستند','لغة الترجمة','تهجئة الاسم في الجواز','التصديقات المطلوبة','عدد النسخ','موعد التقديم'],
-   check:'تختلف الشروط حسب السفارة ونوع المعاملة. شاركنا تعليمات الجهة المستلمة لنراجع متطلبات الترجمة والتصديقات معك قبل البدء. قرار قبول المستند للجهة المستلمة.',
+   check:'شاركنا قائمة المستندات وموعد التقديم. نراجع معك الأسماء واللغة وعدد النسخ وخطوات التصديق قبل البدء.',
    docs:[
     ['الوثائق الشخصية والأحوال المدنية',['شهادات الميلاد والوفاة وعقود الزواج والطلاق، اليدوية والمميكنة.','القيود الفردية والعائلية وصحف الحالة الجنائية (الفيش والتشبيه).','بطاقات الرقم القومي وجوازات السفر ورخص القيادة.']],
     ['المستندات التعليمية والمهنية',['الشهادات الدراسية والجامعية وبيانات الدرجات وشهادات التخرج والدراسات العليا.','شهادات الخبرة وخطابات التوصية والموارد البشرية (HR Letters).','بيانات التأمينات الاجتماعية والمعاشات ومفردات المرتب.']],
@@ -948,11 +948,11 @@ export const info={
     ['Arabic localisation','We adapt websites, apps, software and marketing campaigns to the language and culture of your audience.'],
     ['Content writing and proofreading','We write in your brand voice, edit drafts and check grammar, style and terminology throughout each text.']
    ],
-   languages:'Languages we translate',languageIntro:'If your language is missing from these examples, tell us your source and target languages so we can confirm availability.',
+   languages:'Languages we translate',languageIntro:'Tell us the document type and the source and target languages for a price and delivery date.',
    groups:[['European languages','English, French, German, Italian, Spanish, Portuguese, Dutch, Russian, Swedish, Polish, Greek, Czech, Romanian and Ukrainian.'],['Asian and Eastern languages','Chinese, Japanese, Korean, Turkish, Thai, Hindi, Persian, Urdu, Indonesian and Malay.']],
    languageLink:'Explore language services',
    requirements:['Embassy name','Purpose of application','Document type','Target language','Name as shown on passport','Required attestations','Number of copies','Submission date'],
-   check:'Requirements vary by embassy and application. Share the recipient’s instructions so we can review the translation and attestation steps with you before starting. The receiving authority decides whether to accept the document.',
+   check:'Share your document list and appointment date. We review names, target language, copy count and attestation steps with you before we start.',
    docs:[
     ['Personal and civil records',['Birth, death, marriage and divorce certificates, both handwritten and computer-issued.','Individual and family registers and criminal record certificates.','National ID cards, passports and driving licences.']],
     ['Education and employment',['School and university certificates, transcripts, degrees and postgraduate qualifications.','Employment certificates, references and HR letters.','Social insurance records, pension statements and salary breakdowns.']],
@@ -967,10 +967,10 @@ export const info={
  languages:{
   ar:{title:'لغات الترجمة المعتمدة في دمياط | الخياط',heading:'ترجمة معتمدة من العربية وإليها',description:'نترجم مستنداتك بين العربية والإنجليزية والألمانية والإيطالية ولغات أخرى في محافظة دمياط. أرسل لغة المستند وبلد التقديم لمعرفة السعر والموعد.',intro:'اختر اللغة المطلوبة وحدّد بلد التقديم واسم الجهة المستلمة. إذا كان لديك نموذج ترجمة أو تعليمات خاصة، أشر إليها عند طلب التسعير.',faq:[
     {q:'هل تختلف تكلفة الترجمة بين اللغات؟',a:'نعم. نراجع لغة الأصل واللغة المطلوبة وتخصص النص وعدد الصفحات، ثم نحدّد السعر قبل بدء العمل.'},
-    {q:'ماذا أفعل إذا لم أجد اللغة المطلوبة؟',a:'اكتب اللغة في نموذج التسعير وحدد لغة المستند الأصلي في الملاحظات. سنؤكد توافر التخصص المطلوب وموعد التسليم.'}]},
+    {q:'كيف أطلب ترجمة مستند بأكثر من لغة؟',a:'اكتب اللغة الأولى في خانة لغة الترجمة، وأضف لغة الأصل وباقي اللغات وعدد النسخ في الملاحظات. نحدّد لك تكلفة كل ترجمة وموعد التسليم.'}]},
   en:{title:'Languages for Certified Translation in Damietta | Elkhiat',heading:'Certified translation to and from Arabic',description:'Find certified translation in Damietta for English, French, German and other languages. Tell us your language pair and destination for a quote.',intro:'Specify your source and target languages, destination country and receiving authority. Mention any required templates or instructions when requesting a quote.',faq:[
     {q:'Does the price vary by language?',a:'Yes. We review both languages, the subject matter and the page count before we give you a price.'},
-    {q:'What if I cannot find my language?',a:'Enter the target language on the quote form and note the source language in the comments. We will confirm availability and turnaround.'}]}
+    {q:'How do I request a translation into several languages?',a:'Enter the first target language on the form. Add the source language, other target languages and number of copies in the notes. We confirm the price for each translation and the delivery date.'}]}
  },
  quote:{
   ar:{title:'أسعار الترجمة بدمياط وطلب عرض سعر للترجمة المعتمدة | الخياط',heading:'أسعار الترجمة بدمياط',description:'اعرف كيف نحسب سعر الترجمة المعتمدة في دمياط للمستند الواحد. اسأل على واتساب أو أرفق مستنداتك لتأكيد التكلفة وموعد التجهيز ورسوم التوصيل.',intro:'نحدّد سعر كل مستند حسب اللغة وعدد الصفحات والجداول والأختام المطلوبة. اسألنا على واتساب من غير مرفقات، أو أرسل صور المستندات للتسعير.'},
@@ -1026,7 +1026,7 @@ export const languages=[
  ['de','Deutsch','الألمانية','German','للتقديم الجامعي ومعادلة المؤهلات في ألمانيا والنمسا. أرفق تعليمات الجهة بشأن التصديق أو الترجمة المحلّفة.','For university applications and qualification recognition in Germany and Austria. Include instructions on legalisation or sworn translation.','academic'],
  ['it','Italiano','الإيطالية','Italian','لملفات لمّ الشمل والدراسة والعمل في إيطاليا. راجع توافق الأسماء في وثائق الأسرة.','For family reunification, study and work in Italy. Check names across civil records.','embassy'],
  ['fr','Français','الفرنسية','French','لشهادات الدراسة وملفات السفر إلى فرنسا وبلجيكا وكيبيك. حدّد البلد ومتطلبات التقديم.','For academic and visa documents for France, Belgium and Quebec. Specify the destination and its requirements.','academic'],
- ['es','Español','الإسبانية','Spanish','للمستندات الرسمية في إسبانيا وأمريكا اللاتينية. تحقّق من شروط الجهة التي ستستلم الترجمة.','For official documents in Spain and Latin America. Check the recipient’s rules first.','legal'],
+ ['es','Español','الإسبانية','Spanish','للمستندات الرسمية في إسبانيا وأمريكا اللاتينية. اذكر بلد التقديم واكتب الأسماء كما ترد في جواز السفر.','For official documents in Spain and Latin America. Specify the destination country and use passport spellings for names.','legal'],
  ['tr','Türkçe','التركية','Turkish','لوثائق الإقامة والتعاملات التجارية في تركيا. اذكر الاسم المسجّل للشركة كما هو.','For residence and business paperwork in Türkiye. Give the registered company name.','financial']
 ];
 
