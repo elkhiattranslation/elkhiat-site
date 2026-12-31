@@ -1,11 +1,10 @@
 ---
-import {Target,Eye,FileText,Headphones,MessagesSquare,Globe2,PenLine,ChevronDown,ArrowLeft,ArrowRight} from '@lucide/astro';
+import {Check,Target,Eye,FileText,Headphones,MessagesSquare,Globe2,PenLine,ChevronDown,ArrowLeft,ArrowRight} from '@lucide/astro';
 import Photo from './Photo.astro';
 import Actions from './Actions.astro';
 import {path,whatsapp} from '../config';
 import {services,marketing} from '../marketing.mjs';
 import WhatsApp from './WhatsApp.astro';
-import flags from './aboutFlags.mjs';
 const {lang,data:d,embedded=false,servicesOnly=false}=Astro.props;
 const SectionHeading=embedded&&!servicesOnly?'h3':'h2';
 const ItemHeading=embedded&&!servicesOnly?'h4':'h3';
@@ -59,7 +58,7 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
  {!servicesOnly&&<>
  <section class="wrap block" id={ids[2]}>
   <SectionHeading class="section-title">{d.sections[2]}</SectionHeading>
-  <ul class="flags">{d.countries.map((country,i)=><li><img alt="" width="32" height="24" loading="lazy" src={flags[i]}/>{country}</li>)}</ul>
+  <ul class="requirements">{d.requirements.map(item=><li><Check aria-hidden="true" size={20}/>{item}</li>)}</ul>
   <p>{d.check}</p>
  </section>
  <section class="tint" id={ids[3]}><div class="wrap block">
@@ -86,11 +85,11 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
  .jumps svg{margin-inline-start:auto}
  .jumps .standalone{color:var(--teal);text-decoration:underline}
  @media(max-width:850px){.intro-grid{grid-template-columns:1fr;gap:1.4rem}.jumps a{padding-block:.6rem}}
- .jumps a,.flags li,summary{display:flex;align-items:center;gap:.8rem;font-weight:700;min-height:44px}
+ .jumps a,.requirements li,summary{display:flex;align-items:center;gap:.8rem;font-weight:700;min-height:44px}
  .section-title{margin:0 0 1.3rem;font-size:clamp(1.58rem,2.75vw,2rem)}
  h4{margin:0;color:var(--ink);font-size:1.1rem;font-weight:800;line-height:1.4;text-wrap:balance}
  .section-title:before{content:"";display:block;background:#bb8029;height:4px;width:3rem;border-radius:3px;margin-bottom:.75rem}
- .values,.skills,.flags,.specialties{display:grid;gap:1rem}
+ .values,.skills,.requirements,.specialties{display:grid;gap:1rem}
  .values{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1.25rem}
  .specialties{list-style:none;padding:0;margin:0 0 1rem;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem}
  .specialties li{display:flex;align-items:center;justify-content:space-between;gap:.4rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.65rem}
@@ -102,13 +101,13 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
  .values>div{background:var(--mist)}
  .values svg,.skills svg{float:inline-start;margin-inline-end:.7rem;color:var(--teal)}
  .values p,.skills p{clear:both;margin-bottom:0}
- .flags{list-style:none;padding:0;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:1.4rem}
+ .requirements{list-style:none;padding:0;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:1.4rem}
  .skills{grid-template-columns:repeat(3,minmax(0,1fr))}
  .skills>div:first-child{grid-column:span 2}
  .languages,.contact h2{font-size:1.5rem}
  .languages{margin-top:2rem}
- .flags li{border-bottom:1px solid var(--line);padding-bottom:.6rem}
- .flags img{width:32px;height:24px;box-shadow:0 0 0 1px var(--line);border-radius:3px}
+ .requirements li{border-bottom:1px solid var(--line);padding-bottom:.6rem}
+ .requirements svg{color:var(--teal);flex:none}
  .docs{margin-block:1.5rem}
  details{margin-top:.6rem;padding:0 1.1rem}
  summary{justify-content:space-between;padding-block:.8rem;color:var(--ink);list-style:none}
@@ -116,7 +115,7 @@ const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
  details[open] svg{transform:rotate(180deg)}
  details ul{margin-top:0;padding-inline-start:1.4rem}
  .contact{border-inline-start:5px solid var(--gold)}
- @media(max-width:940px){.skills,.flags{grid-template-columns:repeat(2,minmax(0,1fr))}}
- @media(max-width:620px){.values,.skills{display:grid;grid-template-columns:1fr}.skills>div:first-child{grid-column:auto}.flags{font-size:.89rem;gap:.6rem}.flags li{gap:.5rem}.flags img{width:24px;height:18px}.jumps{gap:.25rem .9rem;font-size:.9rem}.contact{padding:.9rem}}
- @media(max-width:390px){.flags{grid-template-columns:1fr}}
+ @media(max-width:940px){.skills,.requirements{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:620px){.values,.skills{display:grid;grid-template-columns:1fr}.skills>div:first-child{grid-column:auto}.requirements{font-size:.89rem;gap:.6rem}.requirements li{gap:.5rem}.jumps{gap:.25rem .9rem;font-size:.9rem}.contact{padding:.9rem}}
+ @media(max-width:390px){.requirements{grid-template-columns:1fr}}
 </style>

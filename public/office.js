@@ -67,7 +67,7 @@ function render(){
     const avatar=node('span',Array.from(i.name)[0],'avatar '+i.status);avatar.setAttribute('aria-hidden','true');
     cell('العميل',[avatar,name,node('small','#'+i.id.slice(-6),'id')]);
     const target=node('small',i.target);target.dir='auto';
-    cell('الخدمة',[node('span',i.service),target]);
+    cell('الخدمة',[node('span',i.service),target,node('small','المرفقات '+fmt.format(i.files?.length || 1))]);
     cell('تاريخ الطلب',[node('bdi',date.format(new Date(i.received))),node('small',when(i.received))]);
     cell('التسليم',[i.due?date.format(new Date(i.due+'T12:00Z')):'—']);
     cell('السعر بالجنيه',[i.price!==''?fmt.format(Number(i.price)):'—']);
@@ -138,12 +138,23 @@ function show(i){
   $('#received').textContent=date.format(new Date(i.received))+' · '+when(i.received);
   $('#service').textContent=i.service+' · '+i.target;$('#notes').textContent=i.notes;
   displayContact(i.contact,i.email);
-  $('#fileinfo').textContent=i.ext.toUpperCase()+' · '+fmt.format(Math.ceil(i.size/1024))+' ك.ب';
-  const src='/admin/file?id='+encodeURIComponent(i.id);
-  $('#download').href=src+'&download=1';hidePreview();
+  const files=i.files || [i];
+  const select=$('#attachments');
+  select.replaceChildren(...files.map((file,n)=>new Option('مرفق '+fmt.format(n+1)+' من '+fmt.format(files.length)+' · '+file.ext.toUpperCase(),String(n))));
+  select.hidden=files.length===1;
+  let src, attachment;
+  const selectFile=()=>{
+    hidePreview();
+    attachment=files[select.selectedIndex];
+    $('#fileinfo').textContent=attachment.ext.toUpperCase()+' · '+fmt.format(Math.ceil(attachment.size/1024))+' ك.ب';
+    src='/admin/file?id='+encodeURIComponent(i.id)+'&file='+select.selectedIndex;
+    $('#download').href=src+'&download=1';
+  };
+  select.onchange=selectFile;
+  selectFile();
   $('#view').onclick=()=>{
     if($('#viewer').childElementCount)return hidePreview();
-    const media=node(i.ext==='pdf'?'iframe':'img');
+    const media=node(attachment.ext==='pdf'?'iframe':'img');
     media.title='معاينة المستند';media.alt='المستند المرفق';
     media.onerror=()=>{media.replaceWith(node('p','تعذّرت المعاينة. جرّب التحميل أو أعد تسجيل الدخول.'))};
     media.src=src;$('#viewer').append(media);$('#view').textContent='إغلاق المعاينة';

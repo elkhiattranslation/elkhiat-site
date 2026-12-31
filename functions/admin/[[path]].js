@@ -1,3 +1,4 @@
+import {MAX_FILES} from '../../shared/quote.js';
 import {allowed} from '../../shared/admin-access.js';
 import {valid,batch,rows,documentResponse,change} from '../../shared/admin-store.js';
 import {page} from '../../shared/admin-page.js';
@@ -21,8 +22,9 @@ export async function onRequest({request,env}) {
   try{
     if(route==='/admin/file'&&request.method==='GET'){
       const id=url.searchParams.get('id');
-      if(!valid(id))return error(400);
-      return await documentResponse(env.QUOTES,id,url.searchParams.get('download')==='1',headers)||error(404);
+      const index=url.searchParams.get('file')??'0';
+      if(!valid(id)||url.searchParams.getAll('file').length>1||!/^\d+$/.test(index)||Number(index)>=MAX_FILES)return error(400);
+      return await documentResponse(env.QUOTES,id,url.searchParams.get('download')==='1',headers,Number(index))||error(404);
     }
     if(route!=='/admin/data'||request.method!=='POST')return error(404);
     if(request.headers.get('Origin')!==url.origin||request.headers.get('Content-Type')!=='application/json')return error(403);

@@ -270,12 +270,7 @@ body #contact .map iframe{height:340px}
 }
 
 
-body .review-panel figure{flex:1 1 25rem;border-inline-start:1px solid #f3dc9955;padding-inline-start:1.8rem}
-.review-panel [role=img]{color:var(--light-gold);letter-spacing:.16em}
-.review-panel blockquote{color:white;font:700 clamp(1.23rem,1.95vw,1.65rem)/1.7 var(--display);margin:.3rem 0}
-.review-panel figcaption{color:#e6eaf2;font-size:.96rem}
 body .has-dock .dock .btn.wa,.has-dock nav.dock a.btn.wa[data-track]{background:linear-gradient(110deg,var(--light-gold),var(--gold));color:var(--night)}
-@media(max-width:760px){body .review-panel figure{border-inline-start:0;border-top:1px solid #f3dc9955;padding:1rem 0 0}}
 .stage-links{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center}
 .video-watch{display:grid;gap:1.75rem}
 .video-player{max-width:960px;width:100%;aspect-ratio:16/9;background:var(--night);border-radius:clamp(12px,1.3vw,20px);overflow:hidden;box-shadow:0 0 0 1px #d4af3766,0 16px 40px #080e1826}

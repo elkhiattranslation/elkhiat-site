@@ -1,5 +1,5 @@
 ---
-import {marketing} from '../marketing.mjs';
+import {marketing,delivery,estimate} from '../marketing.mjs';
 import { CircleCheck,ArrowLeft,ArrowRight,Mail,ExternalLink,Lightbulb } from '@lucide/astro';
 import { SITE,copy,path } from '../config';
 import {services} from '../services.mjs';
@@ -18,7 +18,7 @@ const t=copy(lang);
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 const home=path(lang);
 const isQuote=page==='quote';
-const crumbLabel=page==='about'?data.label:service?data.label:({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang],video:labels.video[lang]})[page];
+const crumbLabel=data.label??({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang],video:labels.video[lang]})[page];
 const breadcrumbs=[
  {label:labels.home[lang],href:home},
  ...(service?[{label:labels.services[lang],href:home+'#services'}]:[]),
@@ -34,7 +34,7 @@ const breadcrumbs=[
         :<><a href={href}>{label}</a><span aria-hidden="true">/</span></>)}
     </nav>
     <h1>{heading}</h1>{page!=='about'&&<p>{intro}</p>}
-    {isQuote&&<Actions {lang} loc="quote"/>}
+    {isQuote&&<><p>{estimate[lang]}</p><p>{delivery[lang]}</p><Actions {lang} loc="quote"/></>}
     {service&&<Actions {lang} {service} loc="service"/>}
    </div>
    {page==="languages"&&<Photo name="languages" eager/>}
@@ -42,6 +42,12 @@ const breadcrumbs=[
    {service&&<Photo name="services" eager/>}
   </div>
  </div>
+ {data.rows&&<div class="section wrap reading">
+    <ol class="guide-steps">{data.rows.map(([h,p,to,label])=><li>
+      <h2>{h}</h2><p>{p}</p><a class="link" href={to.startsWith('#')?to:path(lang,to)}>{label}<Arrow size={18} aria-hidden="true"/></a>
+    </li>)}</ol>
+    <p>{estimate[lang]}</p><Actions {lang} loc="guide"/>
+ </div>}
  {page==='about'&&<About {lang} {data}/>}
  {service&&<>
   <section class="section wrap duo service-grid">
@@ -55,8 +61,10 @@ const breadcrumbs=[
   </section>
   <div class="section tint"><div class="wrap related">
    <h2>{labels.plan[lang]}</h2>
+   <div><p>{estimate[lang]}</p><p>{delivery[lang]}</p></div>
    <a class="link" href={path(lang,'guide')}>{labels.guideLink[lang]}<Arrow size={18}/></a>
    <a class="link" href={path(lang,'languages')}>{labels.languagesLink[lang]}<Arrow size={18}/></a>
+   {['academic','financial'].includes(service.slug)&&<a class="link" href={path(lang,'new-damietta')}>{t('الطلاب والشركات في دمياط الجديدة','New Damietta students and businesses')}<Arrow size={18}/></a>}
    <a class="link" href={home+'#pricing'}>{labels.pricing[lang]}<Arrow size={18}/></a>
   </div></div>
  </>}

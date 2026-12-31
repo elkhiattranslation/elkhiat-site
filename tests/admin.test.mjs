@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import {generateKeyPair,SignJWT,exportJWK} from 'jose';
 import {onRequest} from '../functions/admin/[[path]].js';
 import {onRequest as submit} from '../functions/api/quote.js';
-import {readFileSync} from 'node:fs';
+import {readFileSync, mkdtempSync, writeFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 
 const origin='https://elkhiattranslation.com';
 const config={ADMIN_TEAM:'test-team',ADMIN_EMAIL:'office@example.org',ADMIN_AUD:'test-audience'};
@@ -34,19 +37,20 @@ function fakeBucket() {
       const rule=options.onlyIf;
       if(rule?.etagDoesNotMatch==='*'&&data.has(key))return null;
       if(rule?.etagMatches&&data.get(key)?.etag!==rule.etagMatches)return null;
-      const bytes=Buffer.from(value);
+      const bytes=Buffer.from(value instanceof Blob ? await value.arrayBuffer() : value);
       const obj={bytes,key,size:bytes.length,etag:crypto.randomUUID(),uploaded:new Date()};
       data.set(key,obj);return obj;
     },
     async delete(paths){for(const key of paths)data.delete(key)}
   };
 }
-async function fixture(notes,env={},contact={}){
+async function fixture(notes,env={},contact={},extras=[]){
   const bucket=fakeBucket();
   const png=readFileSync(new URL('../public/icon-192.png',import.meta.url));
   const body=new FormData();
   for(const [k,v] of Object.entries({name:'طلب تجريبي',phone:'٠١٠١٢٣٤٥٦٧٨',service:'academic',target:'الإيطالية',lang:'ar',consent:'yes',notes,...contact}))body.set(k,v);
   body.append('document',new File([png],'private.png',{type:'image/png'}));
+  for(const file of extras)body.append('document',file);
   const jobs=[];
   const request=new Request(origin+'/api/quote',{method:'POST',headers:{Origin:origin},body});
   const response=await submit({request,env:{QUOTES:bucket,...env},waitUntil:promise=>jobs.push(promise)});
@@ -176,4 +180,54 @@ test('Office alert contains a protected dashboard reference and no customer data
   const {id}=await fixture('سري',{...config,RESEND_API_KEY:'fake',QUOTE_FROM:'noreply@example.org',QUOTE_TO:config.ADMIN_EMAIL});
   assert.ok(body.text.includes(origin+'/admin/#request='+id.slice(11)));
   assert.doesNotMatch(body.text,/سري|تجريبي|01012345678|١٢٣٤|private.png|admin\/file/);
+});
+
+test('Multi-file requests list and return only the chosen attachment byte for byte',async()=>{
+  const pdf=Buffer.from('%PDF-1.7\ncontent\n%%EOF');
+  const {bucket,id,png,key}=await fixture('ملاحظة',{}, {}, [new File([pdf],'secret.pdf',{type:'application/pdf'})]);
+  const [row]=await (await admin(bucket,{action:'rows',ids:[id]})).json();
+  assert.deepEqual(row.files,[{ext:'png',size:png.length},{ext:'pdf',size:pdf.length}]);
+  const get=q=>admin(bucket,null,{path:'/admin/file?id='+encodeURIComponent(id)+q});
+  for(const q of ['', '&file=0'])assert.deepEqual(Buffer.from(await (await get(q)).arrayBuffer()),png);
+  assert.equal((await get('&file=01')).status,200);
+  assert.equal((await get('&file=10')).status,400);
+  const res=await get('&file=1&download=1');
+  assert.equal(res.headers.get('content-type'),'application/pdf');
+  assert.match(res.headers.get('content-disposition'),/attachment; filename="quote-.*-2.pdf"/);
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()),pdf);
+  assert.equal((await get('&file=2')).status,404);
+  for(const q of ['-1','1.5','8','1&file=0',''])assert.equal((await get('&file='+q)).status,400);
+  const data=bucket.data.get(key).bytes;
+  data[data.indexOf('document-2.pdf')]=0;
+  assert.equal((await get('&file=1')).status,404);
+  assert.deepEqual(Buffer.from(await (await get('&file=0')).arrayBuffer()),png);
+});
+
+test('A 20 MiB archive stays readable and downloadable under a 16 MiB upload policy',async t=>{
+  const mb=1024**2;
+  const pngSize=readFileSync(new URL('../public/icon-192.png',import.meta.url)).length;
+  const pdfs=[8*mb,8*mb,4*mb-pngSize].map((size,i)=>
+    new File(['%PDF-1.4\n',new Uint8Array(size-14).fill(i+1),'%%EOF'],i+'.pdf',{type:'application/pdf'}));
+  const {bucket,id,png}=await fixture('archive compatibility',{}, {},pdfs);
+  const originals=[new File([png],'test.png'),...pdfs];
+  // Isolate both modules together so a reintroduced import would see the lower cap.
+  const dir=mkdtempSync(join(tmpdir(),'archive-policy-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  writeFileSync(join(dir,'package.json'),'{"type":"module"}');
+  const shared=name=>readFileSync(new URL('../shared/'+name,import.meta.url),'utf8');
+  writeFileSync(join(dir,'quote.js'),shared('quote.js').replace(/MAX_TOTAL_BYTES\s*=\s*\d+/, 'MAX_TOTAL_BYTES = 16'));
+  writeFileSync(join(dir,'admin-store.js'),shared('admin-store.js'));
+  const policy=await import(pathToFileURL(join(dir,'quote.js')));
+  assert.equal(policy.MAX_TOTAL_BYTES,16*mb);
+  assert.equal(await policy.validateFiles(originals),'file_total');
+  const {rows,documentResponse}=await import(pathToFileURL(join(dir,'admin-store.js')));
+  const [row]=await rows(bucket,[id]);
+  assert.ok(!row.unreadable);
+  assert.equal(row.files.reduce((sum,file)=>sum+file.size,0),20*mb);
+  for(const [index,file] of originals.entries()){
+    const response=await documentResponse(bucket,id,true,{},index);
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('content-disposition'),/^attachment;/);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()),Buffer.from(await file.arrayBuffer()));
+  }
 });

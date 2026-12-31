@@ -1,6 +1,29 @@
 // This module runs both in the browser and in the Pages Function.
 export const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
+export const MAX_FILES = 8;
+export const MAX_TOTAL_BYTES = 24 * 1024 * 1024;
+
+// Allow slow mobile uploads plus time to receive the storage receipt.
+// Small requests retain the original 90 s wait. Large requests cap at 5 min.
+export function uploadTimeoutMs(files) {
+  const bytes = files.reduce((total, file) => total + file.size, 0);
+  return Math.min(300000, Math.max(90000, 30000 + Math.ceil(bytes / 1024 / 1024) * 12000));
+}
+
+export async function validateFiles(files) {
+  if (!files.length) return 'file_required';
+  if (files.length > MAX_FILES) return 'file_count';
+  let total = 0;
+  for (const file of files) {
+    const error = await validateFile(file);
+    if (error) return error;
+    total += file.size;
+  }
+  // The picker can defer the aggregate error until JPEG compression, never individual errors.
+  return total > MAX_TOTAL_BYTES ? 'file_total' : null;
+}
+
 // Keep local leading zeroes. A pasted international number may start with 00.
 export function normalizePhone(value) {
   if (typeof value !== 'string' || value.length > 40) return '';

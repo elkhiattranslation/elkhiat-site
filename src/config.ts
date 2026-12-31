@@ -42,6 +42,11 @@ export function assertUniqueReviews(reviews: readonly Review[]) {
   }
 }
 
+const latitude = 31.3551628, longitude = 31.6868686;
+const placeId = 'ChIJF5AcUqbh-RQRHRcBKiJFMi8';
+const directions = 'https://www.google.com/maps/dir/?' + new URLSearchParams({
+  api:'1', destination:latitude+','+longitude, destination_place_id:placeId
+});
 export const SITE = {
   name: { ar: 'الخياط للترجمة المعتمدة', en: 'Elkhiat Certified Translation' },
   url: 'https://elkhiattranslation.com',
@@ -63,29 +68,15 @@ export const SITE = {
     closes: '20:00'
   },
   mapFeatureId: '0x14f9e1a6521c9017:0x2f3245222a01171d',
-  latitude: 31.3551628, longitude: 31.6868686,
+  latitude, longitude, directions, placeId,
   social: ['https://www.facebook.com/Translation.Eg/', 'https://www.instagram.com/elkhiattranslation', 'https://x.com/elkhiat_tl'],
   registration: '', taxId: '',
-  // The approved excerpt cites the Maps listing. Keep its translation under the same ID.
-  featuredReview: {
-    id: 'ziad-mostafa',
-    url: maps,
-    rating: 5,
-    body: {
-      ar: '«دقة عالية في الترجمة، والتزام تام بالمواعيد، ورُقيّ واضح في التعامل.»',
-      en: '“Highly accurate translation, deadlines met in full and genuinely courteous service.”'
-    },
-    caption: {
-      ar: 'زياد مصطفى · مقتطف من مراجعة على خرائط جوجل',
-      en: 'Ziad Mostafa · Google Maps review, translated from Arabic'
-    }
-  },
-  // Additional approved excerpts require a stable ID and a direct review link.
+  // Only include excerpts with documented permission and a direct review URL.
   reviews: [] as AudienceReview[],
   // Confirmed starting prices in EGP. Leave an amount or turnaround empty until agreed.
   pricing: pricing as Record<string,{egp:number|null, ar:string, en:string}>,
 };
-assertUniqueReviews([SITE.featuredReview, ...SITE.reviews]);
+assertUniqueReviews(SITE.reviews);
 // Keep the Maps share embed intact, including both locale markers and the listing ID.
 export function officeMap(lang: Lang) {
   const locale = `!1s${lang}!2seg`;

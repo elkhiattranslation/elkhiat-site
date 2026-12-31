@@ -1,5 +1,8 @@
-// Existing quote archives are written by functions/api/quote.js. Read only the
-// bounded first entry and second header until the user actually opens a file.
+// Archive compatibility limits are independent of the current submission policy.
+const MAX_READ_FILES = 16;
+const MAX_READ_FILE_BYTES = 8 * 1024 * 1024;
+const MAX_READ_TOTAL_BYTES = 32 * 1024 * 1024;
+// Read only the bounded request and manifest until an attachment is opened.
 const pattern=/^\d{4}-\d{2}-\d{2}\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const path=id=>'quotes/'+id+'.tar';
 const side=id=>'quotes/state/'+id+'.json';
@@ -14,16 +17,18 @@ export async function batch(bucket,cursor) {
   })).filter(item=>valid(item.id));
   return {entries,cursor:page.truncated?page.cursor:null};
 }
+function readHeader(bytes, start=0) {
+  if (bytes.length < start + 512) throw new InvalidArchive();
+  const name=text(bytes.slice(start,start+100)).split('\0')[0];
+  const raw=text(bytes.slice(start+124,start+135));
+  if(!/^[0-7]{11}$/.test(raw))throw new InvalidArchive();
+  return {name,size:parseInt(raw,8)};
+}
 async function details(bucket,id) {
   const obj=await bucket.get(path(id),{range:{offset:0,length:12288}});
   if(!obj)return null;
   const bytes=new Uint8Array(await obj.arrayBuffer());
-  function header(start) {
-    const name=text(bytes.slice(start,start+100)).split('\0')[0];
-    const raw=text(bytes.slice(start+124,start+135));
-    if(!/^[0-7]{11}$/.test(raw))throw new InvalidArchive();
-    return {name,size:parseInt(raw,8)};
-  }
+  const header = start => readHeader(bytes, start);
   const first=header(0);
   if(first.name!=='request.txt'||first.size>10000)throw new InvalidArchive();
   const lines=text(bytes.slice(512,512+first.size)).split('\r\n');
@@ -32,10 +37,32 @@ async function details(bucket,id) {
   const notesIndex=hasEmail?18:16;
   if(lines[1]!==id.slice(11)||lines[notesIndex]!=='ملاحظات العميل'||!Number.isFinite(Date.parse(lines[2])))throw new InvalidArchive();
   const start=512+Math.ceil(first.size/512)*512;
-  const {name,size}=header(start), ext=name.split('.')[1];
-  if(!/^document\.(pdf|jpg|jpeg|png|webp)$/.test(name)||size<1||size>8388608||start+512+size>obj.size)throw new InvalidArchive();
+  const second=header(start);
+  const multi=second.name==='files.json';
+  let entries, position=start;
+  if (multi) {
+    if (second.size<1 || second.size>512) throw new InvalidArchive();
+    const manifest=JSON.parse(text(bytes.slice(start+512,start+512+second.size)));
+    if (manifest?.version!==1 || !Array.isArray(manifest.files) ||
+        manifest.files.length<2 || manifest.files.length>MAX_READ_FILES) throw new InvalidArchive();
+    entries=manifest.files;
+    position+=1024;
+  } else {
+    if (!/^document\.(pdf|jpg|jpeg|png|webp)$/.test(second.name)) throw new InvalidArchive();
+    entries=[{ext:second.name.split('.')[1],size:second.size}];
+  }
+  let total=0;
+  const files=entries.map((item,index)=>{
+    const {ext,size}=item||{};
+    if(typeof ext!=='string'||!Object.hasOwn(types,ext)||!Number.isInteger(size)||
+        size<1||size>MAX_READ_FILE_BYTES||(total+=size)>MAX_READ_TOTAL_BYTES) throw new InvalidArchive();
+    const offset=position+512;
+    position=offset+Math.ceil(size/512)*512;
+    return {ext,size,offset,index};
+  });
+  if(position+1024!==obj.size)throw new InvalidArchive();
   return {id,name:lines[5],contact:lines[7],email:hasEmail?lines[17]:'',service:lines[9],target:lines[11],notes:lines.slice(notesIndex+1).join('\n'),
-    received:lines[2],ext,size,offset:start+512};
+    received:lines[2],ext:files[0].ext,size:files[0].size,files};
 }
 export async function rows(bucket,ids) {
   const result=[];
@@ -48,7 +75,8 @@ export async function rows(bucket,ids) {
         const obj=await bucket.get(side(id));
         const {status,price,due}=obj?await obj.json():{status:'new',price:'',due:''};
         if(!validState(status,price,due))throw new InvalidArchive();
-        const {offset,...row}=data;
+        const {files,...row}=data;
+        row.files=files.map(({ext,size})=>({ext,size}));
         return {...row,status,price,due,version:obj?.etag||''};
       }catch(e){
         if(e instanceof InvalidArchive||e instanceof SyntaxError)return {id,unreadable:true};
@@ -58,14 +86,22 @@ export async function rows(bucket,ids) {
   }
   return result.filter(Boolean);
 }
-export async function documentResponse(bucket,id,download,headers) {
+export async function documentResponse(bucket,id,download,headers,index=0) {
   const data=await details(bucket,id);
   if(!data)return null;
-  const object=await bucket.get(path(id),{range:{offset:data.offset,length:data.size}});
+  const file=data.files[index];
+  if(!file)return null;
+  const {offset,size,ext}=file;
+  const suffix=data.files.length>1?'-'+(index+1):'';
+  const block=await bucket.get(path(id),{range:{offset:offset-512,length:512}});
+  if(!block)return null;
+  const header=readHeader(new Uint8Array(await block.arrayBuffer()));
+  if(header.name!=='document'+suffix+'.'+ext || header.size!==size)return null;
+  const object=await bucket.get(path(id),{range:{offset,length:size}});
   if(!object)return null;
-  const name='quote-'+id.slice(11)+'.'+data.ext;
-  return new Response(object.body,{headers:{...headers,'Content-Type':types[data.ext],
-    'Content-Length':String(data.size),'Content-Disposition':(download?'attachment':'inline')+'; filename="'+name+'"',
+  const name='quote-'+id.slice(11)+suffix+'.'+ext;
+  return new Response(object.body,{headers:{...headers,'Content-Type':types[ext],
+    'Content-Length':String(size),'Content-Disposition':(download?'attachment':'inline')+'; filename="'+name+'"',
     'Content-Security-Policy':"default-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"}});
 }
 function validState(status,price,due) {

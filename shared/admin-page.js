@@ -4,8 +4,8 @@ export const page=`<!DOCTYPE html>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>طلبات الترجمة | مكتب الخياط</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/office.css">
-<script src="/office.js?v=2" defer></script>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/office.css?v=3">
+<script src="/office.js?v=3" defer></script>
 </head>
 <body>
 <header><div class="wrap"><img src="/mark.svg" width="46" height="46" alt=""><b>الخياط للترجمة المعتمدة</b><span>إدارة المكتب</span>
@@ -33,7 +33,7 @@ export const page=`<!DOCTYPE html>
 <div><small>بيانات التواصل مع العميل</small><div id="contact"></div></div>
 <div><small>ملاحظات العميل</small><p dir="auto" id="notes"></p></div>
 </div>
-<div class="file"><b id="fileinfo" dir="ltr"></b><button id="view" aria-controls="viewer" aria-expanded="false">معاينة</button><a id="download">تحميل المستند ↓</a></div>
+<div class="file"><select id="attachments" aria-label="اختر المرفق"></select><b id="fileinfo" dir="ltr"></b><button id="view" aria-controls="viewer" aria-expanded="false">معاينة</button><a id="download">تحميل المستند ↓</a></div>
 <div id="viewer"></div>
 <form id="edit" autocomplete="off">
 <label>حالة الطلب<select id="status"><option value="new">جديد</option><option value="working">قيد التنفيذ</option><option value="done">مكتمل</option></select></label>
