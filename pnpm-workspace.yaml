@@ -3,3 +3,5 @@
 allowBuilds:
   esbuild: false
   sharp: false
+overrides:
+  vite>esbuild: 0.28.2
