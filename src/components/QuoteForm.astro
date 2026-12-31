@@ -1,5 +1,6 @@
 ---
 import { CircleCheck, CloudUpload, LockKeyhole, Send } from '@lucide/astro';
+import { SITE, whatsapp } from '../config';
 import { services } from '../services.mjs';
 
 interface Props { lang: 'ar' | 'en' }
@@ -8,6 +9,8 @@ const ar = lang === 'ar';
 ---
 
 <div class="quote-box" data-quote={lang}>
+  <h2 id="send-files">{ar ? 'طلب تسعير بمرفقات' : 'Quote with attachments'}</h2>
+  <p class="notice">{ar ? 'أرفق فقط الصفحات اللازمة للتسعير. لن يبدأ الرفع قبل أن تضغط على زر الإرسال.' : 'Choose only the pages needed for a quote. Upload starts when you press Send.'}</p>
   <form action="/api/quote" method="post" enctype="multipart/form-data"
     aria-label={ar ? 'طلب عرض سعر للترجمة' : 'Translation quote request'}>
     <input type="hidden" name="lang" value={lang} />
@@ -78,7 +81,13 @@ const ar = lang === 'ar';
       </button>
     </fieldset>
     <p role="alert" tabindex="-1" id="quote-error"></p>
+    <progress hidden max="100" aria-label={ar ? 'تقدّم رفع المستندات' : 'Document upload progress'}></progress>
     <p role="status" class="progress"></p>
+    <div class="fallback" hidden>
+      <p>{ar ? 'للتأكد من الاستلام، تواصل معنا قبل إعادة الرفع. لا ترسل مستنداتك مرة أخرى.' : 'Check with us before retrying. Please do not send the files again.'}</p>
+      <a class="change" href={SITE.tel} data-track="call" data-loc="fallback">{ar ? 'اتصل بالمكتب' : 'Call the office'}</a>
+      <a class="change" href={whatsapp(lang,ar?'متابعة طلب تسعير':'a quote follow-up')} data-track="whatsapp" data-loc="fallback" target="_blank" rel="noreferrer">{ar ? 'متابعة عبر واتساب' : 'Check via WhatsApp'}</a>
+    </div>
   </form>
   <div class="receipt" hidden tabindex="-1" role="status">
     <CircleCheck size={42} aria-hidden="true" />
@@ -105,6 +114,8 @@ const ar = lang === 'ar';
     const compress = optimize.querySelector('input')!;
     const error = form.querySelector<HTMLElement>('[role=alert]')!;
     const progress = form.querySelector<HTMLElement>('.progress')!;
+    const fallback = form.querySelector<HTMLElement>('.fallback')!;
+    const meter = form.querySelector('progress')!;
     const receipt = box.querySelector<HTMLElement>('.receipt')!;
     const selected = new URLSearchParams(location.search).get('service');
     const chooseService = () => {
@@ -122,6 +133,7 @@ const ar = lang === 'ar';
       target: ar ? 'اكتب اللغة التي تريد الترجمة إليها.' : 'Enter the language you need the document translated into.',
       file_required: ar ? 'أرفق ملفًا واحدًا على الأقل وتأكد أن كل الملفات غير فارغة.' : 'Attach at least one file and check that none are empty.',
       file_count: ar ? 'الحد الأقصى ٨ ملفات للطلب. لم تُضف المجموعة الجديدة.' : 'Up to 8 files per request. The new selection was not added.',
+      file_limit: ar ? 'تعذّر قبول حجم المرفقات. جرّب نسخة أصغر أو تواصل معنا قبل إعادة الإرسال.' : 'The upload exceeded a size limit. Try smaller files or contact us before retrying.',
       file_total: ar ? 'إجمالي المرفقات يتجاوز ٢٤ ميجابايت. اختر ملفات أصغر.' : 'Attachments exceed 24 MB in total. Choose smaller files.',
       file_duplicate: ar ? 'يوجد ملف بالاسم والحجم وتاريخ التعديل نفسها. لم تُضف المجموعة الجديدة. احذف الملف المكرر من الاختيار أو غيّر اسمه.' : 'A file has the same name, size and modification date. No files were added. Remove the duplicate from your selection or rename it.',
       busy: ar ? 'الخدمة مشغولة الآن. حاول مجددًا بعد لحظات.' : 'The service is busy. Please try again in a moment.',
@@ -134,6 +146,7 @@ const ar = lang === 'ar';
     };
     let marked: HTMLElement | null = null;
     function clearError() {
+      fallback.hidden = true;
       marked?.removeAttribute('aria-invalid');
       marked?.removeAttribute('aria-errormessage');
       error.textContent = '';
@@ -151,11 +164,15 @@ const ar = lang === 'ar';
         (control.closest('.upload') ?? control.closest('label'))?.append(error);
         control.focus();
       } else {
-        form.append(error);
+        fallback.hidden = !['unavailable','attempt','busy','forbidden','limited'].includes(code);
+        fallback.before(error);
         error.focus();
       }
     }
+    // Only the analytics listener can tell whether consent is active.
+    // No values or pre-consent interactions are queued for later delivery.
     form.addEventListener('input',event=>{
+      document.dispatchEvent(new Event('quote:start'));
       if(!marked||marked===event.target)clearError();
     });
 
@@ -268,6 +285,34 @@ const ar = lang === 'ar';
       if (items.length) void update(items);
     });
 
+    // Only the server receipt confirms storage, even after the browser sends every byte.
+    function upload(data: FormData, timeout: number) {
+      return new Promise<{status:number, result:any}>((resolve,reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/quote');
+        xhr.setRequestHeader('Accept','application/json');
+        xhr.responseType = 'json';
+        xhr.timeout = timeout;
+        xhr.onerror = xhr.onabort = xhr.ontimeout = () => reject(new Error('unavailable'));
+        xhr.upload.onprogress = event => {
+          if (event.lengthComputable && event.total) {
+            meter.value = Math.floor(100 * event.loaded / event.total);
+            progress.textContent = (ar ? 'جارٍ رفع الملفات ' : 'Uploading files ') + meter.value + '%';
+          }
+        };
+        xhr.upload.onload = () => {
+          meter.removeAttribute('value');
+          progress.textContent = ar ? 'اكتمل الرفع. ننتظر تأكيد الاستلام…' : 'Uploaded. Waiting for confirmation…';
+        };
+        xhr.onload = () => {
+          if (xhr.responseURL !== new URL('/api/quote',location.origin).href) return reject(new Error('unavailable'));
+          resolve({status:xhr.status, result:xhr.response});
+        };
+        meter.removeAttribute('value');
+        meter.hidden = false;
+        xhr.send(data);
+      });
+    }
     // An unchanged form reuses its attempt after a timeout or lost response.
     let attempt = '';
     let allowGoogle = false, allowMeta = false;
@@ -290,9 +335,8 @@ const ar = lang === 'ar';
       controls.disabled = true;
       progress.textContent = ar ? 'جارٍ إرسال طلبك…' : 'Sending your request…';
       let problem = '';
-      const abort = new AbortController();
-      const timeout = window.setTimeout(() => abort.abort(), uploadTimeoutMs(attachments));
       const reminder = window.setTimeout(() => {
+        if (meter.hasAttribute('value')) return;
         progress.textContent = ar
           ? 'ما زلنا ننتظر تأكيد استلام الملفات. اترك الصفحة مفتوحة حتى يظهر رقم الطلب.'
           : 'Waiting for confirmation. Keep this page open until your reference appears.';
@@ -310,12 +354,10 @@ const ar = lang === 'ar';
             data.set('attempt', attempt);
             if (allowMeta) data.set('meta_measurement', 'yes');
           }
-          const response = await fetch(form.action, {
-            method: 'POST', body: data, mode: 'same-origin', redirect: 'error', signal: abort.signal,
-            headers: {Accept:'application/json'}
-          });
-          const result = await response.json();
-          if (response.status === 201 && result.ok && typeof result.id === 'string' && result.id) {
+          const {status,result} = await upload(data, uploadTimeoutMs(attachments));
+          if (status === 201 && result?.ok === true && typeof result.id === 'string' &&
+              /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(result.id)
+              && (!attempt || attempt.endsWith('.' + result.id))) {
             form.reset();
             attachments = [];
             originals = [];
@@ -331,13 +373,16 @@ const ar = lang === 'ar';
               } }));
             }
           } else {
-            problem = typeof result.code === 'string' && result.code ? result.code : 'unavailable';
+            problem = status === 429 ? 'busy' : status === 403 ? 'forbidden' :
+              status === 413 && !['file_size','file_total'].includes(result?.code) ? 'file_limit' :
+              typeof result?.code === 'string' && Object.hasOwn(messages, result.code)
+                ? result.code : 'unavailable';
           }
         }
       } catch {
         problem = 'unavailable';
       } finally {
-        clearTimeout(timeout);
+        meter.hidden = true;
         clearTimeout(reminder);
         controls.disabled = false;
         progress.textContent = '';
@@ -348,6 +393,7 @@ const ar = lang === 'ar';
       receipt.hidden = true;
       receipt.querySelector('bdi')!.textContent = '';
       form.hidden = false;
+      document.dispatchEvent(new Event('quote:again'));
       chooseService();
       form.querySelector<HTMLInputElement>('[name=name]')!.focus();
     });
@@ -358,6 +404,10 @@ const ar = lang === 'ar';
 </script>
 
 <style>
+  h2 { font-size:1.42rem; scroll-margin-top:1rem }
+  .notice { margin: .4rem 0 1.15rem; font-size:1rem; }
+  progress {width:100%;height:14px;accent-color:var(--teal);margin-top:1rem}
+  .fallback a {display:inline-flex;align-items:center;margin-inline-end:1rem}
   .quote-box {
     width: 100%; min-width: 0; padding: clamp(18px, 4vw, 36px); color: var(--ink);
     background: white; border: 1px solid var(--line); border-radius: 18px;

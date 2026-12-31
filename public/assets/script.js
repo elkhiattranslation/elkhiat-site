@@ -13,6 +13,16 @@
     document.querySelectorAll('.scene, .stage-copy, .journey li, .review-panel, .estimate-grid, .specialties li').forEach(el=>visible.observe(el));
   }
 
+
+  const mapButton = document.querySelector('.load-map');
+  if (mapButton) {
+    mapButton.hidden = false;
+    mapButton.addEventListener('click', () => {
+      const frame = document.querySelector('.map-frame').content.firstElementChild.cloneNode(true);
+      mapButton.replaceWith(frame);
+      frame.focus({preventScroll:true});
+    }, {once:true});
+  }
   const film = document.querySelector('.cinema');
   if (film) {
     const poster = film.querySelector('.poster');
@@ -48,9 +58,14 @@
       const language = request.querySelector('input').value.trim();
       if (!service || !language) return;
       const dest = new URL(request.action);
-      const message = request.dataset.lang === 'ar'
+      let message = request.dataset.lang === 'ar'
         ? 'مرحبًا، أريد عرض سعر لخدمة ' + service + ' إلى اللغة ' + language + '. ما التكلفة وموعد التسليم؟'
         : 'Hello, could you quote for ' + service + ' into ' + language + ' and confirm the delivery date?';
+
+      for(const field of request.querySelectorAll('[data-detail]')){
+        if(field.value)message+='\n'+field.dataset.detail+' '+field.value;
+      }
+      document.dispatchEvent(new Event('enquiry:whatsapp'));
       dest.searchParams.set('text',message);
       window.location.assign(dest.href);
     });

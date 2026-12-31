@@ -7,7 +7,7 @@ export const areas = {
    description:'اختر بين الاستلام من كفر سعد والتوصيل داخل دمياط ونسخة PDF. اعرف متى ترسل موقعك وكيف تحسب وقت التجهيز قبل موعد السفارة أو الجامعة.',
    intro:'مقرنا الوحيد في كفر سعد. يمكنك طلب السعر من مدينتك أو قريتك قبل التحرك. اذكر المنطقة والموعد الذي تحتاج فيه الأوراق، وسنراجع معك إمكانية التوصيل وتكلفته.',
    rows:[
-    ['لو جاي من كفر سعد أو ميت أبو غالب','للاستلام بنفسك، توجّه بعد تأكيد الجاهزية إلى شارع الجيش بكفر سعد، بجوار صيدلية الأمانة، أعلى مطعم ابن البلد. نعمل من السبت إلى الخميس من 9 صباحًا إلى 8 مساءً.','#contact','الخريطة ومواعيد المكتب'],
+    ['لو جاي من كفر سعد أو ميت أبو غالب','انتظر تأكيد الجاهزية قبل التوجه إلى المكتب. راجع العنوان وساعات العمل على الخريطة أسفل الصفحة، واسأل عن مواعيد الإجازات قبل تحركك.','#contact','الخريطة ومواعيد المكتب'],
     ['مدينة دمياط ورأس البر وعزبة البرج','إذا كان لديك موعد سفارة، اذكر موعد السفر إلى السفارة أيضًا. حدّد عدد النسخ الورقية المطلوبة، واترك وقتًا لوصولها قبل مغادرتك.','services/embassy','تجهيز أوراق السفر'],
     ['فارسكور والروضة والزرقا والسرو','للتوصيل إلى قرية أو عزبة، اكتب اسم المركز مع القرية وأقرب علامة معروفة. يكفي ذلك للاستفسار المبدئي. اتفق معنا على نقطة التسليم قبل إرسال عنوانك التفصيلي.','quote','اطلب السعر وحدّد منطقتك'],
     ['كفر البطيخ ودمياط الجديدة','إذا كان التسليم في مصنع أو جامعة، اسأل عن ساعات الاستلام ومن يتسلم الظرف. قد تكفي نسخة إلكترونية للتقديم الأولي إذا وافقت الجهة.','new-damietta','ملفات الجامعة والمنطقة الصناعية']
@@ -20,7 +20,7 @@ export const areas = {
    description:'Plan pickup in Kafr Saad, ask about delivery to your town or village in Damietta, or request a PDF if accepted. Check timing before an appointment.',
    intro:'Our only office is in Kafr Saad. Request a quote before you travel. Tell us your area and when you need the documents in hand so we can check delivery options and fees.',
    rows:[
-    ['Coming from Kafr Saad or Mit Abu Ghaleb','Wait for confirmation that your papers are ready. Find us on El Geish Street in Kafr Saad above Ibn El Balad Restaurant, next to Al Amana Pharmacy. We open Saturday to Thursday, 9 am to 8 pm.','#contact','Office map and hours'],
+    ['Coming from Kafr Saad or Mit Abu Ghaleb','Wait for confirmation that your papers are ready. Check the office address and hours below and call before travelling on a holiday.','#contact','Office map and hours'],
     ['Damietta city, Ras El Bar and Ezbet El Borg','For an embassy appointment, tell us when you plan to leave town and how many paper copies you need. Allow time for delivery before your trip.','services/embassy','Prepare visa documents'],
     ['Faraskour, El Rawda, El Zarqa and El Serw','For a village or hamlet, give the district, village and a nearby landmark first. Agree on a handover point before sharing your full address.','quote','Request a quote for your area'],
     ['Kafr El Battikh and New Damietta','For a factory or campus, check receiving hours and who can accept the envelope. Ask if a digital copy will do for the initial application.','new-damietta','University and industrial zone documents']

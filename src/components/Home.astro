@@ -42,7 +42,7 @@ const milestones=[
     <h1>{labels.heading[lang]}{' '}<span>{labels.audience[lang]}</span></h1>
     <p>{labels.intro[lang]}</p>
     <Actions {lang}/>
-    <small><LockKeyhole size={16} aria-hidden="true"/>{labels.assurance[lang]}</small>
+    <small><LockKeyhole size={16} aria-hidden="true"/><a href="#request">{labels.assurance[lang]}</a></small>
    </div>
    <a class="watch" href="#film"><Play size={16} fill="currentColor" aria-hidden="true"/>{t('شاهد الفيديو','Watch the film')} <bdi dir="ltr">{runtime}</bdi><ChevronDown size={16} aria-hidden="true"/></a>
    <dl class="figures">
@@ -71,10 +71,10 @@ const milestones=[
    <!-- Local poster and film. Preload none keeps network idle until play. -->
    <div class="cinema">
     <noscript><style>.cinema .poster{display:none!important}</style></noscript>
-    <video controls playsinline preload="none" poster="/assets/video-poster.webp" width="1280" height="720"
+    <video controls playsinline preload="none" width="1280" height="720"
      aria-label={t('فيديو الخياط للترجمة المعتمدة','Elkhiat Certified Translation, narrated in Arabic')}>
       <source src="/assets/promo-video.mp4" type="video/mp4"/>
-      <track kind="captions" src="/assets/ar.vtt" srclang="ar" label="العربية"/>
+      <track kind="captions" src="/assets/ar.vtt" srclang="ar" label="العربية" default={lang==="ar"}/>
       <track kind="subtitles" src="/assets/en.vtt" srclang="en" label="English" default={lang==='en'}/>
     </video>
     <a class="poster" href="/assets/promo-video.mp4">
@@ -107,7 +107,7 @@ const milestones=[
     <p>{t('اختر نوع الخدمة واللغة لنجهّز لك رسالة. راجعها في واتساب وأرسلها عندما تكون مستعدًا.','Choose a service and language. Review the draft in WhatsApp and send it when you’re ready.')}</p>
     <a class="link" href={path(lang,'quote')} data-track="quote_start" data-loc="request">{t('تفضّل إرفاق ملف؟ استخدم نموذج التسعير','Prefer to attach a file? Use our quote form')}<Arrow size={18} aria-hidden="true"/></a>
    </div>
-   <form class="wa-request" action={whatsapp(lang)} data-lang={lang} hidden>
+   <form class="wa-request" id="enquiry" action={whatsapp(lang)} data-lang={lang} hidden>
     <label>{t('نوع الترجمة','Translation service')}
      <select required><option value="">{t('اختر الخدمة','Select a service')}</option>
       {services.map(s=><option>{s[lang].label}</option>)}
@@ -117,8 +117,18 @@ const milestones=[
     <label>{t('اللغة المطلوبة','Target language')}
      <input required maxlength="45" autocomplete="off" pattern=".*\S.*" placeholder={t('مثل الإنجليزية أو الألمانية','e.g. English or German')}/>
     </label>
+
+    <details class="wa-details">
+     <summary>{t('تفاصيل اختيارية للمستند والاستلام','Document and delivery details (optional)')}</summary>
+     {[
+      [t('نوع المستند','Document'),t('شهادة ميلاد','Birth certificate'),t('قسيمة زواج','Marriage certificate'),t('جواز سفر','Passport'),t('صحيفة حالة جنائية','Police certificate'),t('شهادة تخرج','Degree certificate'),t('كشف درجات','Transcript'),t('عقد أو توكيل','Contract or power of attorney'),t('فاتورة أو قائمة تعبئة','Invoice or packing list'),t('قوائم مالية','Financial statements'),t('تقرير','Report')],
+      [t('جهة التقديم','Recipient'),t('سفارة أو قنصلية','Embassy or consulate'),t('جامعة','University'),t('جهة عمل','Employer'),t('جهة حكومية','Government office'),t('شركة','Company')],
+      [t('طريقة الاستلام','Delivery'),t('من كفر سعد','Kafr Saad pickup'),t('توصيل بالاتفاق','Delivery by arrangement'),t('PDF إذا قبلته الجهة','PDF if accepted')]
+     ].map(([label,...options])=><label>{label}<select data-detail={label}><option value="">{t('غير محدد','Undecided')}</option>{options.map(value=><option>{value}</option>)}</select></label>)}
+     <label>{t('موعد الاستلام المطلوب','Preferred date')}<input type="date" data-detail={t('الموعد المطلوب','Requested date')}/></label>
+    </details>
     <button type="submit" class="btn wa"><WhatsApp/>{t('جهّز رسالة واتساب','Prepare WhatsApp message')}</button>
-    <small>{t('لا تكتب أسماء أو أرقام مستندات.','Leave out names and document numbers.')}</small>
+    <small>{t('لا تكتب أسماء أو أرقام مستندات. عند الضغط تنتقل التفاصيل إلى واتساب لمراجعتها قبل الإرسال.','Omit names and document numbers. The button opens your details in WhatsApp for review before sending.')}</small>
    </form>
    <noscript><a class="btn wa" href={whatsapp(lang)}><WhatsApp/>{marketing.Actions.whatsapp[lang]}</a></noscript>
   </div>

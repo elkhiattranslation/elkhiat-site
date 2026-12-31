@@ -1,4 +1,5 @@
 ---
+import {reviewDate} from '../checklist.mjs';
 import {marketing,delivery,estimate} from '../marketing.mjs';
 import { CircleCheck,ArrowLeft,ArrowRight,Mail,ExternalLink,Lightbulb } from '@lucide/astro';
 import { SITE,copy,path } from '../config';
@@ -34,7 +35,9 @@ const breadcrumbs=[
         :<><a href={href}>{label}</a><span aria-hidden="true">/</span></>)}
     </nav>
     <h1>{heading}</h1>{page!=='about'&&<p>{intro}</p>}
-    {isQuote&&<><p>{estimate[lang]}</p><p>{delivery[lang]}</p><Actions {lang} loc="quote"/></>}
+    {['document-checklist','guide'].includes(page)&&<div class="review-date">{t('آخر مراجعة للمحتوى','Last reviewed')} <time datetime={reviewDate}>{new Intl.DateTimeFormat(t('ar-EG','en-GB'),{dateStyle:'long',timeZone:'UTC'}).format(new Date(reviewDate))}</time></div>}
+    {isQuote&&<><p>{estimate[lang]}</p><Actions {lang} loc="quote"/>
+      <a class="link to-upload" href="#send-files">{t("انتقل لإرفاق المستندات","Go to file upload")}<Arrow size={17}/></a></>}
     {service&&<Actions {lang} {service} loc="service"/>}
    </div>
    {page==="languages"&&<Photo name="languages" eager/>}
@@ -43,7 +46,8 @@ const breadcrumbs=[
   </div>
  </div>
  {data.rows&&<div class="section wrap reading">
-    <ol class="guide-steps">{data.rows.map(([h,p,to,label])=><li>
+    {page==='document-checklist'&&<nav class="check-nav" aria-label={t('اختَر مستندك','Find a document')}>{data.rows.map(([name],i)=><a href={'#item-'+(i+1)}>{name}</a>)}</nav>}
+    <ol class="guide-steps">{data.rows.map(([h,p,to,label],i)=><li id={'item-'+(i+1)}>
       <h2>{h}</h2><p>{p}</p><a class="link" href={to.startsWith('#')?to:path(lang,to)}>{label}<Arrow size={18} aria-hidden="true"/></a>
     </li>)}</ol>
     <p>{estimate[lang]}</p><Actions {lang} loc="guide"/>
@@ -59,7 +63,14 @@ const breadcrumbs=[
      <p class="tip"><Lightbulb/>{data.tip}</p>
     </div>
   </section>
+  {service.slug==='financial'&&<section class="wrap reading project-brief">
+    <h2>{t('كيف تطلب تسعير مشروع كبير؟','How to scope a large project')}</h2>
+    <p>{t('لمصنع أثاث أو شركة استيراد وتصدير، ابدأ بقائمة الملفات واللغات وعدد الصفحات والجداول وموعد الشحن. للمكاتب الهندسية أضف عدد الرسومات، وللمحامين حدّد الملاحق الموقّعة، وللجهات التعليمية اذكر عدد النماذج المتكررة.','For a furniture exporter or importer, list the files, languages, pages, tables and shipment date. Engineering offices can add the drawing count, law firms can identify signed schedules and schools can specify repeated forms.')}</p>
+    <p>{t('اتفق معنا أولًا على طريقة تبادل الملفات السرية. يمكن مناقشة قائمة مصطلحات للمشروعات المتكررة، وموعد كل دفعة وتكلفتها بعد مراجعة عينة منزوعة البيانات.','Agree on a channel for confidential material first. We can discuss a glossary for recurring work, then review a redacted sample to estimate costs and timing for each batch.')}</p>
+    <a class="link" href={'mailto:'+SITE.email} data-track="email" data-loc="business"><Mail size={18}/>{t('ناقش المشروع بالبريد دون مرفقات','Email a project outline without attachments')}</a>
+  </section>}
   <div class="section tint"><div class="wrap related">
+   <a class="link" href={path(lang,'document-checklist')+'#item-'+({embassy:1,academic:3,legal:4,financial:5,medical:6})[service.slug]}>{t('ما الصفحات التي أجهّزها؟','Which pages should I prepare?')}<Arrow size={18}/></a>
    <h2>{labels.plan[lang]}</h2>
    <div><p>{estimate[lang]}</p><p>{delivery[lang]}</p></div>
    <a class="link" href={path(lang,'guide')}>{labels.guideLink[lang]}<Arrow size={18}/></a>
@@ -89,6 +100,7 @@ const breadcrumbs=[
      <h2>{step.title}</h2><p>{step.text}</p>
      {step.link&&<a href={step.link.url} class="link" target="_blank" rel="noopener">{step.link.label}<ExternalLink size={16}/></a>}
     </li>)}</ol>
+    <a class="link" href={path(lang,'document-checklist')}>{t('قائمة تجهيز الشهادات والعقود وباقي المستندات','Checklist for certificates, contracts and other documents')}<Arrow size={18}/></a>
     <div class="sources"><h2>{labels.sources[lang]}</h2>
      {data.sources.map(s=><a class="link" href={s.url} target="_blank" rel="noopener">{s.label}<ExternalLink size={16}/></a>)}
     </div>
@@ -99,11 +111,13 @@ const breadcrumbs=[
   <aside aria-labelledby="quote-business-title"><h2 id="quote-business-title">{labels.contact[lang]}</h2>
     <p>{labels.business[lang]}</p>
     <a class="link" href={'mailto:'+SITE.email} data-track="email" data-loc="form"><Mail size={18}/><bdi dir="ltr">{SITE.email}</bdi></a>
+    <h2 class="delivery-heading">{t("كيف أستلم الترجمة؟","How can I receive my translation?")}</h2><p>{delivery[lang]}</p>
+    <a class="link" href={path(lang,"damietta-delivery")}>{t("خيارات الاستلام في دمياط","Delivery options in Damietta")}<Arrow size={17}/></a>
   </aside>
  </div>}
  {page==='privacy'&&<div class="section wrap reading">
   {data.sections.map(([title,text])=><section><h2>{title}</h2><p>{text}</p></section>)}
-  <a class="link" dir="ltr" href={'mailto:'+SITE.email}><Mail size={18}/>{SITE.email}</a>
+  <a class="link" data-track="email" data-loc="privacy" dir="ltr" href={'mailto:'+SITE.email}><Mail size={18}/>{SITE.email}</a>
  </div>}
  {page==='video'&&<div class="section wrap video-watch">
   <div class="video-player" id="film">

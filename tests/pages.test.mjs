@@ -14,7 +14,7 @@ const phone = '+201010058050';
 const chat = '+201010058050';
 const email = 'elkhiattranslation@gmail.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
-const routes = ['', 'about/', 'new-damietta/', 'damietta-delivery/', 'guide/', 'languages/', 'privacy/', 'quote/', 'video/', ...services.map(s => 'services/' + s + '/')];
+const routes = ['', 'about/', 'new-damietta/', 'damietta-delivery/', 'guide/', 'document-checklist/', 'languages/', 'privacy/', 'quote/', 'video/', ...services.map(s => 'services/' + s + '/')];
 const languages = { ar: '/', en: '/en/' };
 const pages = Object.entries(languages).flatMap(([lang, home]) =>
   routes.map(route => ({ lang, home, route, path: home + route })));
@@ -48,7 +48,7 @@ function checkAlternates(links, route) {
 const titleOf = html => visible(one([...html.matchAll(/<title\b[^>]*>(.*?)<\/title>/gs)], 'page title')[1]);
 const meta = (html, key) => one(tags(html, 'meta').filter(m => (m.name ?? m.property) === key), key).content;
 
-test('The build contains 28 indexable pages with unique titles and descriptions', () => {
+test('The build contains 30 indexable pages with unique titles and descriptions', () => {
   const files = readdirSync(dist, { recursive: true }).filter(s => s.endsWith('.html') && s !== '404.html').map(s => '/' + s.replaceAll('\\', '/'));
   assert.deepEqual(files.sort(), pages.map(p => p.path + 'index.html').sort());
   for (const getter of [titleOf, html => meta(html, 'description')]) {
@@ -293,8 +293,7 @@ for (const { lang, home, route, path } of pages) {
     assert.ok(phoneLinks.every(a=>a.dir==='ltr' && a['data-track']==='call' && a['data-loc']==='footer'));
     const waFooter = one(numbers.filter(a=>a['data-track']==='whatsapp'),'footer WhatsApp');
     assert.ok(waFooter.text.includes(lang==='ar'?officeLines[3]:chat));
-    assert.deepEqual(calls.map(a=>a.href),internationalLines.map(n=>'tel:'+n));
-    assert.ok(calls.every(a=>a['data-loc']==='footer'));
+    assert.deepEqual(calls.filter(a=>a['data-loc']!=='footer').map(a=>a.href),['tel:'+phone]);
     assert.ok(chats.some(a=>a['data-loc']==='header'));
     assert.doesNotMatch(html,/wa\.me\/201200014211/);
     for (const a of mail) assert.equal(a.href, 'mailto:' + email);
@@ -511,7 +510,9 @@ test('All footers use the official office pin, the page locale and the matching 
     assert.equal(directions.pathname,'/maps/dir/');
     assert.equal(directions.searchParams.get('destination'),'31.3551628,31.6868686');
     assert.equal(directions.searchParams.get('destination_place_id'),'ChIJF5AcUqbh-RQRHRcBKiJFMi8');
-    assert.equal(tags(load(path),'a').filter(a=>a['data-track']==='directions').length,1);
+    const routes=tags(load(path),'a').filter(a=>a['data-track']==='directions');
+    assert.deepEqual(routes.map(a=>a.href),Array(path.endsWith('/quote/')?1:2).fill(SITE.directions));
+    assert.match(footer,/<template class="map-frame"[^>]*>\s*<iframe/);
   }
 });
 
@@ -613,7 +614,7 @@ test('robots and sitemap index expose all and only the bilingual page URLs', () 
   assert.deepEqual(found.sort(), pages.map(p => site + p.path).sort());
 });
 
-test('Postal code 34621, priceRange 150-350 EGP, per-document pricing and Gmail are consistent across all 28 pages', () => {
+test('Postal code 34621, priceRange 150-350 EGP, per-document pricing and Gmail are consistent across all 30 pages', () => {
   for (const { lang, path } of pages) {
     const html = load(path);
     const scripts = Array.from(html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs))
@@ -646,4 +647,26 @@ test('Regional pages have reciprocal navigation, geographic context and one real
      assert.equal(schemaNodes(html,'LocalBusiness').length,1);
    }
  }
+});
+
+test('Editorial markup, upload fallback and mobile actions agree with visible pages',()=>{
+  for(const {path,route,home} of pages){
+    const html=load(path);
+    const article=schemaNodes(html,'Article');
+    if(['document-checklist/','guide/'].includes(route)){
+      const node=one(article,path);
+      assert.equal(node.url,site+path);
+      assert.equal(node.mainEntityOfPage['@id'],site+path+'#page');
+      assert.equal(node.author['@id'],site+'/#office');
+      assert.ok(tags(html,'time').some(t=>t.datetime===node.dateModified));
+    } else assert.equal(article.length,0);
+    if(route==='quote/'){
+      assert.ok(html.includes('<progress') && html.includes('class="fallback"'));
+      assert.ok(html.includes('href="#send-files"'));
+      assert.equal(tags(html,'a').filter(t=>t['data-loc']==='fallback').length,2);
+    } else {
+      assert.deepEqual(tags(html,'a').filter(t=>t['data-loc']==='dock').map(t=>t['data-track']),['call','whatsapp','quote_start','directions']);
+    }
+    if(route.startsWith('services/'))assert.ok(tags(html,'a').some(t=>t.href.startsWith(home+'document-checklist/#item-')));
+  }
 });

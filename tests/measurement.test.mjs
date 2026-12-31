@@ -231,3 +231,32 @@ test('Only consented directions clicks record a single canonical URL, never a re
     assert.equal(v.events().length,0);
   }
 });
+
+test('Service, form and video events are single, contain no input, and respect consent',()=>{
+  const names=v=>Array.from(v.window.dataLayer||[]).filter(a=>a[0]==='event').map(a=>a[1]);
+  const service=visit('/services/academic/?ignored=test');
+  assert.deepEqual(names(service),[]);
+  service.click('allow');service.click('allow');
+  assert.deepEqual(names(service),['service_view']);
+  const medical=visit('/services/medical/');
+  medical.click('allow');
+  assert.deepEqual(medical.loaded,[]);
+  const q=visit('/quote/');
+  const emit=type=>q.document.dispatchEvent(new CustomEvent(type,{detail:{name:'EXAMPLE_ONLY'}}));
+  emit('quote:start');assert.deepEqual(names(q),[]);
+  q.click('allow');
+  emit('quote:start');emit('quote:start');
+  assert.deepEqual(names(q),['quote_start']);
+  emit('quote:again');emit('quote:start');
+  assert.deepEqual(names(q),['quote_start','quote_start']);
+  q.click('decline');emit('enquiry:whatsapp');
+  assert.equal(names(q).length,2);
+  assert.ok(!JSON.stringify(q.window.dataLayer).includes('EXAMPLE_ONLY'));
+  const v=visit('/en/video/');
+  v.document.tagName='VIDEO';
+  v.click('allow');
+  for(let i=0;i<2;i++)v.document.dispatchEvent(new Event('playing'));
+  assert.deepEqual(names(v),['video_play']);
+  v.document.dispatchEvent(new Event('enquiry:whatsapp'));
+  assert.deepEqual(names(v),['video_play','whatsapp_click']);
+});

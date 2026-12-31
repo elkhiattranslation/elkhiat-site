@@ -1,4 +1,5 @@
 ---
+import {reviewDate} from '../checklist.mjs';
 import {businessDescription,film} from '../marketing.mjs';
 import '../styles/site.css';
 import thumbnail from '../elkhiat-share.png';
@@ -13,6 +14,7 @@ const brand=SITE.name[lang], ogImage=new URL(thumbnail.src,root).href;
 const id=root+'/#office';
 const {dayOfWeek,opens,closes}=SITE.hours;
 const areaServed={'@type':'AdministrativeArea',name:t('محافظة دمياط','Damietta Governorate')};
+const article=page==='guide'||page==='document-checklist';
 const localGuide=['new-damietta','damietta-delivery'].includes(page);
 const hours=[{'@type':'OpeningHoursSpecification',dayOfWeek,opens,closes}];
 const org = {
@@ -34,6 +36,7 @@ const serviceNodes=(service?[service]:!page?services:[]).map(s=>{
 const schema={'@context':'https://schema.org','@graph':[
   org,{'@type':'WebSite','@id':root+'/#site',name:brand,url:root+'/',publisher:{'@id':id},inLanguage:['ar','en']},
   {'@type':'WebPage','@id':canonical+'#page',url:canonical,name:title,description,inLanguage:lang,isPartOf:{'@id':root+'/#site'},about:{'@id':service?serviceNodes[0]['@id']:id},
+    ...(article?{mainEntity:{'@id':canonical+'#article'}}:{}),
     ...(localGuide?{spatialCoverage:{'@type':'Place',name:page==='new-damietta'?t('دمياط الجديدة','New Damietta'):areaServed.name,containedInPlace:{'@type':'Country',name:t('مصر','Egypt')}}}:{}),
     ...(page==='video'?{mainEntity:{'@id':canonical+'#film'}}:{}),
     ...(breadcrumbs.length?{breadcrumb:{'@id':canonical+'#breadcrumb'}}:{})},
@@ -42,6 +45,9 @@ const schema={'@context':'https://schema.org','@graph':[
     itemListElement:breadcrumbs.map(({label,href},i)=>({'@type':'ListItem',position:i+1,name:label,item:root+href}))
   }]:[]),
   ...serviceNodes,
+  ...(article?[{'@type':'Article','@id':canonical+'#article',headline:title,description,
+      url:canonical,inLanguage:lang,image:ogImage,dateModified:reviewDate,
+      mainEntityOfPage:{'@id':canonical+'#page'},publisher:{'@id':id},author:{'@id':id}}]:[]),
   ...(!page||page==='video'?[{
     '@type':'VideoObject','@id':canonical+'#film',
     name:film.name[lang],
@@ -57,7 +63,7 @@ const schema={'@context':'https://schema.org','@graph':[
   ...(faq.length?[{'@type':'FAQPage','@id':canonical+'#faq',inLanguage:lang,mainEntity:faq.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]:[])
 ]};
 const gsc=import.meta.env.PUBLIC_GSC_TOKEN;
-const GA=import.meta.env.PUBLIC_GA_ID || 'G-8TGP3L5Q5L';
+const GA=import.meta.env.PUBLIC_GA_ID ?? 'G-8TGP3L5Q5L';
 // Public ID, owned by the site's funded ad account. An empty override disables it.
 const configuredPixel=(import.meta.env.PUBLIC_META_PIXEL_ID ?? '1879355569769661').trim();
 const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
@@ -66,14 +72,14 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
 <html lang={lang} dir={t('rtl','ltr')}>
 <head>
   <meta charset="utf-8"/>
-  {lang === 'ar' && canonical === root + '/privacy/' && (
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  {lang === 'ar' && (
     <>
       <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/ibm-plex-sans-arabic-arabic-400-normal.woff2"/>
-      <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/amiri-arabic-700-normal.woff2"/>
       <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/ibm-plex-sans-arabic-arabic-700-normal.woff2"/>
     </>
   )}
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  {!page&&<link rel="preload" as="image" href="/images/hero-visual-720.webp" media="(max-width: 480px)" fetchpriority="high"/>}
   <title>{title}</title>
   <meta name="description" content={description}/>
   <link rel="canonical" href={canonical}/>
@@ -87,7 +93,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   {gsc&&<meta name="google-site-verification" content={gsc}/>}
   <meta name="googlebot" content="max-image-preview:large,max-video-preview:-1"/>
-  <meta property="og:type" content={page==='guide'?'article':'website'}/>
+  <meta property="og:type" content={article?'article':'website'}/>
   <meta property="og:locale" content={t('ar_EG','en_US')}/>
   <meta property="og:locale:alternate" content={t('en_US','ar_EG')}/>
   <meta property="og:site_name" content={brand}/>
@@ -112,7 +118,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     <slot/>
     {page==='privacy'&&<section class="wrap reading analytics-privacy">
       <h2>{t('قياس الزيارات اختياري','Optional website analytics')}</h2>
-      <p>{t('إذا سمحت بالقياس، تستخدم إحصاءات Google ملفات تعريف الارتباط لمعرفة مصدر الزيارة والصفحات التي تتصفحها. نقيس النقر على أزرار التواصل والاتجاهات وطلب السعر ونجاح إرسال الطلب. لا نرسل حقول النموذج أو المستندات أو رقم الطلب إلى إحصاءات Google.','If you allow analytics, Google Analytics uses cookies to measure traffic sources and pages visited. We count clicks on contact, directions and quote buttons and successful quote requests. We do not send form fields, files or request numbers to Google Analytics.')}</p>
+      <p>{t('إذا سمحت بالقياس، تستخدم إحصاءات Google ملفات تعريف الارتباط لمعرفة مصدر الزيارة والصفحات التي تتصفحها. نقيس عرض صفحات الخدمات غير الطبية وتشغيل الفيديو والنقر على التواصل والاتجاهات وبدء تعبئة النموذج ونجاح الطلبات غير الطبية. لا نرسل حقول النموذج أو المستندات أو رقم الطلب إلى إحصاءات Google.','If you allow analytics, Google Analytics uses cookies to measure traffic sources and pages visited. We count non-medical service views, video plays, contact and directions clicks, form starts and successful non-medical requests. We do not send form fields, files or request numbers to Google Analytics.')}</p>
       {pixel&&<p>{t('بموافقة منفصلة، يستخدم Meta Pixel ملفات تعريف الارتباط لقياس الزيارات والطلبات الناجحة. عند تفعيل قياس الخادم، قد يرسل الخادم كذلك حدث نجاح الطلب إلى Meta لنفس الغرض. تتلقى Meta عنوان الإنترنت ومعلومات المتصفح ومعرّفات الزيارة والإعلان وعنوان الصفحة المسموح بها. لا نرسل حقول الطلب أو الملف أو رقم الطلب إلى Meta.','With separate permission, Meta Pixel measures visits and successful quotes. If enabled, our server may also send the successful quote event to Meta for the same purpose. Meta receives your IP address, browser information, visit and ad identifiers and the eligible page URL. We do not send Meta any form fields, documents or request numbers.')} <a href="https://www.facebook.com/privacy/policy/" rel="noreferrer">{t('سياسة خصوصية Meta','Meta privacy policy')}</a></p>}
       <p>{t('يمكنك رفض القياس واستخدام جميع الخدمات. نحفظ اختيارك على هذا المتصفح لمدة ستة أشهر. لتغيير اختيارك أو سحب الموافقة، استخدم زر إعدادات القياس أسفل أي صفحة.','All services work if you decline. We remember your choice in this browser for six months. To change or withdraw consent, select Analytics settings in the footer of any page.')}</p>
     </section>}
@@ -159,12 +165,15 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       html:has(#analytics-choice:not([hidden])){scroll-padding-bottom:calc(7rem + env(safe-area-inset-bottom))}
     }
     @media(max-width:600px){
-      .has-dock #analytics-choice{bottom:calc(45px + .8rem + env(safe-area-inset-bottom));padding-bottom:.35rem}
+      .has-dock #analytics-choice{bottom:calc(var(--dock-size) + env(safe-area-inset-bottom));padding-bottom:.35rem}
       html:has(.has-dock #analytics-choice:not([hidden])){scroll-padding-bottom:calc(11rem + env(safe-area-inset-bottom))}
     }
     @media(max-width:350px){
       #analytics-summary{font-size:.8125rem}
     }
+    /* Keep the opt-in out of the upload form's way. Remains accessible from settings. */
+    body:not(.has-dock) #analytics-choice{position:static;max-height:none}
+    html:has(body:not(.has-dock)) {scroll-padding-bottom:1rem}
     /* Keep the consent panel in the page flow when it would crowd narrow screens. */
     @media(max-height:480px),(max-width:350px){
       #analytics-choice,.has-dock #analytics-choice{position:static;bottom:auto;max-height:none;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
@@ -202,7 +211,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     const key='elkhiat.analytics.v1';
     const adsKey='elkhiat.meta.v2';
     const here=new URL(canonical);
-    const live=location.origin===root && /^G-[A-Z0-9]+$/.test(GA);
+    const live=location.origin===root && !here.pathname.endsWith("/services/medical/") && /^G-[A-Z0-9]+$/.test(GA);
     let loaded=false, permitted=false;
     let storageFailed=false;
     function readChoice(storageKey){
@@ -215,7 +224,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     }
     function applyGoogle(value){
       permitted=live && value===true;
-      if(!live)return;
+      if(location.origin!==root)return;
       window['ga-disable-'+GA]=!permitted;
       if(!permitted){
         if(loaded)window.gtag('consent','update',{analytics_storage:'denied'});
@@ -310,6 +319,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       choice.hidden=stats!==null && (!meta || ads!==null);
       settings.setAttribute('aria-expanded',String(!choice.hidden));
       applyGoogle(stats);
+      if(!viewed && /^\/(?:en\/)?services\/(embassy|legal|financial|academic)\/$/.test(here.pathname))viewed=track("service_view");
       applyMeta(ads);
     }
     function refresh(){applyChoice(readChoice(key),readChoice(adsKey))}
@@ -357,6 +367,23 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       if(document.visibilityState==='visible' && details.hidden)refresh();
     });
     const googleLeads=new Set(), metaLeads=new Set();
+
+    // Keep the existing GA4 key event generate_lead as the only success.
+    const measured = () => permitted && readChoice(key)===true;
+    function track(name){
+      if(!measured())return false;
+      window.gtag('event',name,{page_location:canonical});
+      return true;
+    }
+    let viewed=false, started=false, played=false;
+    document.addEventListener('quote:start',()=>{
+      if(!started && ['/quote/','/en/quote/'].includes(here.pathname))started=track('quote_start');
+    });
+    document.addEventListener('quote:again',()=>{started=false});
+    document.addEventListener('enquiry:whatsapp',()=>track('whatsapp_click'));
+    document.addEventListener('playing',e=>{
+      if(!played && e.target.tagName==='VIDEO')played=track('video_play');
+    },true);
     const events={call:'phone_click',whatsapp:'whatsapp_click',email:'email_click',quote_start:'quote_click',directions:'maps_directions_click'};
     document.addEventListener('click',e=>{
       if(!permitted || readChoice(key)!==true)return;

@@ -1,3 +1,4 @@
+import {checklist} from './checklist.mjs';
 import {areas} from './areas.mjs';
 // محتوى موقع الخياط | العربية والإنجليزية
 // عدّل النصوص بين علامتي الاقتباس فقط. احتفظ بالمفاتيح وترتيب الروابط.
@@ -9,9 +10,11 @@ export const delivery = {
   ar: 'استلم ترجمتك بالطريقة المناسبة لك، من مقرنا في كفر سعد أو بالتوصيل داخل محافظة دمياط أو إلكترونيًا بصيغة PDF وفق متطلبات الجهة المستلمة. نؤكد لك التكلفة وموعد التجهيز ورسوم التوصيل إن وجدت قبل بدء العمل.',
   en: 'Collect your translation from our Kafr Saad office, arrange delivery within Damietta Governorate, or receive a digital PDF where accepted. We confirm the price, turnaround time and any delivery fees before starting.'
 };
+export const rates = {priceMin:150,priceMax:350,priceCurrency:'EGP'};
+const {priceMin,priceMax,priceCurrency}=rates;
 export const estimate = {
-  ar: 'السعر الاسترشادي من 150 إلى 350 جنيهًا للمستند. يمكن تجهيز بعض المستندات خلال 24 ساعة في أيام العمل، ويُحسب وقت التوصيل بشكل منفصل.',
-  en: 'Indicative price of EGP 150–350 per document. Some documents can be ready within 24 hours on working days. Allow extra time for delivery.'
+  ar: `السعر الاسترشادي من ${priceMin} إلى ${priceMax} جنيهًا للمستند. يمكن تجهيز بعض المستندات خلال 24 ساعة في أيام العمل، ويُحسب وقت التوصيل بشكل منفصل.`,
+  en: `Indicative price of ${priceCurrency} ${priceMin}–${priceMax} per document. Some documents can be ready within 24 hours on working days. Allow extra time for delivery.`
 };
 export const marketing = {
   Home: {
@@ -40,12 +43,12 @@ export const marketing = {
       en: "For select documents on working days",
     },
     review: {
-      ar: "أعلى جودة",
-      en: "Top quality",
+      ar: "مراجعة الأسماء والأرقام",
+      en: "Name and number checks",
     },
     reviewDetail: {
-      ar: "بأفضل سعر",
-      en: "At the best price",
+      ar: "قبل الختم",
+      en: "Before stamping",
     },
     privacy: {
       ar: "مكتب ترجمة معتمد",
@@ -68,11 +71,11 @@ export const marketing = {
       en: "for visas and business",
     },
     intro: {
-      ar: "أرسل نوع المستند واللغة وجهة التقديم. نؤكد السعر والموعد قبل البدء. استلم من مكتبنا في كفر سعد، أو بالتوصيل داخل دمياط، أو بصيغة PDF إذا قبلتها الجهة.",
-      en: "Tell us what you need translated, into which language and for whom. We confirm the price and timing first. Choose Kafr Saad pickup, local delivery or a PDF where accepted.",
+      ar: `نخدمك من كفر سعد منذ 2009. السعر الاسترشادي من ${priceMin} إلى ${priceMax} جنيهًا للمستند. نؤكد السعر والموعد قبل البدء. استلم من المكتب أو بالتوصيل داخل دمياط أو PDF إذا قبلتها الجهة.`,
+      en: `Serving Damietta from Kafr Saad since 2009. Indicative price of ${priceCurrency} ${priceMin}–${priceMax} per document. We confirm price and timing before work starts. Collect in person, arrange local delivery or request a PDF where accepted.`,
     },
     assurance: {
-      ar: "يمكنك الاستفسار من غير إرسال مستنداتك.",
+      ar: "اسأل عن السعر من غير إرسال مستنداتك.",
       en: "You can ask a question without sharing any files.",
     },
     why: {
@@ -186,8 +189,8 @@ export const marketing = {
       en: "Indicative certified translation prices",
     },
     rangeValue: {
-      ar: "من 150 إلى 350 جنيهًا مصريًا للمستند الواحد",
-      en: "EGP 150 to EGP 350 per document",
+      ar: `من ${priceMin} إلى ${priceMax} جنيهًا مصريًا للمستند الواحد`,
+      en: `${priceCurrency} ${priceMin} to ${priceCurrency} ${priceMax} per document`,
     },
     intro: {
       ar: "يُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق. مدة التجهيز لا تشمل وقت التوصيل.",
@@ -411,9 +414,9 @@ export const services = [
       intro: 'أخبرنا باسم السفارة وموعد التقديم واللغة المطلوبة. نراجع تهجئة الأسماء كما في جواز السفر، ونتحقق معك من متطلبات النسخة المختومة قبل أن تحدد موعد استلامها.',
       examples: [
         'شهادات الميلاد',
-        'وثائق الزواج والطلاق',
+        'قسيمة الزواج ووثائق الطلاق',
         'القيد العائلي والفردي',
-        'صحيفة الحالة الجنائية',
+        'صحيفة الحالة الجنائية (الفيش والتشبيه)',
         'كشوف الحساب البنكية',
       ],
       prep: [
@@ -755,10 +758,10 @@ const legalisation = 'https://www.netherlandsworldwide.nl/legalisation/what-is-l
 
 export const guide = {
   ar: {
-    title: 'توثيق الخارجية في دمياط وترجمة المستندات في مصر | الخياط',
+    title: 'توثيق الخارجية في دمياط | متى تترجم الأوراق؟ | الخياط',
     description: 'دليل عملي لمكاتب توثيق وتصديق وزارة الخارجية المصرية وعلاقتها بالترجمة المعتمدة: هل تترجم قبل التصديق أم بعده؟ وكيف تجهّز مستنداتك للسفارات.',
-    heading: 'كيف تجهّز أوراقك للتصديق والترجمة في مصر؟',
-    intro: 'إذا كنت تقدّم شهادة ميلاد لسفارة أو كشف درجات لجامعة بالخارج، فابدأ بشروط الجهة التي ستستلم أوراقك. استخدم هذا الدليل لتحديد الخطوات التي تنطبق على مستندك وترتيبها.',
+    heading: 'تصديق الخارجية في دمياط قبل الترجمة أم بعدها؟',
+    intro: 'إذا اشترطت الجهة ترجمة ختم الخارجية، صدّق الأصل أولًا. وإذا طلبت تصديق الترجمة نفسها، اسألها عن المترجم المقبول وترتيب الأختام. تجد أدناه رابط دليل الوزارة وعناوين مكاتبها.',
     steps: [
       {
         title: 'اطلب قائمة المتطلبات',
@@ -854,21 +857,22 @@ export const guide = {
 // info
 export const info={
  ...areas,
+ 'document-checklist':checklist,
  about:{
   ar:{
    label:'من نحن',title:'من نحن | مكتب الخياط للترجمة المعتمدة منذ 2009',
    description:'تعرّف على خدمات الخياط للترجمة المعتمدة في كفر سعد بمحافظة دمياط، وكيف نراجع مستندات السفر والدراسة والشركات قبل الختم والتسليم.',
    heading:'من نحن',
-   intro:'نتقن فنّ الكلمة… ونصوغ المعنى جسرًا يصل بك إلى العالم في أبهى صورة',
+   intro:'نبدأ من تعليمات الجهة التي ستستلم ترجمتك.',
    introduction:[
-    'منذ عام 2009 نساعد الأفراد والشركات في محافظة دمياط على تجهيز مستنداتهم للتقديم. مقرنا في كفر سعد، ونبدأ كل طلب بمراجعة متطلبات الجهة التي ستستلم الترجمة.',
+    'منذ عام 2009 نساعد الأفراد والشركات في محافظة دمياط على تجهيز مستنداتهم للتقديم. يستقبل مكتبنا في كفر سعد طلباتكم بالحضور أو عن بُعد.',
     'نقدّم ترجمة معتمدة ومختومة للمستندات الرسمية والأكاديمية والقانونية والتجارية والطبية بعدة لغات. نراجع الصياغة ونطابق الأسماء والأرقام والتواريخ مع الأصل وفق متطلبات الجهة المستلمة قبل الختم.',
     'نحافظ على سرية ملفاتك، ونؤكد لك السعر وموعد التسليم قبل بدء العمل. ويمكن تجهيز بعض المستندات خلال 24 ساعة في أيام العمل.',
-    'أوراقك الرسمية، ومشاريعك الطموحة، وخطواتك نحو العالم تستحق شريكًا لغويًا يليق بها… معنا، كل كلمة تُترجم لتفتح لك بابًا جديدًا من الثقة والنجاح.',
+    'قبل أن ترسل أي ملف، يكفي أن تصف المستند وتحدّد اللغة والجهة والموعد المطلوب.',
    ],
    standalone:'افتح صفحة من نحن',
-   sections:['فريقنا وأهدافنا','خدمات الترجمة','ما الذي نراجعه قبل التقديم للسفارة؟','المستندات التي نترجمها ترجمة معتمدة'],
-   jump:['فريقنا وأهدافنا','الخدمات واللغات','السفارات','أنواع المستندات'],
+   sections:['كيف نراجع مستنداتك؟','خدمات الترجمة','ما الذي نراجعه قبل التقديم للسفارة؟','المستندات التي نترجمها ترجمة معتمدة'],
+   jump:['كيف نراجع مستنداتك؟','الخدمات واللغات','السفارات','أنواع المستندات'],
    story:['نختار مترجمًا بحسب نوع المستند واللغة المطلوبة. إذا ظهر اختلاف بين تهجئة الاسم في المستندات وجواز السفر، نراجعه معك قبل اعتماد الصيغة النهائية.'],
    values:[['رسالتنا','أن نساعدك على إتمام معاملتك أو الوصول إلى جمهورك بلغة دقيقة، مع الحفاظ على خصوصيتك وتقديم سعر تنافسي وموعد واضح للتسليم.'],['رؤيتنا','أن يصبح الخياط الخيار الأول للأفراد والشركات والمؤسسات في محافظة دمياط، بتطوير أدوات الترجمة وتبسيط تجربة العميل من أول استفسار حتى استلام العمل.']],
    services:[
@@ -895,16 +899,16 @@ export const info={
    label:'About us',title:'About Us | Elkhiat Certified Translation Since 2009',
    description:'Meet Elkhiat in Kafr Saad, Damietta. See how we translate and check travel, academic and business documents before stamping and delivery.',
    heading:'About us',
-   intro:'We craft every word with care… carrying your meaning across borders at its very best',
+   intro:'We start with the recipient’s instructions.',
    introduction:[
-    'Since 2009, our team in Kafr Saad has helped individuals and businesses in Damietta Governorate prepare documents for submission. We start by checking what the receiving authority requires.',
+    'Since 2009, our team in Kafr Saad has helped individuals and businesses in Damietta Governorate prepare documents for submission. You can contact the office remotely or visit in person.',
     'We provide certified and stamped translations of official, academic, legal, commercial and medical documents in multiple languages. Before stamping, we edit the translation and check names, numbers and dates against the original in line with the receiving authority’s requirements.',
     'We keep your files confidential and confirm the price and delivery date before starting. Some documents can be ready within 24 hours on working days.',
-    'Your official documents, your ambitions and your next steps abroad deserve a language partner you can count on. With us, every word you translate opens a new door to opportunity and success.',
+    'For an initial enquiry, tell us the document type, target language, recipient and deadline without sending files.',
    ],
    standalone:'Visit our About page',
-   sections:['Our team and goals','Translation services','What we check before an embassy submission','Certified document translation'],
-   jump:['Our team and goals','Services and languages','Embassies','Document types'],
+   sections:['How we review your documents','Translation services','What we check before an embassy submission','Certified document translation'],
+   jump:['How we review your documents','Services and languages','Embassies','Document types'],
    story:['We choose a translator for your document type and language. If the spelling of a name differs between your papers and your passport, we check it with you before finalising the translation.'],
    values:[['Our mission','To help you complete an application or reach your audience with accurate translations, confidential service, competitive pricing and clear deadlines.'],['Our vision','To become the first choice for individuals, companies and institutions in Damietta Governorate by improving our translation tools and making every step from enquiry to delivery simpler.']],
    services:[
@@ -931,7 +935,7 @@ export const info={
 
  guide,
  languages:{
-  ar:{title:'لغات الترجمة المعتمدة في دمياط | الخياط',heading:'ترجمة معتمدة من العربية وإليها',description:'نترجم مستنداتك بين العربية والإنجليزية والألمانية والإيطالية ولغات أخرى في محافظة دمياط. أرسل لغة المستند وبلد التقديم لمعرفة السعر والموعد.',intro:'اختر اللغة المطلوبة وحدّد بلد التقديم واسم الجهة المستلمة. إذا كان لديك نموذج ترجمة أو تعليمات خاصة، أشر إليها عند طلب التسعير.',faq:[
+  ar:{title:'ترجمة عربي وإنجليزي وألماني ولغات أخرى في دمياط | الخياط',heading:'ترجمة معتمدة من العربية وإليها',description:'نترجم مستنداتك بين العربية والإنجليزية والألمانية والإيطالية ولغات أخرى في محافظة دمياط. أرسل لغة المستند وبلد التقديم لمعرفة السعر والموعد.',intro:'اختر اللغة المطلوبة وحدّد بلد التقديم واسم الجهة المستلمة. إذا كان لديك نموذج ترجمة أو تعليمات خاصة، أشر إليها عند طلب التسعير.',faq:[
     {q:'هل تختلف تكلفة الترجمة بين اللغات؟',a:'نعم. نراجع لغة الأصل واللغة المطلوبة وتخصص النص وعدد الصفحات، ثم نحدّد السعر قبل بدء العمل.'},
     {q:'ماذا أفعل إذا لم أجد اللغة المطلوبة؟',a:'اكتب اللغة في نموذج التسعير وحدد لغة المستند الأصلي في الملاحظات. سنؤكد توافر التخصص المطلوب وموعد التسليم.'}]},
   en:{title:'Languages for Certified Translation in Damietta | Elkhiat',heading:'Certified translation to and from Arabic',description:'Explore certified translation between Arabic and English, German, Italian and other languages across Damietta. Tell us your language pair and destination for a quote.',intro:'Specify your source and target languages, destination country and receiving authority. Mention any required templates or instructions when requesting a quote.',faq:[
@@ -939,20 +943,20 @@ export const info={
     {q:'What if I cannot find my language?',a:'Enter the target language on the quote form and note the source language in the comments. We will confirm availability and turnaround.'}]}
  },
  quote:{
-  ar:{title:'اطلب عرض سعر للترجمة المعتمدة في دمياط | الخياط',heading:'اطلب عرض سعر للترجمة',description:'أرفق مستنداتك لطلب سعر الترجمة في دمياط. حدّد اللغة المطلوبة واترك رقم واتساب أو هاتف لنتواصل معك بالسعر وموعد تسليم الترجمة.',intro:'للاستفسار عن السعر والموعد، اتصل بنا أو راسلنا مباشرة. وإذا فضّلت إرسال المستند للمراجعة، استخدم النموذج أدناه.'},
-  en:{title:'Request a Certified Translation Quote in Damietta | Elkhiat',heading:'Request a translation quote',description:'Upload PDFs or photos for a translation quote in Damietta. Include your WhatsApp or phone number so we can confirm the translation price and delivery date.',intro:'Call or message us for pricing and timing. If you prefer to send your document for review, use the form below.'}
+  ar:{title:'أسعار الترجمة المعتمدة في دمياط وطلب تسعير | الخياط',heading:'اطلب عرض سعر للترجمة',description:'اعرف نطاق سعر الترجمة في دمياط. اسأل على واتساب دون رفع مستندات، أو أرفق صورًا أو ملف PDF للحصول على رقم طلب ومتابعة السعر والموعد.',intro:'للاستفسار من غير ملفات، اكتب على واتساب نوع المستند واللغة وعدد الصفحات. إذا أردت مراجعة المستند، استخدم النموذج.'},
+  en:{title:'Request a Certified Translation Quote in Damietta | Elkhiat',heading:'Request a translation quote',description:'Check indicative translation prices in Damietta. Ask on WhatsApp without files or upload PDFs or photos and get a reference for your quote.',intro:'Ask on WhatsApp without files. Include the document type, language and page count. Use the form if you would like us to review a copy.'}
  },
  privacy:{
   ar:{title:'خصوصية مستندات الترجمة وطلبات التسعير | الخياط',heading:'خصوصية طلبات الترجمة',description:'تعرف على البيانات التي يستقبلها مكتب الخياط عند طلب عرض سعر للترجمة، وكيف تطلب مراجعة بياناتك أو حذفها.',intro:'نستخدم المعلومات التي ترسلها لمراجعة طلبك وتحديد التكلفة والموعد والتواصل معك.',sections:[
     ['ما الذي ترسله؟','نطلب اسمك ورقم واتساب أو هاتف ونوع الترجمة واللغة المطلوبة ونسخ المستندات اللازمة للتسعير. يمكنك إضافة بريدك الإلكتروني وملاحظاتك إذا رغبت. يمكنك إخفاء البيانات غير اللازمة للتسعير. أرسل فقط ما تملك حق مشاركته.'],
     ['أين يُحفظ طلب التسعير؟','تُحفظ الطلبات في مساحة خاصة لدى Cloudflare R2 لفريق التسعير. لا ينشئ النموذج روابط عامة للملفات. نخصص سبعة أيام لحفظ نسخة التسعير قبل بدء الحذف التلقائي، وقد يستغرق إتمام الحذف وقتًا إضافيًا. إذا وافقت على تنفيذ الترجمة، اتفق معنا على تداول نسخة العمل ومدة حفظها.'],
-    ['الخدمات الخارجية','تُعرض الخريطة من خرائط جوجل. قد يتلقى مقدم الخدمة عنوان الاتصال عند تحميلها. يخضع التواصل عبر واتساب والبريد لسياسات مقدميها. لا يرسل النموذج حقوله أو ملفاتك لأدوات قياس الزيارات.'],
+    ['الخدمات الخارجية','لا تُحمّل خريطة Google إلا عندما تطلب عرضها. قد يتلقى مقدم الخدمة عنوان الاتصال عند تحميلها. يخضع التواصل عبر واتساب والبريد لسياسات مقدميها. لا يرسل النموذج حقوله أو ملفاتك لأدوات قياس الزيارات.'],
     ['طلب المراجعة أو الحذف','راسلنا من وسيلة التواصل المسجلة في الطلب، واذكر الرقم المرجعي وتاريخ الطلب دون إعادة إرسال المستند. قد نطلب التحقق من هويتك قبل تنفيذ الحذف.']
   ]},
   en:{title:'Translation Quote Privacy | Elkhiat',heading:'Privacy for translation requests',description:'How Elkhiat handles documents and contact information for translation quotes, and how to request a correction or deletion.',intro:'We use the information you submit to assess your request, prepare a price and delivery estimate, and contact you.',sections:[
     ['What you share','We ask for your name, WhatsApp or phone number, translation service, target language and documents. Your email address and notes are optional. Redact details that are unnecessary for pricing. Only send documents you have permission to share.'],
     ['Where we keep requests','Quote requests are stored privately in Cloudflare R2 for our quoting team. The form creates no public file link. The quote copy is scheduled for automatic deletion after seven days. Removal may take additional time. If you proceed, agree with us on the handling and retention of working copies.'],
-    ['Third-party services','The embedded Google map may share connection information with Google when it loads. WhatsApp and email have their own privacy policies. The form does not forward fields or files to analytics tools.'],
+    ['Third-party services','We load the Google map only when you request it. Google then receives connection information. WhatsApp and email have their own privacy policies. The form does not forward fields or files to analytics tools.'],
     ['Correction or deletion','Contact us using the details you gave on the form. Include your reference and request date without resending the document. We may need to confirm your identity first.']
   ]}
  },

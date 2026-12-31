@@ -1,6 +1,5 @@
 /* Royal ink and warm paper. Locally hosted Google Fonts, SIL OFL. */
 @font-face{font-family:"IBM Plex Sans Arabic";src:url(ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Sans Arabic";src:url(ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"IBM Plex Sans Arabic";src:url(ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Amiri;src:url(amiri-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 html:root{
@@ -15,6 +14,7 @@ html:root{
  --ratio:1.618;--base:clamp(1rem,1.18vw,1.125rem);--lead:calc(var(--base)*var(--ratio));
  --fade:90deg;--edge:270deg;
 }
+html[lang=en]{--face:"Segoe UI",Tahoma,sans-serif;--display:Georgia,serif}
 html[dir=ltr]{--fade:270deg;--edge:90deg}
 html[lang] body{font-family:var(--face);font-size:var(--base);font-weight:400;line-height:1.85;background:#fffefa}
 html[lang=en] body{line-height:1.65}
@@ -278,3 +278,15 @@ body .has-dock .dock .btn.wa,.has-dock nav.dock a.btn.wa[data-track]{background:
 .video-player video::cue{color:#fff;background:#080e18de}
 .video-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
 .video-transcript{padding-top:1rem;border-top:1px solid var(--line)}
+
+.wa-details summary{padding:.45rem 0;min-height:44px;color:var(--light-gold);font-weight:700}
+.wa-details label{display:block;margin-top:.6rem}
+.wa-request :is(label,input,select,details){min-width:0;max-width:100%}
+.wa-request input[type=date]{appearance:none}
+
+.form-grid .delivery-heading{margin-top:1.6rem;font-size:1.34rem}
+@media(min-width:1051px){
+ html[lang=ar] .showcase .headline h1{font-size:clamp(2.55rem,3.75vw,3.32rem)}
+}
+
+.showcase .headline small a{display:inline-flex;align-items:center;min-height:32px;color:inherit;text-decoration-style:dotted;text-underline-offset:.3em}

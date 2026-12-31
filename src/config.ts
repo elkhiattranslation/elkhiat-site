@@ -1,4 +1,4 @@
-import {pricing} from './marketing.mjs';
+import {pricing, rates} from './marketing.mjs';
 export type Lang = 'ar' | 'en';
 // The footer's display order is independent of the Google Business Profile number.
 const lines = [
@@ -56,10 +56,8 @@ export const SITE = {
   city: { ar:'مدينة كفر سعد', en:'Kafr Saad' },
   region: { ar:'دمياط', en:'Damietta' },
   postalCode: '34621',
-  priceMin: 150,
-  priceMax: 350,
-  priceCurrency: 'EGP',
-  priceRange: '150-350 EGP',
+  ...rates,
+  priceRange: rates.priceMin+'-'+rates.priceMax+' '+rates.priceCurrency,
   maps,
   hours: {
     dayOfWeek: ['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday'],

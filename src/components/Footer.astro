@@ -26,7 +26,8 @@ const map=officeMap(lang);
       <p><Mail/>{labels.business[lang]}<br/><a href={'mailto:'+SITE.email} dir="ltr" data-track="email" data-loc="footer">{SITE.email}</a></p>
     </div>
     <div class="map">
-      <iframe src={map} title={t('موقع مكتب الخياط على الخريطة','Map of the Elkhiat office')} width="560" height="278" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <button hidden type="button" class="load-map"><MapPin size={21}/>{t("عرض خريطة Google هنا","Show Google map here")}</button>
+      <template class="map-frame"><iframe src={map} title={t('موقع مكتب الخياط على الخريطة','Map of the Elkhiat office')} width="560" height="278" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe></template>
       <a href={SITE.directions} data-track="directions" data-loc="footer" target="_blank" rel="noopener"><Navigation size={18}/>{labels.map[lang]}</a>
     </div>
   </div>
@@ -36,6 +37,8 @@ const map=officeMap(lang);
   </div>
   <div class="legal">
     <span>© {new Date().getFullYear()} {SITE.name[lang]}</span>
+    {page!=='document-checklist'&&<a href={path(lang,'document-checklist')}>{t('دليل تجهيز المستندات','Document checklist')}</a>}
+    {page!=='video'&&<a href={path(lang,'video')}>{t('فيديو المكتب','Office video')}</a>}
     {page!=='damietta-delivery'&&<a href={path(lang,'damietta-delivery')}>{t('طرق الاستلام','Pickup and delivery')}</a>}
     <a href={path(lang,'privacy')}>{t('سياسة الخصوصية','Privacy policy')}</a>
     <div class="social">{SITE.social.map((url,i)=><a href={url} rel="noopener" target="_blank">{[t('فيسبوك','Facebook'),t('إنستجرام','Instagram'),'X'][i]}</a>)}</div>
@@ -43,8 +46,10 @@ const map=officeMap(lang);
  </div>
 </footer>
 {page!=='quote'&&<nav class="dock" aria-label={labels.quick[lang]}>
+  <a class="btn call" href={SITE.tel} data-track="call" data-loc="dock"><Phone size={18}/>{t("اتصال","Call")}</a>
   <a class="btn wa" data-track="whatsapp" data-loc="dock" href={wa}><WhatsApp/>{labels.chat[lang]}</a>
-  <a class="btn" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc="dock"><FileUp size={18}/>{labels.quote[lang]}</a>
+  <a class="btn" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc="dock"><FileUp size={18}/>{t("تسعير","Quote")}</a>
+  <a class="btn route" href={SITE.directions} data-track="directions" data-loc="dock" target="_blank" rel="noopener"><Navigation size={18}/>{t("الاتجاهات","Directions")}</a>
 </nav>}
 <style>
  #contact h3{color:#fff;font-size:1rem;margin-block:1rem .4rem}
@@ -58,7 +63,15 @@ const map=officeMap(lang);
  @media(max-width:1000px){.phone-lines{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:440px){.footwa{font-size:.91rem}.phone-lines a{font-size:.95rem}}
  @media(max-width:340px){.phone-lines a{font-size:.84rem}}
- .dock{grid-template-columns:1.3fr 1fr}
+
+ .load-map{display:flex;align-items:center;justify-content:center;gap:.6rem;border:1px solid #f3dc9980;border-radius:.75rem;color:var(--light-gold);background:#ffffff09;width:100%;min-height:88px;font-weight:700}
+ .map a{min-height:44px;gap:.5rem}
+ .dock{grid-template-columns:1fr 1.2fr 1fr 1.2fr;gap:.3rem;padding-inline:.4rem}
+ .dock .btn{flex-direction:column;font-size:.82rem;gap:3px;line-height:1.1;min-height:48px;padding:.25rem .08rem;overflow-wrap:anywhere}
+ .dock .btn svg{flex-shrink:0}
+ .dock .route{color:var(--ink);border-color:var(--line)}
+ @media(max-width:350px){.dock .btn{font-size:.75rem}}
+
  .dock .wa{color:white;background:#126343}
  .dock [data-track="quote_start"]{color:var(--ink);border-color:var(--line)}
 </style>
