@@ -140,7 +140,10 @@ test('Embassy requirements, recipient groups and the film are consistent in both
     const player=one(tags(html,'video'),'homepage film');
     assert.equal(player.preload,'none');
     assert.ok(!('hidden' in player) && !('autoplay' in player) && !('src' in player) && 'playsinline' in player && 'controls' in player);
-    const videoSource=one(tags(html,'source'),'homepage video source');
+    const mobileHero=one(tags(html.match(/<picture\b[^>]*>.*?<\/picture>/s)[0],'source'),'phone hero');
+    assert.equal(mobileHero.media,'(max-width: 480px)');
+    assert.equal(mobileHero.srcset,'/images/hero-visual-720.webp');
+    const videoSource=one(tags(html.match(/<video\b[^>]*>.*?<\/video>/s)[0],'source'),'homepage video source');
     assert.equal(videoSource.src,'/assets/promo-video.mp4');
     assert.equal(videoSource.type,'video/mp4');
     assert.deepEqual(tags(html,'track').map(i=>i.srclang),['ar','en']);

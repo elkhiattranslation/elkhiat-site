@@ -381,7 +381,13 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
         else window.fbq('trackSingle',pixel,'Lead');
       }
     });
-    refresh();
+    // A staff bookmark uses the normal decline path, even on a shared network.
+    // The fragment never reaches the server. Opting back in requires the settings panel.
+    if(/^\/(?:en\/)?privacy\/$/.test(here.pathname) && location.hash==='#team-off'){
+      save(false,false);
+      settings.textContent=lang==='ar'?'القياس متوقف هنا · إعدادات القياس':'Measurement off here · Analytics settings';
+      settings.addEventListener('click',()=>{settings.textContent=lang==='ar'?'إعدادات القياس':'Analytics settings'},{once:true});
+    }else refresh();
   </script>
 </body>
 </html>
