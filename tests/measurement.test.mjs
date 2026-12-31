@@ -28,6 +28,14 @@ function visit(path='/quote/',{referrer='',storage=new Map(),preview=false}={}){
   const events=()=>Array.from(window.fbq?.queue??[],item=>Array.from(item));
   return {window,loaded,events,elem,cookies,click,lead,storage,document};
 }
+test('The staff bookmark withdraws existing permissions before any tag loads',()=>{
+  for(const path of ['/privacy/#team-off','/en/privacy/#team-off']){
+    const storage=new Map([[gaKey,yes],[adsKey,yes]]);
+    assert.deepEqual(visit(path,{storage}).loaded,[]);
+    assert.equal(JSON.parse(storage.get(gaKey)).yes,false);
+    assert.deepEqual(visit('/',{storage}).loaded,[]);
+  }
+});
 test('Both languages link the public Facebook profile in the footer and schema',()=>{
   for(const route of ['/','/en/','/quote/','/en/quote/']){
     const html=source(route);
