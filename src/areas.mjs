@@ -5,7 +5,7 @@ export const areas = {
    label:'الاستلام في دمياط', title:'استلام الترجمة المعتمدة وتوصيلها في محافظة دمياط | الخياط',
    heading:'كيف تستلم ترجمتك في محافظة دمياط؟',
    description:'اختر بين الاستلام من كفر سعد والتوصيل داخل دمياط ونسخة PDF. اعرف متى ترسل موقعك وكيف تحسب وقت التجهيز قبل موعد السفارة أو الجامعة.',
-   intro:'مقرنا الوحيد في كفر سعد. يمكنك طلب السعر من مدينتك أو قريتك قبل التحرك. اذكر المنطقة والموعد الذي تحتاج فيه الأوراق، وسنراجع معك إمكانية التوصيل وتكلفته.',
+   intro:'مقرنا الوحيد في كفر سعد، ونوصّل الترجمة إلى جميع محافظات مصر. أخبرنا بمدينتك والموعد المطلوب لنحدّد رسوم التوصيل ووقت الوصول. ولو الجهة تقبل نسخة إلكترونية، يمكنك طلب PDF قابل للطباعة.',
    rows:[
     ['لو جاي من كفر سعد أو ميت أبو غالب','للاستلام بنفسك، توجّه بعد تأكيد الجاهزية إلى شارع الجيش بكفر سعد، بجوار صيدلية الأمانة، أعلى مطعم ابن البلد. نعمل من السبت إلى الخميس من 9 صباحًا إلى 8 مساءً.','#contact','الخريطة ومواعيد المكتب'],
     ['مدينة دمياط ورأس البر وعزبة البرج','إذا كان لديك موعد سفارة، اذكر موعد السفر إلى السفارة أيضًا. حدّد عدد النسخ الورقية المطلوبة، واترك وقتًا لوصولها قبل مغادرتك.','services/embassy','تجهيز أوراق السفر'],
@@ -15,10 +15,10 @@ export const areas = {
    faq:[{q:'هل يشمل سعر الترجمة رسوم التوصيل؟',a:'نحدّد رسوم التوصيل إن وجدت حسب المنطقة ونؤكدها قبل العمل. أخبرنا إن كنت تفضّل استلام النسخة بنفسك لمقارنة التكلفة والموعد.'},{q:'هل أحتاج إلى زيارة المكتب مرتين؟',a:'ابدأ بصورة واضحة للتسعير. إذا اشترطت الجهة الاطلاع على الأصل أو إرفاقه، نسّق معنا تقديمه قبل تحديد طريقة الاستلام.'}]
   },
   en: {
-   label:'Delivery in Damietta',title:'Certified Translation Pickup & Delivery in Damietta | Elkhiat',
+   label:'Delivery in Damietta',title:'Translation Pickup and Delivery in Damietta | Elkhiat',
    heading:'How to receive your translation in Damietta Governorate',
    description:'Plan pickup in Kafr Saad, ask about delivery to your town or village in Damietta, or request a PDF if accepted. Check timing before an appointment.',
-   intro:'Our only office is in Kafr Saad. Request a quote before you travel. Tell us your area and when you need the documents in hand so we can check delivery options and fees.',
+   intro:'Our only office is in Kafr Saad. We deliver throughout Egypt. Tell us your town and deadline so we can confirm delivery costs and timing. Ask for a printable PDF if your recipient accepts it.',
    rows:[
     ['Coming from Kafr Saad or Mit Abu Ghaleb','Wait for confirmation that your papers are ready. Find us on El Geish Street in Kafr Saad above Ibn El Balad Restaurant, next to Al Amana Pharmacy. We open Saturday to Thursday, 9 am to 8 pm.','#contact','Office map and hours'],
     ['Damietta city, Ras El Bar and Ezbet El Borg','For an embassy appointment, tell us when you plan to leave town and how many paper copies you need. Allow time for delivery before your trip.','services/embassy','Prepare visa documents'],
@@ -43,9 +43,9 @@ export const areas = {
    faq:[{q:'هل يوجد فرع للخياط في دمياط الجديدة؟',a:'لا، المكتب في كفر سعد فقط. يمكنك إرسال الملفات للتسعير عن بُعد والاتفاق على طريقة الاستلام المناسبة.'},{q:'ماذا أرسل إذا كانت بوابة الجامعة تطلب ملفًا واحدًا؟',a:'أرسل تعليمات البوابة بخصوص الحجم وترتيب الأصل والترجمة، بعد إخفاء بيانات الدخول. أخبرنا إن كنت تحتاج أيضًا إلى نسخة ورقية مختومة.'}]
   },
   en: {
-   label:'New Damietta',title:'Certified Translation for New Damietta Students & Firms | Elkhiat',
+   label:'New Damietta',title:'Certified Translation in New Damietta | Elkhiat',
    heading:'University and industrial documents for New Damietta clients',
-   description:'Prepare a Damietta University transcript or export documents from New Damietta’s industrial zone. Get a remote quote and arrange pickup in Kafr Saad or delivery.',
+   description:'Prepare a Damietta University transcript or export papers from New Damietta’s industrial zone. Request a quote online and arrange pickup or delivery.',
    intro:'Start your quote from New Damietta. Our only office is in Kafr Saad. Tell us who will receive the translation so we can identify the pages you need.',
    rows:[
     ['Damietta University graduates','If a university asks for a full transcript, scan the back if it carries the grading key. Include the English programme name from your application so we can check it against your degree.','services/academic','Degree and transcript translation'],

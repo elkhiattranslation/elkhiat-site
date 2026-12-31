@@ -19,8 +19,8 @@ const rows=[
   <div>
    <Photo name="pricing"/>
    <h2>{labels.heading[lang]}</h2>
-   <p class="price-band"><span>{labels.rangeLabel[lang]}</span><strong>{labels.rangeValue[lang]}</strong></p>
-   <p>{labels.intro[lang]}</p>
+   <p>{lang==='ar'?labels.rangeValue.ar:<a href="/#pricing" hreflang="ar-EG">{labels.rangeValue.en} (Arabic)</a>}{' '}{labels.intro[lang]}</p>
+   <p>{lang==='ar'?'نجهّز الترجمة خلال 24 ساعة في أيام العمل الرسمية.':'We prepare translations within 24 hours on working days.'}</p>
    <Actions {lang} loc="pricing"/>
   </div>
   <div class="table-box">

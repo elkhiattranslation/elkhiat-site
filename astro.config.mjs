@@ -19,7 +19,7 @@ export default ({
           publication_date: film.uploadDate
         }];
       }
-      item.links = [{lang:'ar',url:root+page},{lang:'en',url:root+'en/'+page},{lang:'x-default',url:root+page}];
+      item.links = [{lang:'ar-EG',url:root+page},{lang:'en',url:root+'en/'+page},{lang:'x-default',url:root+page}];
       return item;
     }
   })],

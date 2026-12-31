@@ -56,10 +56,6 @@ export const SITE = {
   city: { ar:'مدينة كفر سعد', en:'Kafr Saad' },
   region: { ar:'دمياط', en:'Damietta' },
   postalCode: '34621',
-  priceMin: 150,
-  priceMax: 350,
-  priceCurrency: 'EGP',
-  priceRange: '150-350 EGP',
   maps,
   hours: {
     dayOfWeek: ['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday'],

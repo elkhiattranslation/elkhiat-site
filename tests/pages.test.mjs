@@ -1,6 +1,7 @@
 // Run after astro build. All assertions use the files destined for the web server.
 import test from 'node:test';
 import { info, marketing } from '../src/marketing.mjs';
+import { createHash } from 'node:crypto';
 import { SITE, assertUniqueReviews } from '../src/config.ts';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -42,7 +43,7 @@ function checkAlternates(links, route) {
   const alts = links.filter(l => l.rel === 'alternate' && l.hreflang);
   assert.equal(alts.length, 3);
   assert.deepEqual(Object.fromEntries(alts.map(l => [l.hreflang, l.href])), {
-    ar: site + '/' + route, en: site + '/en/' + route, 'x-default': site + '/' + route
+    'ar-EG': site + '/' + route, en: site + '/en/' + route, 'x-default': site + '/' + route
   });
 }
 const titleOf = html => visible(one([...html.matchAll(/<title\b[^>]*>(.*?)<\/title>/gs)], 'page title')[1]);
@@ -56,7 +57,7 @@ test('The build contains 28 indexable pages with unique titles and descriptions'
   }
 });
 
-test('One Kafr Saad office serves Damietta across all pages, service nodes and contact hours', () => {
+test('One Kafr Saad office serves Damietta with nationwide delivery across all pages, service nodes and contact hours', () => {
   const local = /كفر\s*سعد|دمياط|kafr[\s-]*sa['’]?a?d|damietta/i;
   for (const {path,lang} of pages) {
     const html=load(path);
@@ -71,23 +72,23 @@ test('One Kafr Saad office serves Damietta across all pages, service nodes and c
     for(const node of [office,...schemaNodes(html,'Service')])assert.deepEqual(node.areaServed,area);
     assert.deepEqual(office.contactPoint.hoursAvailable,office.openingHoursSpecification);
     assert.ok(visible(footer).includes(lang==='ar'?'نرد على واتساب في مواعيد العمل نفسها':'We reply on WhatsApp during office hours'));
-    assert.doesNotMatch(html,/01016916270|جميع محافظات مصر|كل محافظات مصر|أي محافظة في مصر|across egypt|all of egypt|24\/7|واتساب طوال اليوم/i);
+    assert.doesNotMatch(html,/01016916270|24\/7|واتساب طوال اليوم/i);
     if(path==='/'||path==='/en/'||path.includes('/services/')){
       assert.match(titleOf(html),local);
       assert.match(meta(html,'description'),local);
       assert.match(visible(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)[1]),local);
-      assert.match(visible(html),/التوصيل داخل محافظة دمياط|delivery within Damietta Governorate/);
+      assert.match(visible(html),/محافظة في مصر|delivery (?:anywhere in|across) Egypt/);
     }
   }
   assert.equal(titleOf(load('/')),'الخياط للترجمة المعتمدة في دمياط | ترجمة للسفارات');
   assert.equal(titleOf(load('/en/')),'Certified Translation in Damietta, Egypt | Elkhiat');
-  for(const [lang,phrase] of [['ar','بنخدم عملاءنا.'],['en','have served our clients.']]){
+  for(const [lang,phrase] of [['ar','بنخدم عملاءنا في كل محافظات مصر.'],['en','have served clients across Egypt.']]){
     assert.ok(read('assets/'+lang+'.vtt').replace(/\r/g,'').includes('00:00:11.751 --> 00:00:14.384\n'+phrase));
     assert.ok(visible(load(languages[lang]+'video/')).includes(phrase));
   }
 });
 
-test('Unsupported certifications and numeric claims stay out of copy, metadata, schema and captions', () => {
+test('Only the exact owner-approved film and its transcript can contain the historic numeric claims', () => {
   const normalise = text => decode(text).normalize('NFKC').replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)%16))
     .replace(/[\p{M}\p{Cf}ـ]/gu,'').replace(/[\s+–—-]+/g,' ');
   const forbidden = [
@@ -98,36 +99,43 @@ test('Unsupported certifications and numeric claims stay out of copy, metadata, 
     /(?:معتمد لدى السفارات|تعتمد ترجمتنا|accredited by (?:the )?embassies|embassies that accredit us)/i
   ];
   const check = (text,file) => {
-    for (const pattern of forbidden) assert.doesNotMatch(normalise(text),pattern,file);
+    let copy=text;
+    for(const lang of ['ar','en']){
+      for(const line of info.video[lang].transcript)copy=copy.replaceAll(line,'');
+      if(file.endsWith(lang+'.vtt'))copy=copy.replaceAll('وبأكتر من ٢٥ لغة،','').replaceAll('مكتبنا معتمد لدى سفارات ٢٢ دولة،','').replaceAll('In more than 25 languages,','').replaceAll('Embassies of 22 countries recognise our office.','');
+    }
+    for (const pattern of forbidden) assert.doesNotMatch(normalise(copy),pattern,file);
   };
   for (const file of readdirSync(dist,{recursive:true}).filter(f=>/\.(html|xml|vtt|json|js)$/i.test(f))) {
     const html=read(file.replaceAll('\\','/'));
     check(html,file);
-    check(visible(html),file);
+    if(!file.endsWith('.vtt'))check(visible(html),file);
   }
   check(readFileSync(new URL('../src/marketing.mjs',import.meta.url),'utf8'),'marketing');
 });
 
-test('Both caption tracks describe the same 84-second edit and match the full transcripts', () => {
+test('Both caption tracks describe the same original 90-second film and match the full transcripts', () => {
+  const video=readFileSync(new URL('assets/promo-video.mp4',dist));
+  assert.equal(createHash('sha256').update(video).digest('hex'),'85f6b168988eb8e2ed3c9b7533e64446e7b525416c5d7e751cd1b437adfdf926');
   let times;
   for (const lang of ['ar','en']) {
     const cues=read('assets/'+lang+'.vtt').trim().replace(/\r/g,'').split('\n\n').slice(1);
     const ranges=cues.map(c=>c.split('\n')[0]);
-    assert.equal(cues.length,35);
+    assert.equal(cues.length,37);
     if(times) assert.deepEqual(ranges,times);
     times=ranges;
-    assert.equal(ranges[15],'00:00:39.150 --> 00:00:41.001');
-    assert.equal(ranges[17],'00:00:44.356 --> 00:00:45.374');
+    assert.equal(ranges[15],'00:00:39.479 --> 00:00:41.436');
+    assert.equal(ranges[17],'00:00:43.665 --> 00:00:44.950');
     let last=0;
     for(const range of ranges) {
       const [start,end]=range.split(' --> ').map(s=>Number(s.slice(3,5))*60+Number(s.slice(6,12)));
-      assert.ok(last<=start && start<end && end<=84,range);
+      assert.ok(last<=start && start<end && end<=90,range);
       last=end;
     }
     const spoken=cues.map(c=>c.split('\n').slice(1).join(' ')).join(' ');
     assert.equal(spoken,info.video[lang].transcript.join(' '));
     assert.ok(visible(load(languages[lang]+'video/')).includes(spoken));
-    assert.match(load(languages[lang]),/datetime="PT84S"[^>]*>1:24</);
+    assert.match(load(languages[lang]),/datetime="PT90S"[^>]*>1:30</);
   }
 });
 
@@ -148,7 +156,7 @@ test('Embassy requirements, recipient groups and the film are consistent in both
     assert.equal(videoSource.type,'video/mp4');
     assert.deepEqual(tags(html,'track').map(i=>i.srclang),['ar','en']);
     assert.ok(statSync(new URL('assets/promo-video.mp4',dist)).size<13*1024*1024);
-    for(const track of ['ar','en'])assert.equal(read('assets/'+track+'.vtt').match(/ --> /g).length,35);
+    for(const track of ['ar','en'])assert.equal(read('assets/'+track+'.vtt').match(/ --> /g).length,37);
     assert.ok(html.includes('href="/assets/promo-video.mp4"'));
     assert.ok(html.includes('href="' + home + 'video/"'));
     assert.ok(html.includes('class="wa-request"'));
@@ -224,6 +232,7 @@ for (const { lang, home, route, path } of pages) {
     const title = titleOf(html);
     const description = meta(html, 'description');
     assert.ok(title.trim() && description.trim());
+    assert.ok(title.length<=60 && description.length<=155, path+' metadata budget');
     assert.equal(meta(html, 'og:url'), canonical);
     for (const prefix of ['og:', 'twitter:']) {
       assert.equal(meta(html, prefix + 'title'), title);
@@ -331,7 +340,7 @@ for (const { lang, home, route, path } of pages) {
     }
     assert.equal(org.address.addressCountry, 'EG');
     assert.equal(org.address.postalCode, '34621');
-    assert.equal(org.priceRange, '150-350 EGP');
+    assert.equal('priceRange' in org,false);
     assert.equal('priceRange' in org.address, false);
     const address = visible(one([...html.matchAll(/<address\b[^>]*>(.*?)<\/address>/gs)], 'office address')[1]);
     for (const part of ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode']) {
@@ -360,7 +369,7 @@ for (const { lang, home, route, path } of pages) {
         assert.ok(pricingText.includes('يُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.'));
         assert.doesNotMatch(pricingText, /للصفحة/);
       } else {
-        assert.equal(pricingText.split('EGP 150 to EGP 350 per document').length - 1, 1);
+        assert.match(pricingText,/indicative price in Egyptian pounds/);
         assert.ok(pricingText.includes('The final price is confirmed after reviewing the document, depending on the required language, number of pages, content and certification requirements.'));
         assert.doesNotMatch(pricingText, /per page/i);
       }
@@ -370,7 +379,7 @@ for (const { lang, home, route, path } of pages) {
       assert.equal(video.contentUrl,site+'/assets/promo-video.mp4');
       assert.equal(video.thumbnailUrl,site+'/assets/video-poster.webp');
       assert.equal(video.uploadDate,'2026-12-27T20:53:50+02:00');
-      assert.equal(video.duration,'PT1M24S');
+      assert.equal(video.duration,'PT1M30S');
       assert.ok(video.name && video.description);
     }
     assert.equal(one(nodes('WebSite'), 'website').name, lang === 'ar' ? org.name : org.alternateName);
@@ -391,7 +400,7 @@ for (const { lang, home, route, path } of pages) {
       assert.equal(video.contentUrl, site + '/assets/promo-video.mp4');
       assert.equal(video.thumbnailUrl, site + '/assets/video-poster.webp');
       assert.equal(video.uploadDate, '2026-12-27T20:53:50+02:00');
-      assert.equal(video.duration, 'PT1M24S');
+      assert.equal(video.duration, 'PT1M30S');
       assert.equal(video.inLanguage, 'ar');
       assert.equal(page.mainEntity?.['@id'], canonical + '#film');
       const player = one(tags(html, 'video'), 'watch page video element');
@@ -450,10 +459,10 @@ for (const { lang, home, route, path } of pages) {
   });
 }
 
-test('Both homepage descriptions limit 24-hour delivery to select documents on working days', () => {
+test('Both homepage descriptions distinguish 24-hour preparation on working days from delivery', () => {
   for (const [lang, home] of Object.entries(languages)) {
     const html = load(home);
-    const qualifier = lang === 'ar' ? 'لبعض المستندات في أيام العمل' : 'for select documents on working days';
+    const qualifier = lang === 'ar' ? 'في أيام العمل الرسمية' : 'on working days';
     const duration = lang === 'ar' ? '24 ساعة' : '24 hours';
     const description = meta(html, 'description').toLowerCase();
     assert.ok(description.includes(duration + ' ' + qualifier), home);
@@ -496,6 +505,7 @@ test('Footer formatting follows the schedule, including minute changes and noon'
 test('All footers use the official office pin, the page locale and the matching directions link', () => {
   for (const { path, lang } of pages) {
     const footer = one([...load(path).matchAll(/<footer\b[^>]*>(.*?)<\/footer>/gs)], path)[1];
+    assert.match(footer, /<template id="office-map"[^>]*>\s*<iframe/);
     const frame = one(tags(footer, 'iframe'), path + ' map');
     const map = new URL(frame.src);
     assert.equal(map.origin + map.pathname, 'https://www.google.com/maps/embed', path);
@@ -572,7 +582,7 @@ test('Only watch pages expose sitemap video entries matching the localized playe
     assert.equal(field('content_loc'), video.contentUrl);
     assert.equal(field('thumbnail_loc'), video.thumbnailUrl);
     assert.equal(field('publication_date'), video.uploadDate);
-    assert.equal(field('duration'), '84');
+    assert.equal(field('duration'), '90');
     assert.equal(site + one(tags(html, 'video'), 'player').poster, video.thumbnailUrl);
     for (const url of [video.thumbnailUrl, video.contentUrl]) {
       assert.ok(statSync(new URL(new URL(url).pathname.slice(1), dist)).size > 0);
@@ -584,7 +594,7 @@ test('Only watch pages expose sitemap video entries matching the localized playe
 test('Medical turnaround is qualified and the new questions remain visible in both languages', () => {
   for (const [lang,home] of Object.entries(languages)) {
     const medical = load(home + 'services/medical/');
-    assert.match(meta(medical, 'description'), lang === 'ar' ? /بعض.*24 ساعة في أيام العمل/ : /Some.*24 hours on working days/);
+    assert.match(meta(medical, 'description'), lang === 'ar' ? /24 ساعة في أيام العمل الرسمية/ : /24 hours on working days/);
     assert.ok(visible(medical).includes(lang === 'ar' ? 'كم تستغرق ترجمة نتائج التحاليل الطبية؟' : 'How long does it take to translate medical lab results?'));
     assert.ok(visible(load(home + 'guide/')).includes(lang === 'ar' ? 'هل يقوم مكتب الترجمة بتوثيق الأوراق في وزارة الخارجية؟' : 'Does the translation office handle Ministry of Foreign Affairs attestation?'));
   }
@@ -613,14 +623,15 @@ test('robots and sitemap index expose all and only the bilingual page URLs', () 
   assert.deepEqual(found.sort(), pages.map(p => site + p.path).sort());
 });
 
-test('Postal code 34621, priceRange 150-350 EGP, per-document pricing and Gmail are consistent across all 28 pages', () => {
+test('Only the Arabic homepage shows one indicative price, with office email and postal code across all 28 pages', () => {
   for (const { lang, path } of pages) {
     const html = load(path);
     const scripts = Array.from(html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs))
       .filter(m => attributes(m[1]).type === 'application/ld+json').map(m => JSON.parse(m[2]));
     const graph = scripts.flatMap(s => s['@graph'] ?? [s]);
     const office = one(graph.filter(n => n['@type'] === 'LocalBusiness'), path + ' LocalBusiness');
-    assert.equal(office.priceRange, '150-350 EGP');
+    assert.equal('priceRange' in office,false);
+    assert.equal((html.match(/150.{1,14}350/g)||[]).length,Number(path==='/'));
     assert.equal(office.address.postalCode, '34621');
     assert.equal(office.email, email);
     assert.equal(office.contactPoint.email, email);
@@ -629,7 +640,7 @@ test('Postal code 34621, priceRange 150-350 EGP, per-document pricing and Gmail 
     assert.ok(visible(footer).includes('34621'), path + ' footer postal code');
     if (path === '/' || path === '/en/') {
       const pricing = visible(one([...html.matchAll(/<section\b[^>]*id="pricing"[^>]*>(.*?)<\/section>/gs)], path + ' pricing')[1]);
-      assert.ok(pricing.includes(lang === 'ar' ? 'من 150 إلى 350 جنيهًا مصريًا للمستند الواحد' : 'EGP 150 to EGP 350 per document'));
+      assert.ok(pricing.includes(lang === 'ar' ? 'من 150 إلى 350 جنيهًا مصريًا للمستند الواحد' : 'indicative price in Egyptian pounds'));
     }
   }
 });

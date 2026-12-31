@@ -48,7 +48,7 @@ const milestones=[
    <dl class="figures">
     <div><dt>{t('نخدمكم منذ','Serving you since')}</dt><dd>2009</dd></div>
     <div><dt>{t('طرق للاستلام','Delivery options')}</dt><dd dir="ltr">3</dd></div>
-    <div><dt>{t('لبعض المستندات في أيام العمل','For select documents on working days')}</dt><dd>{t('24 ساعة','24 hours')}</dd></div>
+    <div><dt>{t('للتجهيز في أيام العمل الرسمية','Preparation on working days')}</dt><dd>{t('24 ساعة','24 hours')}</dd></div>
    </dl>
   </div>
  </section>
@@ -74,7 +74,7 @@ const milestones=[
     <video controls playsinline preload="none" poster="/assets/video-poster.webp" width="1280" height="720"
      aria-label={t('فيديو الخياط للترجمة المعتمدة','Elkhiat Certified Translation, narrated in Arabic')}>
       <source src="/assets/promo-video.mp4" type="video/mp4"/>
-      <track kind="captions" src="/assets/ar.vtt" srclang="ar" label="العربية"/>
+      <track kind="captions" src="/assets/ar.vtt" srclang="ar" label="العربية" default={lang==='ar'}/>
       <track kind="subtitles" src="/assets/en.vtt" srclang="en" label="English" default={lang==='en'}/>
     </video>
     <a class="poster" href="/assets/promo-video.mp4">
@@ -88,13 +88,13 @@ const milestones=[
  <About {lang} data={info.about[lang]} embedded servicesOnly/>
  <section class="journey section">
   <div class="wrap">
-   <span class="eyebrow">{t('من مقرنا في كفر سعد إلى مدن دمياط','Serving Damietta from Kafr Saad')}</span>
+   <span class="eyebrow">{t('من كفر سعد بدمياط إلى كل محافظات مصر','Based in Kafr Saad, delivering across Egypt')}</span>
    <h2>{t('ترجمتك في ثلاث خطوات','Your translation in three steps')}</h2>
    <ol>{milestones.map(([name,text],i)=><li><b aria-hidden="true">0{i+1}</b><h3>{name}</h3><p>{text}</p></li>)}</ol>
   </div>
  </section>
  <Pricing {lang}/>
- <div class="wrap related"><a class="link" href={path(lang,'damietta-delivery')}>{t('الاستلام من كفر سعد والتوصيل داخل دمياط','Kafr Saad pickup and delivery across Damietta')}<Arrow size={18}/></a><a class="link" href={path(lang,'new-damietta')}>{t('ترجمة لطلاب وشركات دمياط الجديدة','Translation for students and businesses in New Damietta')}<Arrow size={18}/></a></div>
+ <div class="wrap related"><a class="link" href={path(lang,'damietta-delivery')}>{t('الاستلام من كفر سعد والتوصيل لمحافظات مصر','Kafr Saad pickup and delivery across Egypt')}<Arrow size={18}/></a><a class="link" href={path(lang,'new-damietta')}>{t('ترجمة لطلاب وشركات دمياط الجديدة','Translation for students and businesses in New Damietta')}<Arrow size={18}/></a></div>
  <Evidence {lang}/>
  <div id="about" role="region" aria-labelledby="about-title">
   <About {lang} data={info.about[lang]} embedded/>

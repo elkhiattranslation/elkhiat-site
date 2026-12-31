@@ -56,7 +56,7 @@ const links=[
     });
     matchMedia('(max-width:1050px)').addEventListener('change',()=>toggle(false));
     const alt=document.getElementById('switch');
-    const syncFragment=()=>{alt.hash=/^#(services|pricing|about|office|expertise|embassies|documents|contact|reviews|languages|why|faq|en|de|it|fr|es|tr)$/.test(location.hash)?location.hash:''};
+    const syncFragment=()=>{alt.hash=/^#(services|pricing|about|office|expertise|embassies|documents|contact|reviews|languages|why|faq|film|request|en|de|it|fr|es|tr)$/.test(location.hash)?location.hash:''};
     syncFragment();window.addEventListener('hashchange',syncFragment);
     if(/\/quote\/(index\.html)?$/.test(location.pathname)){
       const choice=new URLSearchParams(location.search).get('service');

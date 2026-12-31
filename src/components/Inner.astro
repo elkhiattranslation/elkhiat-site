@@ -34,7 +34,7 @@ const breadcrumbs=[
         :<><a href={href}>{label}</a><span aria-hidden="true">/</span></>)}
     </nav>
     <h1>{heading}</h1>{page!=='about'&&<p>{intro}</p>}
-    {isQuote&&<><p>{estimate[lang]}</p><p>{delivery[lang]}</p><Actions {lang} loc="quote"/></>}
+    {isQuote&&<Actions {lang} loc="quote"/>}
     {service&&<Actions {lang} {service} loc="service"/>}
    </div>
    {page==="languages"&&<Photo name="languages" eager/>}
@@ -62,6 +62,7 @@ const breadcrumbs=[
   <div class="section tint"><div class="wrap related">
    <h2>{labels.plan[lang]}</h2>
    <div><p>{estimate[lang]}</p><p>{delivery[lang]}</p></div>
+   <a class="link" href={path(lang,'damietta-delivery')}>{t('اختيار طريقة الاستلام','Compare delivery options')}<Arrow size={18}/></a>
    <a class="link" href={path(lang,'guide')}>{labels.guideLink[lang]}<Arrow size={18}/></a>
    <a class="link" href={path(lang,'languages')}>{labels.languagesLink[lang]}<Arrow size={18}/></a>
    {['academic','financial'].includes(service.slug)&&<a class="link" href={path(lang,'new-damietta')}>{t('الطلاب والشركات في دمياط الجديدة','New Damietta students and businesses')}<Arrow size={18}/></a>}
@@ -98,12 +99,14 @@ const breadcrumbs=[
   <QuoteForm {lang}/>
   <aside aria-labelledby="quote-business-title"><h2 id="quote-business-title">{labels.contact[lang]}</h2>
     <p>{labels.business[lang]}</p>
-    <a class="link" href={'mailto:'+SITE.email} data-track="email" data-loc="form"><Mail size={18}/><bdi dir="ltr">{SITE.email}</bdi></a>
+    <p>{estimate[lang]}</p><p>{delivery[lang]}</p>
+    <a class="link" href={home+'#pricing'}>{labels.pricing[lang]}<Arrow size={18}/></a>
+    <Fragment set:html="<!--email_off-->"/><a class="link" href={'mailto:'+SITE.email} data-track="email" data-loc="form"><Mail size={18}/><bdi dir="ltr">{SITE.email}</bdi></a><Fragment set:html="<!--/email_off-->"/>
   </aside>
  </div>}
  {page==='privacy'&&<div class="section wrap reading">
   {data.sections.map(([title,text])=><section><h2>{title}</h2><p>{text}</p></section>)}
-  <a class="link" dir="ltr" href={'mailto:'+SITE.email}><Mail size={18}/>{SITE.email}</a>
+  <Fragment set:html="<!--email_off-->"/><a class="link" dir="ltr" data-track="email" data-loc="privacy" href={'mailto:'+SITE.email}><Mail size={18}/>{SITE.email}</a><Fragment set:html="<!--/email_off-->"/>
  </div>}
  {page==='video'&&<div class="section wrap video-watch">
   <div class="video-player" id="film">
@@ -118,6 +121,7 @@ const breadcrumbs=[
    <Actions {lang} loc="video"/>
    <a class="link" href={home}>{labels.backHome[lang]}<Arrow size={18} aria-hidden="true"/></a>
   </div>
+  <p class="reading">{t('متطلبات كل سفارة بتختلف. أرسل لنا تعليمات الجهة قبل الترجمة لنتأكد من الشروط الخاصة بمستندك. مدة التجهيز لا تشمل التوصيل.','Embassy requirements vary. Share the instructions for your document before translation so we can check them with you. Delivery time is separate.')}</p>
   <section class="reading video-transcript">
    <h2>{labels.transcript[lang]}</h2>
    {data.transcript.map(paragraph=><p>{paragraph}</p>)}
