@@ -80,7 +80,7 @@ test('One Kafr Saad office serves Damietta with nationwide delivery across all p
       assert.match(visible(html),/محافظة في مصر|delivery (?:anywhere in|across) Egypt/);
     }
   }
-  assert.equal(titleOf(load('/')),'الخياط للترجمة المعتمدة في دمياط | ترجمة للسفارات');
+  assert.equal(titleOf(load('/')),'مكتب ترجمة معتمد في دمياط للسفارات والشركات | الخياط');
   assert.equal(titleOf(load('/en/')),'Certified Translation in Damietta, Egypt | Elkhiat');
   for(const [lang,phrase] of [['ar','بنخدم عملاءنا في كل محافظات مصر.'],['en','have served clients across Egypt.']]){
     assert.ok(read('assets/'+lang+'.vtt').replace(/\r/g,'').includes('00:00:11.751 --> 00:00:14.384\n'+phrase));
@@ -524,7 +524,9 @@ test('All footers use the official office pin, the page locale and the matching 
     assert.equal(directions.pathname,'/maps/dir/');
     assert.equal(directions.searchParams.get('destination'),'31.3551628,31.6868686');
     assert.equal(directions.searchParams.get('destination_place_id'),'ChIJF5AcUqbh-RQRHRcBKiJFMi8');
-    assert.equal(tags(load(path),'a').filter(a=>a['data-track']==='directions').length,1);
+    const directionsLinks=tags(load(path),'a').filter(a=>a['data-track']==='directions');
+    assert.equal(directionsLinks.length,path.endsWith('/damietta-delivery/')?2:1);
+    assert.ok(directionsLinks.every(link=>link.href===SITE.directions));
   }
 });
 
@@ -553,6 +555,59 @@ function schemaNodes(html, type) {
     .flatMap(m => { const data = JSON.parse(m[2]); return data['@graph'] ?? [data]; })
     .filter(n => n['@type'] === type);
 }
+
+test('Price guidance and quote preferences work with a single published price range', () => {
+  for (const [lang,home] of Object.entries(languages)) {
+    const quote=load(home+'quote/');
+    assert.match(titleOf(quote),lang==='ar'?/^أسعار الترجمة بدمياط/:/^Translation Prices in Damietta/);
+    assert.ok(quote.indexOf('href="/#pricing"')<quote.indexOf('<form '));
+    assert.match(quote,/href="#quote-form"/);
+    assert.match(quote,/id="quote-form"/);
+    assert.match(quote,/data-deadline/);
+    assert.match(quote,/data-method/);
+    assert.match(visible(quote),lang==='ar'?/أسماء المسافرين/:/traveller names/);
+    assert.match(visible(load(home)),lang==='ar'?/مستندين وثلاث صفحات/:/two documents and three pages/);
+    assert.ok(tags(load(home),'a').some(a=>a.href===home+'quote/?service=academic#quote-form'));
+  }
+});
+
+test('Local pickup uses the office door photo, one pin and three collection methods', () => {
+  for (const home of Object.values(languages)) {
+    const page=load(home+'damietta-delivery/');
+    const img=one(tags(page,'img').filter(i=>i.src.includes('kafr-saad-entrance')),'office entrance');
+    assert.ok(img.alt && img.width && img.height && img.srcset);
+    assert.equal(img.loading,'lazy');
+    assert.ok(statSync(new URL(img.src.slice(1),dist)).size<100*1024);
+    assert.equal(one(schemaNodes(page,'LocalBusiness'),'office').image,site+img.src);
+    assert.equal(tags(page.match(/<tbody\b[^>]*>(.*?)<\/tbody>/s)[1],'tr').length,3);
+    assert.ok(tags(load(home+'new-damietta/'),'a').some(a=>a.href===home+'damietta-delivery/#pickup'));
+    assert.ok(tags(load(home+'new-damietta/'),'a').some(a=>a.href===home+'quote/' && a['data-loc']==='new-damietta'));
+  }
+});
+
+test('Translation examples and official guide checks are available to both audiences', () => {
+  for (const [lang,home] of Object.entries(languages)) {
+    for (const [service,ar,en] of [['financial','كتالوج الأثاث','furniture catalogue'],['embassy','برنت التأمينات','social insurance'],['academic','درست بالخارج','studied abroad']]) {
+      const html=load(home+'services/'+service+'/');
+      assert.ok(visible(html).includes(lang==='ar'?ar:en));
+    }
+    const guide=load(home+'guide/');
+    assert.match(guide,/href="https:\/\/www.gov.uk\/government\/publications\/visitor-visa-guide/);
+    assert.match(guide,/datetime="2026-12-31"/);
+    assert.equal(tags(guide.match(/<section\b[^>]*class="review-list"[^>]*>(.*?)<\/section>/s)[1],'li').length,3);
+  }
+});
+
+test('Mobile hero and Arabic display type are lightweight and the homepage defers the film poster', () => {
+  assert.ok(statSync(new URL('images/hero-visual-720.webp',dist)).size<30*1024);
+  assert.ok(statSync(new URL('assets/amiri-display-ar.woff2',dist)).size<40*1024);
+  for (const home of Object.values(languages)) {
+    const html=load(home);
+    assert.equal(one(tags(html,'video'),'deferred player').poster,undefined);
+    assert.equal(one(tags(html,'img').filter(i=>i.src==='/assets/video-poster.webp'),'overlay').loading,'lazy');
+    assert.ok(!tags(html,'link').some(l=>l.rel==='stylesheet' && l.href==='/assets/style.css'));
+  }
+});
 
 test('Each watch page is linked from its homepage and office overview in the same language', () => {
   for (const home of Object.values(languages)) {

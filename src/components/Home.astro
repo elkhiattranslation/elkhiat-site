@@ -71,14 +71,14 @@ const milestones=[
    <!-- Local poster and film. Preload none keeps network idle until play. -->
    <div class="cinema">
     <noscript><style>.cinema .poster{display:none!important}</style></noscript>
-    <video controls playsinline preload="none" poster="/assets/video-poster.webp" width="1280" height="720"
+    <video controls playsinline preload="none" width="1280" height="720"
      aria-label={t('فيديو الخياط للترجمة المعتمدة','Elkhiat Certified Translation, narrated in Arabic')}>
       <source src="/assets/promo-video.mp4" type="video/mp4"/>
       <track kind="captions" src="/assets/ar.vtt" srclang="ar" label="العربية" default={lang==='ar'}/>
       <track kind="subtitles" src="/assets/en.vtt" srclang="en" label="English" default={lang==='en'}/>
     </video>
     <a class="poster" href="/assets/promo-video.mp4">
-      <img width="1024" height="576" alt="" loading="lazy" src="/assets/video-poster.webp"/>
+      <img width="1024" height="576" alt="" loading="lazy" fetchpriority="low" src="/assets/video-poster.webp"/>
       <span class="play-tag"><i><Play size={20} aria-hidden="true" fill="currentColor"/></i>{t('تشغيل الفيديو','Play film')} <time datetime={'PT'+seconds+'S'} dir="ltr">{runtime}</time></span>
     </a>
     <a hidden class="film-error" href="/assets/promo-video.mp4">{t('تعذّر التشغيل. افتح الفيديو مباشرةً','Playback unavailable. Open the video directly.')}</a>

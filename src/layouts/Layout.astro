@@ -1,6 +1,7 @@
 ---
 import {businessDescription,film} from '../marketing.mjs';
 import '../styles/site.css';
+import theme from '../../public/assets/style.css?raw';
 import thumbnail from '../elkhiat-share.png';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -17,7 +18,7 @@ const localGuide=['new-damietta','damietta-delivery'].includes(page);
 const hours=[{'@type':'OpeningHoursSpecification',dayOfWeek,opens,closes}];
 const org = {
   '@type':'LocalBusiness','@id':id,name:SITE.name.ar,alternateName:SITE.name.en,
-  url:root+'/', logo:root+'/logo.png',image:root+'/images/globe-1350.webp',
+  url:root+'/', logo:root+'/logo.png',image:root+'/images/elkhiat-kafr-saad-entrance-960.webp',
   telephone:SITE.international,email:SITE.email,hasMap:SITE.maps,sameAs:[...SITE.social,SITE.maps],
   description:businessDescription[lang],
   address:{'@type':'PostalAddress',streetAddress:SITE.street[lang],addressLocality:SITE.city[lang],addressRegion:SITE.region[lang],postalCode:SITE.postalCode,addressCountry:'EG'},
@@ -72,7 +73,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   {lang === 'ar' && (
     <>
       <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/ibm-plex-sans-arabic-arabic-400-normal.woff2"/>
-      {(!page||page==="about")&&<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/amiri-arabic-700-normal.woff2"/>}
+      {(!page||page==="about")&&<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/amiri-display-ar.woff2"/>}
       <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/ibm-plex-sans-arabic-arabic-700-normal.woff2"/>
     </>
   )}
@@ -104,7 +105,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   <meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/>
   <meta name="twitter:image" content={ogImage}/><meta name="twitter:image:alt" content={brand}/>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
-  <link rel="stylesheet" href="/assets/style.css" is:inline/>
+  <style is:inline set:html={theme.replaceAll('url(', 'url(/assets/')}></style>
   <script src="/assets/script.js" defer is:inline></script>
 </head>
 <body class:list={{'has-dock':page!=='quote'}}>

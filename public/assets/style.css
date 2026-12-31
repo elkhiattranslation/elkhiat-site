@@ -2,7 +2,8 @@
 @font-face{font-family:"IBM Plex Sans Arabic";src:url(ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Sans Arabic";src:url(ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"IBM Plex Sans Arabic";src:url(ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Amiri;src:url(amiri-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+/* Amiri Bold subset for the Arabic hero, film heading and office tagline. See amiri-LICENSE.txt. */
+@font-face{font-family:Amiri;src:url(amiri-display-ar.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+2026}
 html:root{
  /* 60% grounds, 30% secondary surfaces, 10% accents */
  --night:#080E18;--royal:#0D1626;--paper:#F7F4EC;

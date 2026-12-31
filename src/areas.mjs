@@ -30,12 +30,12 @@ export const areas = {
  },
  'new-damietta': {
   ar: {
-   label:'دمياط الجديدة',title:'ترجمة معتمدة لطلاب وشركات دمياط الجديدة | الخياط',
-   heading:'ترجمة أوراق الجامعة والمصانع للعملاء في دمياط الجديدة',
+   label:'دمياط الجديدة',title:'ترجمة معتمدة في دمياط الجديدة للطلاب والشركات | الخياط',
+   heading:'ترجمة معتمدة لطلاب وشركات دمياط الجديدة',
    description:'جهّز كشف درجات جامعة دمياط أو ملف تصدير من المنطقة الصناعية بدمياط الجديدة. اطلب التسعير عن بُعد واتفق على التوصيل أو الاستلام من كفر سعد.',
-   intro:'تقدر تبدأ طلبك من دمياط الجديدة من غير مشوار للتسعير. مقرنا الوحيد في كفر سعد. حدّد الجهة التي ستستلم الترجمة لتعرف أي صفحات تحتاجها قبل طلب السعر.',
+   intro:'ابدأ التسعير من دمياط الجديدة من غير مشوار. مقرنا الوحيد في كفر سعد. اختر التوصيل إلى عنوانك، أو الاستلام من المكتب، أو ملف PDF قابلًا للطباعة إذا قبلته الجهة.',
    rows:[
-    ['لخريجي جامعة دمياط','إذا طلبت الجامعة بيان درجات مفصّلًا، صوّر ظهر البيان إن كان يحمل مفتاح التقديرات. أرفق اسم البرنامج بالإنجليزية كما يظهر في طلب الالتحاق حتى نراجع اختلاف التسمية مع الشهادة.','services/academic','ترجمة الشهادة وكشف الدرجات'],
+    ['لخريجي جامعة دمياط','لو موعد التقديم قريب، اكتب آخر وقت تقدر تستلم فيه. صوّر ظهر كشف الدرجات إذا كان يحمل مفتاح التقديرات. أرفق اسم البرنامج بالإنجليزية كما يظهر في طلب الالتحاق حتى نراجع اختلاف التسمية مع الشهادة.','services/academic','ترجمة الشهادة وكشف الدرجات'],
     ['للمصانع في المنطقة الصناعية','عند ترجمة فاتورة وقائمة تعبئة لشحنة أثاث، أرسل النسختين النهائيتين معًا. حدّد أكواد الموديلات التي يجب إبقاؤها كما هي، ووضّح هل الكمية بالقطعة أم بالطقم.','services/financial','ترجمة مستندات التصدير'],
     ['إذا كان العقد له ملاحق','طابق رقم عرض السعر وتاريخه مع النسخة المذكورة في العقد. علّم الملاحق المطلوبة واذكر أي تعديل موقّع حتى يشمل عرض الترجمة النسخة الصحيحة.','services/legal','ترجمة العقود والملاحق'],
     ['قبل تحديد موعد الاستلام','اذكر الحي أو بوابة المنطقة الصناعية والموعد المتاح للاستلام. نؤكد إمكانية التوصيل والرسوم معك قبل البدء.','damietta-delivery','قارن طرق الاستلام']
@@ -46,9 +46,9 @@ export const areas = {
    label:'New Damietta',title:'Certified Translation in New Damietta | Elkhiat',
    heading:'University and industrial documents for New Damietta clients',
    description:'Prepare a Damietta University transcript or export papers from New Damietta’s industrial zone. Request a quote online and arrange pickup or delivery.',
-   intro:'Start your quote from New Damietta. Our only office is in Kafr Saad. Tell us who will receive the translation so we can identify the pages you need.',
+   intro:'Request a quote from New Damietta without travelling. Our only office is in Kafr Saad. Choose delivery, office pickup or a printable PDF if your recipient accepts it.',
    rows:[
-    ['Damietta University graduates','If a university asks for a full transcript, scan the back if it carries the grading key. Include the English programme name from your application so we can check it against your degree.','services/academic','Degree and transcript translation'],
+    ['Damietta University graduates','Tell us the latest time you can receive your translation before the application deadline. Scan the back of your transcript if it carries the grading key. Include the English programme name from your application so we can check it against your degree.','services/academic','Degree and transcript translation'],
     ['Factories in the industrial zone','For a furniture shipment, send the final invoice and packing list together. Flag model codes that must stay unchanged and specify whether quantities refer to pieces or sets.','services/financial','Export document translation'],
     ['Contracts with annexes','Check the date and reference of the quotation cited in the contract. Mark the required annexes and any signed amendments so the estimate covers the right version.','services/legal','Contracts and annexes'],
     ['Planning handover','Give the district or industrial zone gate and receiving hours. We will confirm delivery availability and any fees before starting.','damietta-delivery','Compare collection options']

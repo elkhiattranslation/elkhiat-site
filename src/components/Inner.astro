@@ -9,6 +9,7 @@ import About from './About.astro';
 import Actions from './Actions.astro';
 import Faq from './Faq.astro';
 import QuoteForm from './QuoteForm.astro';
+import Pickup from './Pickup.astro';
 import Layout from '../layouts/Layout.astro';
 const {lang,page,service}=Astro.props;
 const labels=marketing.Inner;
@@ -34,7 +35,15 @@ const breadcrumbs=[
         :<><a href={href}>{label}</a><span aria-hidden="true">/</span></>)}
     </nav>
     <h1>{heading}</h1>{page!=='about'&&<p>{intro}</p>}
-    {isQuote&&<Actions {lang} loc="quote"/>}
+    {isQuote&&<>
+     <a class="link" href="/#pricing" hreflang="ar-EG">{t('اعرف نطاق السعر بالجنيه وأمثلة المستندات','View the price range in EGP and examples (Arabic)')}<Arrow size={18}/></a>
+     <div><Actions {lang} loc="quote"/></div>
+     <p class="quote-reply"><strong>{t('ماذا يشمل رد المكتب؟','What will my quote cover?')}</strong>{' '}{t('نؤكد اللغة والمستندات والتكلفة ووقت التجهيز. لو اخترت التوصيل، نوضّح رسومه وموعد الوصول بشكل منفصل. احتفظ برقم الطلب للمتابعة.','We confirm the language, documents, cost and preparation time. Delivery fees and arrival time are separate. Keep your reference to follow up.')}</p>
+    </>}
+    {page==='new-damietta'&&<div class="actions">
+     <a class="btn primary" href={path(lang,'quote')} data-track="quote_start" data-loc="new-damietta">{t('اطلب السعر عن بُعد','Get an online quote')}</a>
+     <a class="link" href={path(lang,'damietta-delivery')+'#pickup'}>{t('صورة المدخل وطريق المكتب','Office entrance and directions')}<Arrow size={18}/></a>
+    </div>}
     {service&&<Actions {lang} {service} loc="service"/>}
    </div>
    {page==="languages"&&<Photo name="languages" eager/>}
@@ -43,10 +52,11 @@ const breadcrumbs=[
   </div>
  </div>
  {data.rows&&<div class="section wrap reading">
+    {page==='damietta-delivery'&&<Pickup {lang}/>}
     <ol class="guide-steps">{data.rows.map(([h,p,to,label])=><li>
       <h2>{h}</h2><p>{p}</p><a class="link" href={to.startsWith('#')?to:path(lang,to)}>{label}<Arrow size={18} aria-hidden="true"/></a>
     </li>)}</ol>
-    <p>{estimate[lang]}</p><Actions {lang} loc="guide"/>
+    <p>{estimate[lang]}</p><Actions {lang} loc={page}/>
  </div>}
  {page==='about'&&<About {lang} {data}/>}
  {service&&<>
@@ -86,11 +96,21 @@ const breadcrumbs=[
    <Actions {lang} loc="languages"/>
  </section>}
  {page==='guide'&&<div class="section wrap reading">
+    <section class="review-list">
+     <h2>{t('كيف تراجع عرض الترجمة قبل الدفع؟','How to compare quotes before paying')}</h2>
+     <ul>
+      <li>{t('قارن عروضًا لنفس اللغة والصفحات، بما فيها ظهر المستند والأختام.','Compare the same language pair and pages, including reverse sides and stamps.')}</li>
+      <li>{t('راجع عدد النسخ المختومة وتكلفة كل مستند، واسأل عن رسوم التصديق والتوصيل كلٍّ على حدة.','Check stamped copy counts and each document’s cost. Ask for attestation and delivery fees separately.')}</li>
+      <li>{t('تأكّد هل الموعد للتجهيز أم للوصول، وطابق صيغة الترجمة مع تعليمات الجهة المستلمة.','Check whether the date is for completion or arrival. Match the translation format to the recipient’s requirements.')}</li>
+     </ul>
+     <a href={path(lang,'quote')+'#quote-form'} class="link" data-track="quote_start" data-loc="guide-list">{t('راجع متطلبات ملفك مع المكتب','Check your file with our office')}<Arrow size={18}/></a>
+    </section>
     <ol class="guide-steps">{data.steps.map(step=><li>
      <h2>{step.title}</h2><p>{step.text}</p>
      {step.link&&<a href={step.link.url} class="link" target="_blank" rel="noopener">{step.link.label}<ExternalLink size={16}/></a>}
     </li>)}</ol>
     <div class="sources"><h2>{labels.sources[lang]}</h2>
+     <p>{t('راجعنا روابط الجهات في','We reviewed the official guidance on')} <time datetime="2026-12-31">{t('31 ديسمبر 2026','31 December 2026')}</time>. {t('قد تتغيّر التعليمات. راجع رابط الجهة المختصة قبل التقديم.','Check the relevant authority’s current instructions before submitting.')}</p>
      {data.sources.map(s=><a class="link" href={s.url} target="_blank" rel="noopener">{s.label}<ExternalLink size={16}/></a>)}
     </div>
     <Actions {lang} loc="guide"/>
@@ -99,9 +119,12 @@ const breadcrumbs=[
   <QuoteForm {lang}/>
   <aside aria-labelledby="quote-business-title"><h2 id="quote-business-title">{labels.contact[lang]}</h2>
     <p>{labels.business[lang]}</p>
-    <p>{estimate[lang]}</p><p>{delivery[lang]}</p>
-    <a class="link" href={home+'#pricing'}>{labels.pricing[lang]}<Arrow size={18}/></a>
+    <h3>{t('عندك ملفات سفر متكررة؟','Do you handle recurring travel applications?')}</h3>
+    <p>{t('اكتب مثلًا «دفعة الأحد تضم خمس شهادات ميلاد من العربية للإنجليزية، والثلاثاء ثلاث شهادات عمل». اذكر عدد الصفحات وموعد احتياج كل دفعة من غير أسماء المسافرين. نتفق معك على طريقة إرسال الأوراق والتكلفة قبل البدء.','For example, five birth certificates from Arabic to English by Sunday and three employment letters by Tuesday. Give the page count and deadline for each batch without traveller names. We agree on file transfer and cost before work starts.')}</p>
     <Fragment set:html="<!--email_off-->"/><a class="link" href={'mailto:'+SITE.email} data-track="email" data-loc="form"><Mail size={18}/><bdi dir="ltr">{SITE.email}</bdi></a><Fragment set:html="<!--/email_off-->"/>
+    <h3>{t('متى تستلم ترجمتك؟','When will my translation be ready?')}</h3>
+    <p>{estimate[lang]}</p><p>{delivery[lang]}</p>
+    <a class="link" href={path(lang,'damietta-delivery')}>{t('قارن طرق الاستلام','Compare delivery options')}<Arrow size={18}/></a>
   </aside>
  </div>}
  {page==='privacy'&&<div class="section wrap reading">
@@ -129,3 +152,10 @@ const breadcrumbs=[
  </div>}
  {faq&&<Faq {lang} {faq}/>}
 </Layout>
+<style>
+ .review-list{padding:1.25rem;background:var(--mist);border-inline-start:3px solid var(--teal);border-radius:8px;margin-block-end:2rem}
+ .review-list ul{padding-inline-start:1.25rem;margin:.75rem 0}
+ .review-list li+li{margin-block-start:.5rem}
+ .form-grid aside h3{margin-block-start:1.3rem}
+ .subhero .quote-reply{font-size:.96rem;margin:.6rem 0 0}
+</style>

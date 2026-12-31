@@ -9,7 +9,9 @@ const labels=marketing.Actions;
 ---
 <div class="actions">
   <a class="btn wa" href={whatsapp(lang,service?.[lang]?.heading)} data-track="whatsapp" data-loc={loc} rel="noopener" target="_blank"><WhatsApp />{labels.whatsapp[lang]}</a>
-  {loc!=='quote'&&<a class="optional" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc={loc}><FileUp size={17}/>{labels.quote[lang]}</a>}
+  {loc==='quote'
+    ? <a class="optional" href="#quote-form"><FileUp size={17}/>{lang==='ar'?'أرسل مستنداتك':'Upload documents'}</a>
+    : <a class="optional" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc={loc}><FileUp size={17}/>{loc==='pricing'?(lang==='ar'?'أسعار الترجمة بدمياط وطلب عرض سعر':'Translation prices and quotes in Damietta'):labels.quote[lang]}</a>}
 </div>
 <style>
  .optional{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:.25em;font-weight:600}

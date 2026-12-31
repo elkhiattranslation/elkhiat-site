@@ -1,0 +1,46 @@
+---
+import { MapPin } from '@lucide/astro';
+import { SITE, copy } from '../config';
+const {lang}=Astro.props;
+const t=copy(lang);
+const methods = [
+ [t('مكتب كفر سعد','Kafr Saad office'),
+  t('استلم بنفسك بعد تأكيد الجاهزية وعدد النسخ.','Collect in person once we confirm readiness and copy count.'),
+  t('نسّق إحضار الأصل إذا طلبت الجهة مطابقته أو إرفاقه.','Arrange to bring the original if the recipient needs it checked or attached.')],
+ [t('التوصيل داخل مصر','Delivery in Egypt'),
+  t('حدّد المستلم والمنطقة وبوابة المصنع أو الجامعة. نؤكّد الرسوم والوصول بعد حساب وقت الشحن.','Specify the recipient, area and campus or factory gate. We confirm fees and arrival including transit time.'),
+  t('ابدأ بصورة للتسعير. لا ترسل الأصل إلى نقطة شحن قبل الاتفاق مع المكتب.','Start with a scan. Check with us before taking an original to a courier.')],
+ [t('ملف PDF للطباعة','Printable PDF'),
+  t('نرسل الملف لك بعد التجهيز إذا كانت الجهة تقبله.','We send you the file once ready if your recipient accepts it.'),
+  t('اسأل الجهة إن كانت تطلب الأصل أو نسخة ورقية مختومة أيضًا.','Ask whether you also need the original or a stamped hard copy.')]
+];
+---
+<section class="methods" aria-labelledby="receive">
+ <h2 id="receive">{t('قارن طرق الاستلام','Compare collection and delivery')}</h2>
+ <div class="table-box">
+  <table>
+   <thead><tr><th scope="col">{t('الطريقة','Method')}</th><th scope="col">{t('من يستلم ومتى؟','Who receives it and when?')}</th><th scope="col">{t('هل يلزم الأصل؟','Is an original required?')}</th></tr></thead>
+   <tbody>{methods.map(([method,who,original])=><tr><th scope="row">{method}</th><td>{who}</td><td>{original}</td></tr>)}</tbody>
+  </table>
+ </div>
+</section>
+<section class="pickup" id="pickup" aria-labelledby="pickup-title">
+ <div>
+  <h2 id="pickup-title">{t('قبل ما تتحرّك للمكتب','Before visiting the office')}</h2>
+  <p>{t('بعد تأكيد موعد الاستلام، اتجه إلى شارع الجيش بكفر سعد بجوار صيدلية الأمانة. اصعد إلى أعلى مطعم ابن البلد وابحث عن لافتة الخياط على الباب.','Once pickup is confirmed, head to El Geish Street in Kafr Saad, next to Al Amana Pharmacy. Go upstairs above Ibn El Balad Restaurant and look for the Elkhiat sign on the door.')}</p>
+  <a class="link" data-track="directions" data-loc="pickup" href={SITE.directions} target="_blank" rel="noopener"><MapPin size={18}/>{t('افتح الاتجاهات على خرائط Google','Get directions on Google Maps')}</a>
+ </div>
+ <img src="/images/elkhiat-kafr-saad-entrance-960.webp" width="960" height="720"
+   srcset="/images/elkhiat-kafr-saad-entrance-480.webp 480w, /images/elkhiat-kafr-saad-entrance-960.webp 960w"
+   sizes="(max-width:620px) 90vw, 330px" loading="lazy" decoding="async"
+   alt={t('باب مكتب الخياط للترجمة المعتمدة في كفر سعد باللافتة الزرقاء والبيضاء','Blue and white Elkhiat Certified Translation sign on the office door in Kafr Saad')}/>
+</section>
+<style>
+ .methods h2{margin-block-end:1rem}
+ .methods table{width:100%;table-layout:fixed;overflow-wrap:anywhere}
+ .methods table :is(td,th){padding:clamp(.45rem,1.5vw,.9rem);text-align:start;font-size:clamp(.85rem,2vw,1rem);vertical-align:top;line-height:1.55}
+ .methods table th:first-child{width:23%}
+ .pickup{display:grid;grid-template-columns:1.2fr 1fr;gap:1.25rem;align-items:center;margin-block:2.2rem}
+ .pickup img{width:100%;height:auto;border-radius:14px}
+ @media(max-width:620px){.pickup{grid-template-columns:1fr}}
+</style>

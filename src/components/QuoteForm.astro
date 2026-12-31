@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const ar = lang === 'ar';
 ---
 
-<div class="quote-box" data-quote={lang}>
+<div class="quote-box" data-quote={lang} id="quote-form" tabindex="-1">
   <form action="/api/quote" method="post" enctype="multipart/form-data"
     aria-label={ar ? 'طلب عرض سعر للترجمة' : 'Translation quote request'}>
     <input type="hidden" name="lang" value={lang} />
@@ -38,9 +38,26 @@ const ar = lang === 'ar';
           <input name="target" required dir="auto" maxlength="80" placeholder={ar ? 'مثل الإنجليزية' : 'e.g. Arabic'} />
         </label>
       </div>
+      <details class="preferences">
+        <summary>{ar ? 'الموعد وطريقة الاستلام (اختياري)' : 'Deadline and delivery (optional)'}</summary>
+        <div class="fields">
+          <label>{ar ? 'آخر موعد للاستلام' : 'Receive by'}
+            <input data-deadline dir="auto" maxlength="60" placeholder={ar ? 'مثلاً الخميس قبل الظهر' : 'e.g. Thursday before noon'} />
+          </label>
+          <label>{ar ? 'طريقة الاستلام' : 'Delivery preference'}
+            <select data-method>
+              <option value="">{ar ? 'لم أحدد بعد' : 'Undecided'}</option>
+              <option>{ar ? 'مكتب كفر سعد' : 'Kafr Saad office'}</option>
+              <option>{ar ? 'التوصيل داخل مصر' : 'Delivery in Egypt'}</option>
+              <option>{ar ? 'PDF قابل للطباعة' : 'Printable PDF'}</option>
+            </select>
+          </label>
+        </div>
+      </details>
       <label>{ar ? 'ملاحظات (اختياري)' : 'Notes (optional)'}
-        <textarea name="notes" dir="auto" rows="2" maxlength="1000"
-          placeholder={ar ? 'اذكر الجهة المستلمة وأي موعد مهم للتسليم.' : 'Who will receive the translation? Do you have a deadline?'}></textarea>
+        <textarea name="notes" dir="auto" rows="3" maxlength="1000"
+          placeholder={ar ? 'مثلاً شهادة تخرج وكشف درجات من صفحتين للتقديم لجامعة، نسخة مختومة من كل مستند.' : 'e.g. A degree and a two-page transcript for university admission. One stamped copy of each.'}></textarea>
+        <small>{ar ? 'اذكر لغة الأصل والجهة المستلمة. للتوصيل يكفي اسم المدينة عند التسعير.' : 'Include the source language and recipient. For a delivery estimate, the town is enough.'}</small>
       </label>
       <div class="upload">
         <label class="drop">
@@ -97,7 +114,9 @@ const ar = lang === 'ar';
     const ar = box.dataset.quote === 'ar';
     const form = box.querySelector('form')!;
     const controls = form.querySelector('fieldset')!;
-    const service = form.querySelector('select')!;
+    const service = form.querySelector<HTMLSelectElement>('[name=service]')!;
+    const deadline = form.querySelector<HTMLInputElement>('[data-deadline]')!;
+    const method = form.querySelector<HTMLSelectElement>('[data-method]')!;
     const file = form.querySelector<HTMLInputElement>('[type=file]')!;
     const area = form.querySelector<HTMLElement>('.drop')!;
     const rows = form.querySelector<HTMLElement>('.files')!;
@@ -121,6 +140,7 @@ const ar = lang === 'ar';
       email: ar ? 'صحّح البريد الإلكتروني أو اترك الخانة فارغة.' : 'Enter a valid email address or leave this field blank.',
       service: ar ? 'اختر خدمة الترجمة المطلوبة.' : 'Select a translation service.',
       target: ar ? 'اكتب اللغة التي تريد الترجمة إليها.' : 'Enter the language you need the document translated into.',
+      notes: ar ? 'اختصر الملاحظات بحيث لا يتجاوز النص مع بيانات الاستلام ١٠٠٠ حرف.' : 'Shorten your notes to fit 1,000 characters including delivery details.',
       file_required: ar ? 'أرفق ملفًا واحدًا على الأقل وتأكد أن كل الملفات غير فارغة.' : 'Attach at least one file and check that none are empty.',
       file_count: ar ? 'الحد الأقصى ٨ ملفات للطلب. لم تُضف المجموعة الجديدة.' : 'Up to 8 files per request. The new selection was not added.',
       file_total: ar ? 'إجمالي المرفقات يتجاوز ٢٤ ميجابايت. اختر ملفات أصغر.' : 'Attachments exceed 24 MB in total. Choose smaller files.',
@@ -284,6 +304,14 @@ const ar = lang === 'ar';
       if (value('email') && !isValidEmail(value('email'))) return report('email');
       if (!value('service')) return report('service');
       if (!value('target')) return report('target');
+      // Reuse the private notes field. Never put preferences in URLs or measurement events.
+      const notes = [
+        deadline.value.trim() && (ar ? 'آخر موعد للاستلام: ' : 'Receive by: ') + deadline.value.trim(),
+        method.value && (ar ? 'طريقة الاستلام: ' : 'Delivery: ') + method.value,
+        value('notes')
+      ].filter(Boolean).join('\n').replace(/\r?\n/g, '\r\n');
+      if (notes.length > 1000) return report('notes');
+      data.set('notes', notes);
       if (!attachments.length) return report('file_required');
       data.delete('document');
       for (const item of attachments) data.append('document',item);
@@ -318,6 +346,7 @@ const ar = lang === 'ar';
           const result = await response.json();
           if (response.status === 201 && result.ok && typeof result.id === 'string' && result.id) {
             form.reset();
+            form.querySelector('details')?.removeAttribute('open');
             attachments = [];
             originals = [];
             preview();
@@ -376,6 +405,10 @@ const ar = lang === 'ar';
     color: var(--ink); background: #fff; border: 1px solid #8699a6; border-radius: 10px;
   }
   textarea { resize: vertical; }
+  .preferences { display:none; }
+  .ready .preferences { display:block; min-width:0; border:1px solid var(--line); background:var(--mist); border-radius:10px; padding:0 .8rem; }
+  .preferences summary { cursor:pointer; padding:.75rem 0; color:var(--teal); font-weight:700; font-size:.95rem; }
+  .preferences .fields { padding-block-end:.8rem; }
   ::placeholder, small { color: var(--muted); opacity: 1; }
   .drop {
     grid-template-columns: minmax(0, 1fr);
