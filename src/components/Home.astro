@@ -29,9 +29,12 @@ const milestones=[
  <section class="hero showcase">
   <!-- The photo blends into the reading area. Never place text on the original image. -->
   <div class="art" aria-hidden="true">
-   <img alt="" width="1536" height="1024" src="/images/hero-visual-1536.webp"
+   <picture>
+    <source media="(max-width: 480px)" srcset="/images/hero-visual-720.webp"/>
+    <img alt="" width="1536" height="1024" src="/images/hero-visual-1536.webp"
      srcset="/images/hero-visual-720.webp 720w, /images/hero-visual-1536.webp 1536w"
      sizes="(max-width: 760px) 100vw, 63vw" fetchpriority="high"/>
+   </picture>
   </div>
   <div class="wrap hero-grid">
    <div class="headline">

@@ -303,7 +303,7 @@ const ar = lang === 'ar';
           const retry = Boolean(attempt);
           const measurement = { metaAllowed: false, googleAllowed: false };
           document.dispatchEvent(new CustomEvent('quote:measurement', { detail: measurement }));
-          allowGoogle = (!retry || allowGoogle) && measurement.googleAllowed;
+          allowGoogle = (!retry || allowGoogle) && measurement.googleAllowed && value('service') !== 'medical';
           allowMeta = (!retry || allowMeta) && measurement.metaAllowed && value('service') !== 'medical';
           if (typeof crypto.randomUUID === 'function') {
             attempt ||= Date.now() + '.' + crypto.randomUUID();
