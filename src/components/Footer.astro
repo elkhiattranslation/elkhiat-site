@@ -23,10 +23,15 @@ const map=officeMap(lang);
         {SITE.lines.map(number=><li><a href={number.tel} data-track="call" data-loc="footer" dir="ltr">{lang==='ar'?number.phone:number.international}</a></li>)}
       </ul>
       <a href={wa} class="footwa" data-track="whatsapp" data-loc="footer" target="_blank" rel="noopener"><WhatsApp/><span>{labels.whatsapp[lang]}</span><bdi dir="ltr">{lang==='ar'?SITE.chat.phone:SITE.chat.international}</bdi></a>
-      <p><Mail/>{labels.business[lang]}<br/><a href={'mailto:'+SITE.email} dir="ltr" data-track="email" data-loc="footer">{SITE.email}</a></p>
+      <p><Mail/>{labels.business[lang]}<br/><Fragment set:html="<!--email_off-->"/><a href={'mailto:'+SITE.email} dir="ltr" data-track="email" data-loc="footer">{SITE.email}</a><Fragment set:html="<!--/email_off-->"/></p>
     </div>
     <div class="map">
-      <iframe src={map} title={t('موقع مكتب الخياط على الخريطة','Map of the Elkhiat office')} width="560" height="278" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <button class="reveal-map" type="button" hidden>
+        <MapPin size={34} aria-hidden="true"/>
+        <strong>{t('اعرض موقع المكتب على خرائط جوجل','Show the office on Google Maps')}</strong>
+        <span>{t('شارع الجيش، كفر سعد، دمياط','El Geish Street, Kafr Saad, Damietta')}</span>
+      </button>
+      <template id="office-map"><iframe src={map} title={t('موقع مكتب الخياط على الخريطة','Map of the Elkhiat office')} width="560" height="278" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></template>
       <a href={SITE.directions} data-track="directions" data-loc="footer" target="_blank" rel="noopener"><Navigation size={18}/>{labels.map[lang]}</a>
     </div>
   </div>
@@ -37,6 +42,7 @@ const map=officeMap(lang);
   <div class="legal">
     <span>© {new Date().getFullYear()} {SITE.name[lang]}</span>
     {page!=='damietta-delivery'&&<a href={path(lang,'damietta-delivery')}>{t('طرق الاستلام','Pickup and delivery')}</a>}
+    {page!=='video'&&<a href={path(lang,'video')}>{t('فيديو المكتب','Office video')}</a>}
     <a href={path(lang,'privacy')}>{t('سياسة الخصوصية','Privacy policy')}</a>
     <div class="social">{SITE.social.map((url,i)=><a href={url} rel="noopener" target="_blank">{[t('فيسبوك','Facebook'),t('إنستجرام','Instagram'),'X'][i]}</a>)}</div>
   </div>
@@ -46,7 +52,24 @@ const map=officeMap(lang);
   <a class="btn wa" data-track="whatsapp" data-loc="dock" href={wa}><WhatsApp/>{labels.chat[lang]}</a>
   <a class="btn" href={path(lang,'quote')+(service?'?service='+service.slug:'')} data-track="quote_start" data-loc="dock"><FileUp size={18}/>{labels.quote[lang]}</a>
 </nav>}
+<script is:inline>
+  (()=>{
+    const button=document.querySelector('.reveal-map');
+    const template=document.getElementById('office-map');
+    button.hidden=false;
+    button.addEventListener('click',()=>{
+      const frame=template.content.querySelector('iframe').cloneNode(true);
+      frame.addEventListener('load',()=>document.dispatchEvent(new Event('office:map-load')),{once:true});
+      button.replaceWith(frame);
+      frame.focus({preventScroll:true});
+    },{once:true});
+  })();
+</script>
 <style>
+ .reveal-map:not([hidden]){display:grid;place-items:center;align-content:center;gap:.8rem;min-height:210px;width:100%;padding:1.2rem;background:#fffaf0;color:#0D1626;border:1px solid #D4AF37;border-radius:10px;cursor:pointer}
+ .reveal-map strong{font-size:1.07rem;text-decoration:underline;text-underline-offset:.25em}
+ .reveal-map svg{color:#735310}
+ .reveal-map:focus-visible{outline:3px solid #F3DC99;outline-offset:4px}
  #contact h3{color:#fff;font-size:1rem;margin-block:1rem .4rem}
  .phone-lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:31rem;gap:.4rem;list-style:none;padding:0;margin:0 0 .65rem}
  .phone-lines a,.footwa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;font-size:1rem;font-weight:750;font-variant-numeric:tabular-nums}

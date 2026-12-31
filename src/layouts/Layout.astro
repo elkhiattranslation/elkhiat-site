@@ -18,8 +18,7 @@ const hours=[{'@type':'OpeningHoursSpecification',dayOfWeek,opens,closes}];
 const org = {
   '@type':'LocalBusiness','@id':id,name:SITE.name.ar,alternateName:SITE.name.en,
   url:root+'/', logo:root+'/logo.png',image:root+'/images/globe-1350.webp',
-  telephone:SITE.international,email:SITE.email,hasMap:SITE.maps,sameAs:SITE.social,
-  priceRange:SITE.priceRange,
+  telephone:SITE.international,email:SITE.email,hasMap:SITE.maps,sameAs:[...SITE.social,SITE.maps],
   description:businessDescription[lang],
   address:{'@type':'PostalAddress',streetAddress:SITE.street[lang],addressLocality:SITE.city[lang],addressRegion:SITE.region[lang],postalCode:SITE.postalCode,addressCountry:'EG'},
   geo:{'@type':'GeoCoordinates',latitude:SITE.latitude,longitude:SITE.longitude},areaServed,
@@ -66,7 +65,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
 <html lang={lang} dir={t('rtl','ltr')}>
 <head>
   <meta charset="utf-8"/>
-  {lang === 'ar' && canonical === root + '/privacy/' && (
+  {lang === 'ar' && (
     <>
       <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/ibm-plex-sans-arabic-arabic-400-normal.woff2"/>
       <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/amiri-arabic-700-normal.woff2"/>
@@ -77,7 +76,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   <title>{title}</title>
   <meta name="description" content={description}/>
   <link rel="canonical" href={canonical}/>
-  <link rel="alternate" hreflang="ar" href={root+path('ar',page)}/>
+  <link rel="alternate" hreflang="ar-EG" href={root+path('ar',page)}/>
   <link rel="alternate" hreflang="en" href={root+path('en',page)}/>
   <link rel="alternate" hreflang="x-default" href={root+path('ar',page)}/>
   <meta name="theme-color" content="#080E18"/>
@@ -112,7 +111,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     <slot/>
     {page==='privacy'&&<section class="wrap reading analytics-privacy">
       <h2>{t('قياس الزيارات اختياري','Optional website analytics')}</h2>
-      <p>{t('إذا سمحت بالقياس، تستخدم إحصاءات Google ملفات تعريف الارتباط لمعرفة مصدر الزيارة والصفحات التي تتصفحها. نقيس النقر على أزرار التواصل والاتجاهات وطلب السعر ونجاح إرسال الطلب. لا نرسل حقول النموذج أو المستندات أو رقم الطلب إلى إحصاءات Google.','If you allow analytics, Google Analytics uses cookies to measure traffic sources and pages visited. We count clicks on contact, directions and quote buttons and successful quote requests. We do not send form fields, files or request numbers to Google Analytics.')}</p>
+      <p>{t('إذا سمحت بالقياس، تستخدم إحصاءات Google ملفات تعريف الارتباط لمعرفة مصدر الزيارة والصفحات التي تتصفحها. نقيس النقر على أزرار التواصل والاتجاهات وطلب السعر، وبدء النموذج ونجاح إرساله، وتشغيل الفيديو وتحميل الخريطة. لا نرسل حقول النموذج أو المستندات أو رقم الطلب إلى إحصاءات Google.','If you allow analytics, Google Analytics uses cookies to measure traffic sources and pages visited. We count contact, directions and quote clicks, form starts, successful quote requests, video plays and map loads. We do not send form fields, files or request numbers to Google Analytics.')}</p>
       {pixel&&<p>{t('بموافقة منفصلة، يستخدم Meta Pixel ملفات تعريف الارتباط لقياس الزيارات والطلبات الناجحة. عند تفعيل قياس الخادم، قد يرسل الخادم كذلك حدث نجاح الطلب إلى Meta لنفس الغرض. تتلقى Meta عنوان الإنترنت ومعلومات المتصفح ومعرّفات الزيارة والإعلان وعنوان الصفحة المسموح بها. لا نرسل حقول الطلب أو الملف أو رقم الطلب إلى Meta.','With separate permission, Meta Pixel measures visits and successful quotes. If enabled, our server may also send the successful quote event to Meta for the same purpose. Meta receives your IP address, browser information, visit and ad identifiers and the eligible page URL. We do not send Meta any form fields, documents or request numbers.')} <a href="https://www.facebook.com/privacy/policy/" rel="noreferrer">{t('سياسة خصوصية Meta','Meta privacy policy')}</a></p>}
       <p>{t('يمكنك رفض القياس واستخدام جميع الخدمات. نحفظ اختيارك على هذا المتصفح لمدة ستة أشهر. لتغيير اختيارك أو سحب الموافقة، استخدم زر إعدادات القياس أسفل أي صفحة.','All services work if you decline. We remember your choice in this browser for six months. To change or withdraw consent, select Analytics settings in the footer of any page.')}</p>
     </section>}
@@ -162,6 +161,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       .has-dock #analytics-choice{bottom:calc(45px + .8rem + env(safe-area-inset-bottom));padding-bottom:.35rem}
       html:has(.has-dock #analytics-choice:not([hidden])){scroll-padding-bottom:calc(11rem + env(safe-area-inset-bottom))}
     }
+    #analytics-choice.in-flow{position:static;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
     @media(max-width:350px){
       #analytics-summary{font-size:.8125rem}
     }
@@ -335,7 +335,15 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     }
     document.querySelector('#contact .legal')?.prepend(settings);
     settings.hidden=false;
+    // On narrow inner pages keep the initial choice in flow, clear of form controls.
+    if(window.matchMedia?.('(max-width: 600px)').matches && readChoice(key)===null){
+      const intro=document.querySelector('.subhero');
+      if(intro){intro.after(choice);choice.classList.add('in-flow')}
+    }
     settings.addEventListener('click',()=>{
+      if(choice.classList?.contains('in-flow')){
+        document.body.append(choice);choice.classList.remove('in-flow');
+      }
       fromFooter=true;
       choice.hidden=false;expand(true);settings.setAttribute('aria-expanded','true');google.focus({preventScroll:true});google.scrollIntoView?.({block:'center',behavior:'instant'});
     });
@@ -356,6 +364,28 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     document.addEventListener('visibilitychange',()=>{
       if(document.visibilityState==='visible' && details.hidden)refresh();
     });
+    function recordInteraction(name){
+      if(permitted && readChoice(key)===true)window.gtag('event',name,{page_location:canonical});
+    }
+    document.addEventListener('office:map-load',()=>recordInteraction('map_load'));
+    document.addEventListener('play',e=>{
+      if(e.target?.tagName==='VIDEO' && !e.target.dataset.playReported){
+        e.target.dataset.playReported='yes';
+        recordInteraction('video_start');
+      }
+    },true);
+    document.addEventListener('submit',e=>{
+      if(e.target?.matches?.('.wa-request') && e.defaultPrevented)recordInteraction('whatsapp_click');
+    });
+    let started=false;
+    document.addEventListener('input',e=>{
+      const form=e.target?.closest?.('[data-quote] form');
+      const service=form?.elements?.namedItem('service')?.value;
+      if(started || !service || service==='medical' || !form?.classList.contains('ready'))return;
+      started=true;
+      recordInteraction('quote_form_start');
+    });
+    document.addEventListener('quote:success',()=>{started=false});
     const googleLeads=new Set(), metaLeads=new Set();
     const events={call:'phone_click',whatsapp:'whatsapp_click',email:'email_click',quote_start:'quote_click',directions:'maps_directions_click'};
     document.addEventListener('click',e=>{

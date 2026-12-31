@@ -6,12 +6,12 @@ import {areas} from './areas.mjs';
 // Inner الصفحات الداخلية • Footer التواصل • homeFAQs الأسئلة • services الخدمات
 // guide دليل التصديقات • info اللغات والتسعير والخصوصية • languages قائمة اللغات
 export const delivery = {
-  ar: 'استلم ترجمتك بالطريقة المناسبة لك، من مقرنا في كفر سعد أو بالتوصيل داخل محافظة دمياط أو إلكترونيًا بصيغة PDF وفق متطلبات الجهة المستلمة. نؤكد لك التكلفة وموعد التجهيز ورسوم التوصيل إن وجدت قبل بدء العمل.',
-  en: 'Collect your translation from our Kafr Saad office, arrange delivery within Damietta Governorate, or receive a digital PDF where accepted. We confirm the price, turnaround time and any delivery fees before starting.'
+  ar: 'استلم الترجمة من مكتبنا في كفر سعد، أو اطلب توصيلها إلى أي محافظة في مصر، أو اختر ملف PDF قابلًا للطباعة إذا قبلته الجهة المستلمة. نؤكد معك رسوم التوصيل وموعد الوصول قبل البدء.',
+  en: 'Collect your translation in Kafr Saad, request delivery anywhere in Egypt or choose a printable PDF if your recipient accepts it. We confirm delivery costs and timing before we start.'
 };
 export const estimate = {
-  ar: 'السعر الاسترشادي من 150 إلى 350 جنيهًا للمستند. يمكن تجهيز بعض المستندات خلال 24 ساعة في أيام العمل، ويُحسب وقت التوصيل بشكل منفصل.',
-  en: 'Indicative price of EGP 150–350 per document. Some documents can be ready within 24 hours on working days. Allow extra time for delivery.'
+  ar: 'نجهّز ترجمتك خلال 24 ساعة في أيام العمل الرسمية. وقت التوصيل يُحسب بشكل منفصل.',
+  en: 'We prepare your translation within 24 hours on working days. Allow extra time for delivery.'
 };
 export const marketing = {
   Home: {
@@ -20,8 +20,8 @@ export const marketing = {
       en: "Certified Translation in Damietta, Egypt | Elkhiat",
     },
     description: {
-      ar: "ترجمة معتمدة في دمياط للسفارات والجامعات والشركات. تجهيز خلال 24 ساعة لبعض المستندات في أيام العمل. استلام من كفر سعد أو توصيل داخل دمياط أو PDF عند قبول الجهة.",
-      en: "Certified translation in Damietta for visas and degrees. Ready within 24 hours for select documents on working days. Kafr Saad pickup or local delivery.",
+      ar: "ترجمة معتمدة في دمياط للسفارات والجامعات والشركات. تجهيز خلال 24 ساعة في أيام العمل الرسمية. استلام من كفر سعد أو توصيل لكل مصر أو PDF قابل للطباعة.",
+      en: "Certified translation in Damietta for visas and degrees. Ready within 24 hours on working days. Kafr Saad pickup, delivery across Egypt or printable PDF.",
     },
     time: {
       ar: "مكتب ترجمة معتمد",
@@ -36,8 +36,8 @@ export const marketing = {
       en: "Translation within 24 hours",
     },
     acceptanceDetail: {
-      ar: "لبعض المستندات في أيام العمل",
-      en: "For select documents on working days",
+      ar: "في أيام العمل الرسمية",
+      en: "On working days",
     },
     review: {
       ar: "أعلى جودة",
@@ -68,8 +68,8 @@ export const marketing = {
       en: "for visas and business",
     },
     intro: {
-      ar: "أرسل نوع المستند واللغة وجهة التقديم. نؤكد السعر والموعد قبل البدء. استلم من مكتبنا في كفر سعد، أو بالتوصيل داخل دمياط، أو بصيغة PDF إذا قبلتها الجهة.",
-      en: "Tell us what you need translated, into which language and for whom. We confirm the price and timing first. Choose Kafr Saad pickup, local delivery or a PDF where accepted.",
+      ar: "أرسل نوع المستند واللغة وجهة التقديم لنحدّد السعر قبل البدء. استلم من كفر سعد، أو بالتوصيل لأي محافظة في مصر، أو بصيغة PDF قابلة للطباعة.",
+      en: "Tell us what you need translated, the language and who will receive it. Get a quote before we start. Choose pickup in Kafr Saad, delivery across Egypt or a printable PDF.",
     },
     assurance: {
       ar: "يمكنك الاستفسار من غير إرسال مستنداتك.",
@@ -181,13 +181,9 @@ export const marketing = {
       ar: "أسعار الترجمة ومدة التسليم",
       en: "Pricing and turnaround",
     },
-    rangeLabel: {
-      ar: "أسعار استرشادية للترجمة المعتمدة",
-      en: "Indicative certified translation prices",
-    },
     rangeValue: {
-      ar: "من 150 إلى 350 جنيهًا مصريًا للمستند الواحد",
-      en: "EGP 150 to EGP 350 per document",
+      ar: "السعر الاسترشادي للترجمة المعتمدة من 150 إلى 350 جنيهًا مصريًا للمستند الواحد.",
+      en: "See the indicative price in Egyptian pounds per document",
     },
     intro: {
       ar: "يُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق. مدة التجهيز لا تشمل وقت التوصيل.",
@@ -202,8 +198,8 @@ export const marketing = {
       en: "Document",
     },
     turnaround: {
-      ar: "المدة التقديرية",
-      en: "Turnaround",
+      ar: "ما نراجعه قبل التسعير",
+      en: "What we check",
     },
     unit: {
       ar: "احتساب السعر",
@@ -306,8 +302,8 @@ export const marketing = {
       en: "Looking for another language?",
     },
     additionalLanguages: {
-      ar: "نستقبل أيضًا طلبات الروسية والصينية واليابانية والكورية والهندية والبرتغالية واليونانية والهولندية والسويدية والبولندية والرومانية والأوكرانية والعبرية والفارسية والأردية والإندونيسية والسواحيلية والفيتنامية وغيرها.",
-      en: "We also take requests for Russian, Chinese, Japanese, Korean, Hindi, Portuguese, Greek, Dutch, Swedish, Polish, Romanian, Ukrainian, Hebrew, Persian, Urdu, Indonesian, Swahili, Vietnamese and more.",
+      ar: "نستقبل أيضًا طلبات الروسية والصينية واليابانية والكورية والهندية والبرتغالية واليونانية والهولندية والسويدية والبولندية والرومانية والأوكرانية والتشيكية والتايلاندية والماليزية والعبرية والفارسية والأردية والإندونيسية والسواحيلية والفيتنامية وغيرها.",
+      en: "We also take requests for Russian, Chinese, Japanese, Korean, Hindi, Portuguese, Greek, Dutch, Swedish, Polish, Romanian, Ukrainian, Czech, Thai, Malay, Hebrew, Persian, Urdu, Indonesian, Swahili, Vietnamese and more.",
     },
     sources: {
       ar: "مرجع رسمي للمراجعة",
@@ -375,23 +371,23 @@ export const marketing = {
   },
 };
 
-// مدد التسليم وأسعار البداية بالجنيه المصري. اترك السعر null إذا لم يُحدد.
+// عوامل المراجعة وأسعار البداية بالجنيه المصري. اترك السعر null إذا لم يُحدد.
 export const pricing = {
-    certificate: { egp: null, ar: 'خلال 24 ساعة لبعض الوثائق في أيام العمل', en: 'Within 24 hours for some documents on working days' },
-    transcript: { egp: null, ar: 'بعد مراجعة الجداول', en: 'After checking the tables' },
-    contract: { egp: null, ar: 'حسب عدد البنود والملاحق', en: 'Based on clauses and annexes' },
-    medical: { egp: null, ar: 'حسب طول التقرير والتخصص', en: 'Based on length and specialty' },
-    financial: { egp: null, ar: 'بعد مراجعة الجداول والإيضاحات', en: 'After checking tables and notes' }
+    certificate: { egp: null, ar: 'الأسماء والأختام', en: 'Names and stamps' },
+    transcript: { egp: null, ar: 'عدد المواد والجداول', en: 'Subjects and tables' },
+    contract: { egp: null, ar: 'عدد البنود والملاحق', en: 'Clauses and annexes' },
+    medical: { egp: null, ar: 'طول التقرير والتخصص', en: 'Report length and specialty' },
+    financial: { egp: null, ar: 'الجداول والإيضاحات', en: 'Tables and notes' }
   };
 
 export const homeFAQs = {
   ar: [
-    {q:'كيف أستلم ترجمتي داخل محافظة دمياط؟',a:delivery.ar},
+    {q:'هل يمكن توصيل الترجمة خارج دمياط؟',a:'نعم. '+delivery.ar},
     {q:'كيف أضمن تطابق الأسماء مع جواز السفر؟',a:'اكتب الاسم بالحروف اللاتينية كما ورد في جواز السفر لكل صاحب مستند. لا ترسل صورة جواز السفر بالكامل إذا كانت تهجئة الاسم تكفي.'},
     {q:'ما طرق الدفع المتاحة؟',a:'يمكنك الدفع بالتحويل البنكي أو إنستا باي أو المحافظ الإلكترونية أو نقدًا في المكتب. اتفق معنا على الطريقة المناسبة قبل الدفع.'}
   ],
   en: [
-    {q:'How can I receive my translation in Damietta?',a:delivery.en},
+    {q:'Can you deliver outside Damietta?',a:'Yes. '+delivery.en},
     {q:'How can I match passport spellings?',a:'Type each person’s name exactly as it appears in their passport. Avoid sending a full passport image when only the spelling is needed.'},
     {q:'Which payment methods are available?',a:'We accept bank transfers, InstaPay, mobile wallets and cash at the office. Agree on the method with us before paying.'}
   ]
@@ -599,8 +595,8 @@ export const services = [
     slug: 'medical',
     ar: {
       label: 'الترجمة الطبية',
-      title: 'ترجمة نتائج التحاليل الطبية والتقارير والأشعة في دمياط | الخياط',
-      description: 'ترجمة التقارير الطبية ونتائج التحاليل والأشعة في دمياط. يمكن تجهيز بعض التقارير خلال 24 ساعة في أيام العمل بعد مراجعة المستند.',
+      title: 'ترجمة التحاليل والتقارير الطبية في دمياط | الخياط',
+      description: 'ترجمة التقارير الطبية ونتائج التحاليل والأشعة في دمياط. تجهيز خلال 24 ساعة في أيام العمل الرسمية، بخلاف وقت التوصيل.',
       heading: 'ترجمة التحاليل والتقارير الطبية في دمياط',
       summary: 'تقارير المستشفيات ونتائج التحاليل الطبية وتقارير الأشعة وشهادات التطعيم للسفر والعلاج بالخارج.',
       intro: 'سواء كنت تقدّم نتائج التحاليل الطبية لطبيب أو سفارة أو مستشفى بالخارج، نترجم التحاليل والتقارير الطبية مع مراجعة أسماء الفحوص والأدوية والتواريخ، والحفاظ الدقيق على القيم ووحدات القياس والمدى المرجعي الوارد في كل تحليل.',
@@ -628,14 +624,14 @@ export const services = [
         },
         {
           q: 'كم تستغرق ترجمة نتائج التحاليل الطبية؟',
-          a: 'يمكن تجهيز بعض التقارير القصيرة خلال 24 ساعة في أيام العمل. نؤكد الموعد بعد المراجعة، ونحدد معك ما إذا كانت الجهة تطلب نسخة ورقية مختومة.',
+          a: 'نجهّز الترجمة خلال 24 ساعة في أيام العمل الرسمية. أخبرنا إذا كانت الجهة تطلب نسخة ورقية مختومة لنحدّد وقت التوصيل بشكل منفصل.',
         },
       ],
     },
     en: {
       label: 'Medical translation',
       title: 'Medical Report Translation in Damietta | Elkhiat',
-      description: 'Medical report and lab result translation in Damietta. Some reports can be ready within 24 hours on working days, subject to review.',
+      description: 'Medical report and lab result translation in Damietta. Ready within 24 hours on working days, excluding delivery time.',
       heading: 'Medical report and lab result translation in Damietta',
       summary: 'Hospital records, medical lab results, radiology reports and vaccination certificates for travel and care abroad.',
       intro: 'Whether you are sharing lab results with a specialist, embassy or hospital abroad, we check test names, medication names and dates, keeping every value alongside the units and reference range printed on your original report.',
@@ -663,7 +659,7 @@ export const services = [
         },
         {
           q: 'How long does it take to translate medical lab results?',
-          a: 'Some short reports can be ready within 24 hours on working days. We confirm timing after review and check whether you need a stamped paper copy.',
+          a: 'We prepare the translation within 24 hours on working days. If you need a stamped copy, allow extra time for delivery.',
         },
       ],
     },
@@ -704,7 +700,7 @@ export const services = [
     en: {
       label: 'Finance & trade',
       title: 'Financial Statement Translation in Damietta | Elkhiat',
-      description: 'Commercial translation for Damietta exporters and businesses. We check figures, currencies and item descriptions across invoices, packing lists and financial reports.',
+      description: 'Translation for Damietta exporters. We check amounts, currencies and descriptions across invoices, packing lists and financial reports.',
       heading: 'Commercial and financial translation in Damietta',
       summary: 'Financial statements, feasibility studies, business plans, invoices and trade correspondence.',
       intro: 'For exports through Damietta Port, send the invoice, packing list and recipient instructions. We check item descriptions, quantities and currencies across documents. For financial statements, we also review reporting periods and note references.',
@@ -794,7 +790,7 @@ export const guide = {
       },
       {
         q: 'هل يقوم مكتب الترجمة بتوثيق الأوراق في وزارة الخارجية؟',
-        a: 'توثيق وتصديق الأختام يتم مباشرة عبر مكاتب تصديقات وزارة الخارجية المصرية بالمحافظات، بينما يختص مكتب الخياط بإعداد الترجمة المعتمدة والمختومة وإرشادك لترتيب خطوات التصديق والترجمة المطلوب لجهتك.',
+        a: 'نعم، نساعدك في إجراءات تصديق وزارة الخارجية المصرية ونجهّز الترجمة المعتمدة. التصديق نفسه يصدر من الوزارة. أرسل نوع المستند وبلد الاستخدام لنعرف الخطوات المطلوبة والتكلفة قبل البدء.',
       },
     ],
     sources: [
@@ -802,8 +798,8 @@ export const guide = {
     ],
   },
   en: {
-    title: 'Document Legalisation in Egypt & Certified Translation | Elkhiat',
-    description: 'Learn how Egyptian Ministry of Foreign Affairs attestation differs from certified translation and when to translate your documents for the receiving authority.',
+    title: 'Document Attestation and Translation in Egypt | Elkhiat',
+    description: 'Check when to translate an Egyptian document, what to ask the recipient and where to find Ministry of Foreign Affairs attestation offices.',
     heading: 'How to prepare Egyptian documents for use abroad',
     intro: 'A university reviewing a transcript may have different requirements from an embassy processing a birth certificate. Use these questions to work out which steps apply to your document and in what order.',
     steps: [
@@ -841,7 +837,7 @@ export const guide = {
       },
       {
         q: 'Does the translation office handle Ministry of Foreign Affairs attestation?',
-        a: 'Official attestation is issued directly by Egyptian Ministry of Foreign Affairs ratification offices across the governorates. Elkhiat provides the certified stamped translation and guides you on the right order of attestation and translation for your recipient.',
+        a: 'Yes. We can help arrange Egyptian Ministry of Foreign Affairs attestation and prepare the certified translation. The Ministry issues the attestation. Tell us the document type and destination country so we can confirm the steps and cost.',
       },
     ],
     sources: [
@@ -863,7 +859,7 @@ export const info={
    introduction:[
     'منذ عام 2009 نساعد الأفراد والشركات في محافظة دمياط على تجهيز مستنداتهم للتقديم. مقرنا في كفر سعد، ونبدأ كل طلب بمراجعة متطلبات الجهة التي ستستلم الترجمة.',
     'نقدّم ترجمة معتمدة ومختومة للمستندات الرسمية والأكاديمية والقانونية والتجارية والطبية بعدة لغات. نراجع الصياغة ونطابق الأسماء والأرقام والتواريخ مع الأصل وفق متطلبات الجهة المستلمة قبل الختم.',
-    'نحافظ على سرية ملفاتك، ونؤكد لك السعر وموعد التسليم قبل بدء العمل. ويمكن تجهيز بعض المستندات خلال 24 ساعة في أيام العمل.',
+    'نحافظ على سرية ملفاتك، ونؤكد لك السعر وموعد التسليم قبل بدء العمل. نجهّز الترجمة خلال 24 ساعة في أيام العمل الرسمية، بخلاف وقت التوصيل.',
     'أوراقك الرسمية، ومشاريعك الطموحة، وخطواتك نحو العالم تستحق شريكًا لغويًا يليق بها… معنا، كل كلمة تُترجم لتفتح لك بابًا جديدًا من الثقة والنجاح.',
    ],
    standalone:'افتح صفحة من نحن',
@@ -899,7 +895,7 @@ export const info={
    introduction:[
     'Since 2009, our team in Kafr Saad has helped individuals and businesses in Damietta Governorate prepare documents for submission. We start by checking what the receiving authority requires.',
     'We provide certified and stamped translations of official, academic, legal, commercial and medical documents in multiple languages. Before stamping, we edit the translation and check names, numbers and dates against the original in line with the receiving authority’s requirements.',
-    'We keep your files confidential and confirm the price and delivery date before starting. Some documents can be ready within 24 hours on working days.',
+    'We keep your files confidential and confirm the price and delivery date before starting. Translations are ready within 24 hours on working days, excluding delivery.',
     'Your official documents, your ambitions and your next steps abroad deserve a language partner you can count on. With us, every word you translate opens a new door to opportunity and success.',
    ],
    standalone:'Visit our About page',
@@ -934,53 +930,53 @@ export const info={
   ar:{title:'لغات الترجمة المعتمدة في دمياط | الخياط',heading:'ترجمة معتمدة من العربية وإليها',description:'نترجم مستنداتك بين العربية والإنجليزية والألمانية والإيطالية ولغات أخرى في محافظة دمياط. أرسل لغة المستند وبلد التقديم لمعرفة السعر والموعد.',intro:'اختر اللغة المطلوبة وحدّد بلد التقديم واسم الجهة المستلمة. إذا كان لديك نموذج ترجمة أو تعليمات خاصة، أشر إليها عند طلب التسعير.',faq:[
     {q:'هل تختلف تكلفة الترجمة بين اللغات؟',a:'نعم. نراجع لغة الأصل واللغة المطلوبة وتخصص النص وعدد الصفحات، ثم نحدّد السعر قبل بدء العمل.'},
     {q:'ماذا أفعل إذا لم أجد اللغة المطلوبة؟',a:'اكتب اللغة في نموذج التسعير وحدد لغة المستند الأصلي في الملاحظات. سنؤكد توافر التخصص المطلوب وموعد التسليم.'}]},
-  en:{title:'Languages for Certified Translation in Damietta | Elkhiat',heading:'Certified translation to and from Arabic',description:'Explore certified translation between Arabic and English, German, Italian and other languages across Damietta. Tell us your language pair and destination for a quote.',intro:'Specify your source and target languages, destination country and receiving authority. Mention any required templates or instructions when requesting a quote.',faq:[
+  en:{title:'Languages for Certified Translation in Damietta | Elkhiat',heading:'Certified translation to and from Arabic',description:'Find certified translation in Damietta for English, French, German and other languages. Tell us your language pair and destination for a quote.',intro:'Specify your source and target languages, destination country and receiving authority. Mention any required templates or instructions when requesting a quote.',faq:[
     {q:'Does the price vary by language?',a:'Yes. We review both languages, the subject matter and the page count before we give you a price.'},
     {q:'What if I cannot find my language?',a:'Enter the target language on the quote form and note the source language in the comments. We will confirm availability and turnaround.'}]}
  },
  quote:{
-  ar:{title:'اطلب عرض سعر للترجمة المعتمدة في دمياط | الخياط',heading:'اطلب عرض سعر للترجمة',description:'أرفق مستنداتك لطلب سعر الترجمة في دمياط. حدّد اللغة المطلوبة واترك رقم واتساب أو هاتف لنتواصل معك بالسعر وموعد تسليم الترجمة.',intro:'للاستفسار عن السعر والموعد، اتصل بنا أو راسلنا مباشرة. وإذا فضّلت إرسال المستند للمراجعة، استخدم النموذج أدناه.'},
-  en:{title:'Request a Certified Translation Quote in Damietta | Elkhiat',heading:'Request a translation quote',description:'Upload PDFs or photos for a translation quote in Damietta. Include your WhatsApp or phone number so we can confirm the translation price and delivery date.',intro:'Call or message us for pricing and timing. If you prefer to send your document for review, use the form below.'}
+  ar:{title:'اطلب عرض سعر للترجمة المعتمدة في دمياط | الخياط',heading:'اطلب عرض سعر للترجمة',description:'أرفق مستنداتك لطلب سعر الترجمة في دمياط. حدّد اللغة المطلوبة واترك رقم واتساب أو هاتف لنتواصل معك بالسعر وموعد تسليم الترجمة.',intro:'أرفق مستنداتك لنراجعها ونحدّد السعر. ولو حابب تستفسر من غير ملفات، راسلنا على واتساب في مواعيد العمل.'},
+  en:{title:'Request a Certified Translation Quote in Damietta | Elkhiat',heading:'Request a translation quote',description:'Upload PDFs or photos for a translation quote in Damietta. Include your WhatsApp or phone number so we can confirm the translation price and delivery date.',intro:'Attach your documents for a quote. For a question without attachments, message us on WhatsApp during office hours.'}
  },
  privacy:{
   ar:{title:'خصوصية مستندات الترجمة وطلبات التسعير | الخياط',heading:'خصوصية طلبات الترجمة',description:'تعرف على البيانات التي يستقبلها مكتب الخياط عند طلب عرض سعر للترجمة، وكيف تطلب مراجعة بياناتك أو حذفها.',intro:'نستخدم المعلومات التي ترسلها لمراجعة طلبك وتحديد التكلفة والموعد والتواصل معك.',sections:[
     ['ما الذي ترسله؟','نطلب اسمك ورقم واتساب أو هاتف ونوع الترجمة واللغة المطلوبة ونسخ المستندات اللازمة للتسعير. يمكنك إضافة بريدك الإلكتروني وملاحظاتك إذا رغبت. يمكنك إخفاء البيانات غير اللازمة للتسعير. أرسل فقط ما تملك حق مشاركته.'],
     ['أين يُحفظ طلب التسعير؟','تُحفظ الطلبات في مساحة خاصة لدى Cloudflare R2 لفريق التسعير. لا ينشئ النموذج روابط عامة للملفات. نخصص سبعة أيام لحفظ نسخة التسعير قبل بدء الحذف التلقائي، وقد يستغرق إتمام الحذف وقتًا إضافيًا. إذا وافقت على تنفيذ الترجمة، اتفق معنا على تداول نسخة العمل ومدة حفظها.'],
-    ['الخدمات الخارجية','تُعرض الخريطة من خرائط جوجل. قد يتلقى مقدم الخدمة عنوان الاتصال عند تحميلها. يخضع التواصل عبر واتساب والبريد لسياسات مقدميها. لا يرسل النموذج حقوله أو ملفاتك لأدوات قياس الزيارات.'],
+    ['الخدمات الخارجية','لا نحمّل خريطة جوجل إلا عند طلب عرضها. قد يتلقى مقدم الخدمة عنوان الاتصال عند تحميلها. يخضع التواصل عبر واتساب والبريد لسياسات مقدميها. لا يرسل النموذج حقوله أو ملفاتك لأدوات قياس الزيارات.'],
     ['طلب المراجعة أو الحذف','راسلنا من وسيلة التواصل المسجلة في الطلب، واذكر الرقم المرجعي وتاريخ الطلب دون إعادة إرسال المستند. قد نطلب التحقق من هويتك قبل تنفيذ الحذف.']
   ]},
   en:{title:'Translation Quote Privacy | Elkhiat',heading:'Privacy for translation requests',description:'How Elkhiat handles documents and contact information for translation quotes, and how to request a correction or deletion.',intro:'We use the information you submit to assess your request, prepare a price and delivery estimate, and contact you.',sections:[
     ['What you share','We ask for your name, WhatsApp or phone number, translation service, target language and documents. Your email address and notes are optional. Redact details that are unnecessary for pricing. Only send documents you have permission to share.'],
     ['Where we keep requests','Quote requests are stored privately in Cloudflare R2 for our quoting team. The form creates no public file link. The quote copy is scheduled for automatic deletion after seven days. Removal may take additional time. If you proceed, agree with us on the handling and retention of working copies.'],
-    ['Third-party services','The embedded Google map may share connection information with Google when it loads. WhatsApp and email have their own privacy policies. The form does not forward fields or files to analytics tools.'],
+    ['Third-party services','We load the Google map only on request. The map may share connection information with Google when it loads. WhatsApp and email have their own privacy policies. The form does not forward fields or files to analytics tools.'],
     ['Correction or deletion','Contact us using the details you gave on the form. Include your reference and request date without resending the document. We may need to confirm your identity first.']
   ]}
  },
  video:{
   ar:{
-   title:'فيديو الخياط للترجمة المعتمدة في 84 ثانية | الخياط',
-   heading:'الخياط للترجمة المعتمدة في 84 ثانية',
-   description:'شاهد الفيديو التعريفي لمكتب الخياط للترجمة المعتمدة في 84 ثانية مع الترجمة العربية والإنجليزية والنص الكامل لآلية المراجعة والاعتماد.',
+   title:'فيديو الخياط للترجمة المعتمدة في 90 ثانية | الخياط',
+   heading:'الخياط للترجمة المعتمدة في 90 ثانية',
+   description:'شاهد الفيديو التعريفي لمكتب الخياط للترجمة المعتمدة في 90 ثانية مع الترجمة العربية والإنجليزية والنص الكامل لآلية المراجعة والاعتماد.',
    intro:'شاهد كيف نراجع الأسماء في أوراق السفر، والدرجات في الشهادات، والتفاصيل الدقيقة في عقود الشركات من أول كلمة حتى الختم.',
    transcript:[
-    'يا ترى… ورقك هياخدك لفين؟ لجامعة بتحلم بيها؟ ولا لفرصة شغل مستنّياك برّه مصر؟ من سنة ٢٠٠٩، وإحنا في الخيّاط للترجمة المعتمدة، بنخدم عملاءنا.',
+    'يا ترى… ورقك هياخدك لفين؟ لجامعة بتحلم بيها؟ ولا لفرصة شغل مستنّياك برّه مصر؟ من سنة ٢٠٠٩، وإحنا في الخيّاط للترجمة المعتمدة، بنخدم عملاءنا في كل محافظات مصر.',
     'مسافر مع عيلتك؟ بنترجم شهادات الميلاد وعقود الزواج، وبنطابق كل اسم مع جواز السفر. ولو حلمك الدراسة برّه مصر، بنترجم شهادات التخرّج وكشوف الدرجات، بكل دقّة واهتمام.',
-    'عقود شركات، تقارير طبية، أو قوائم مالية… لكل مجال مترجم متخصّص، فاهم أدقّ تفاصيله. بنوصل رسالتك للعالم، باللغة اللي يفهمها.',
-    'وقبل ما نبدأ، بنتأكد من شروط سفارتك. وقبل الختم، بنراجع ترجمتك بالكامل مع الأصل، اسم باسم، ورقم برقم.',
+    'عقود شركات، تقارير طبية، أو قوائم مالية… لكل مجال مترجم متخصّص، فاهم أدقّ تفاصيله. وبأكتر من ٢٥ لغة، بنوصل رسالتك للعالم، باللغة اللي يفهمها.',
+    'مكتبنا معتمد لدى سفارات ٢٢ دولة، وقبل ما نبدأ، بنتأكد من شروط سفارتك. وقبل الختم، بنراجع ترجمتك بالكامل مع الأصل، اسم باسم، ورقم برقم.',
     'ولأن خصوصيتك تهمّنا، بنحافظ على سرّية مستنداتك، من لحظة الاستلام لحد التسليم. وفي أيام العمل الرسمية، تقدر تستلم ترجمة بعض مستنداتك خلال ٢٤ ساعة بس.',
     'كلّمنا دلوقتي، أو ابعتلنا على واتساب، وهنحدّد لك التكلفة وميعاد الاستلام. الخيّاط للترجمة المعتمدة… بكل كلمة بنترجمها، بنقرّبك خطوة من حلمك.'
    ]
   },
   en:{
-   title:'Elkhiat Certified Translation in 84 Seconds | Watch Film',
-   heading:'Elkhiat Certified Translation in 84 seconds',
-   description:'Watch Elkhiat Certified Translation’s 84-second introductory film with Arabic and English subtitles and the complete transcript.',
+   title:'Elkhiat Certified Translation in 90 Seconds | Watch Film',
+   heading:'Elkhiat Certified Translation in 90 seconds',
+   description:'Watch Elkhiat Certified Translation’s 90-second introductory film with Arabic and English subtitles and the complete transcript.',
    intro:'See how we check names on travel documents, grades on transcripts and the finer details in business contracts from the first word to the final stamp.',
    transcript:[
-    'Where could your documents take you? To your dream university? Or to a new job abroad? Since 2009, we at Elkhiat Certified Translation have served our clients.',
+    'Where could your documents take you? To your dream university? Or to a new job abroad? Since 2009, we at Elkhiat Certified Translation have served clients across Egypt.',
     'Travelling with your family? We translate birth and marriage certificates and check each name against the passport. If you dream of studying abroad, we translate your diplomas and transcripts with the utmost care.',
-    'Business contracts, medical reports, financial statements… Every field has a specialist translator who understands the finer details. We share your message with the world in words people understand.',
-    'Before we start, we check your embassy’s requirements. Before we stamp your translation, we check it against the original, name by name, number by number.',
+    'Business contracts, medical reports, financial statements… Every field has a specialist translator who understands the finer details. In more than 25 languages, we share your message with the world in words people understand.',
+    'Embassies of 22 countries recognise our office. Before we start, we check your embassy’s requirements. Before we stamp your translation, we check it against the original, name by name, number by number.',
     'Your privacy matters. We keep your documents confidential from the moment we receive them until delivery. On working days, you can get some documents translated in as little as 24 hours.',
     'Give us a call or message us on WhatsApp for a price and delivery date. Elkhiat Certified Translation. With every word we translate, we bring you closer to your dream.'
    ]
@@ -1005,10 +1001,10 @@ export const businessDescription = {
 
 // The watch page and video sitemap describe the same Arabic film in each locale.
 export const film = {
-  durationSeconds: 84,
+  durationSeconds: 90,
   uploadDate: '2026-12-27T20:53:50+02:00',
   poster: '/assets/video-poster.webp',
   source: '/assets/promo-video.mp4',
-  name: {ar: 'فيديو الخياط للترجمة المعتمدة في 84 ثانية', en: info.video.en.heading},
+  name: {ar: 'فيديو الخياط للترجمة المعتمدة في 90 ثانية', en: info.video.en.heading},
   description: {ar: info.video.ar.intro, en: info.video.en.intro}
 };

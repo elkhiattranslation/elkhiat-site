@@ -13,6 +13,7 @@ const ar = lang === 'ar';
     <input type="hidden" name="lang" value={lang} />
     <label hidden aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
     <fieldset>
+      <legend>{ar ? 'بيانات طلب التسعير' : 'Quote details'}</legend>
       <div class="fields">
         <label>{ar ? 'الاسم' : 'Name'}
           <input name="name" dir="auto" required autocomplete="name" maxlength="100" />
@@ -358,6 +359,7 @@ const ar = lang === 'ar';
 </script>
 
 <style>
+  legend { color:var(--ink); font-size:1.1rem; font-weight:700; margin-bottom:.75rem; padding:0; }
   .quote-box {
     width: 100%; min-width: 0; padding: clamp(18px, 4vw, 36px); color: var(--ink);
     background: white; border: 1px solid var(--line); border-radius: 18px;
