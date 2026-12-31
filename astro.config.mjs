@@ -26,7 +26,7 @@ export default ({
   devToolbar: { enabled: false },
   vite: { plugins: [{name:'skip-toolbar-prebundle',enforce:'post',configResolved(c){ c.optimizeDeps.include=[]; c.optimizeDeps.noDiscovery=true; }}] },
   compressHTML: true,
-  build: { inlineStylesheets: 'never' }
+  build: { inlineStylesheets: 'always' }
 });
 
 

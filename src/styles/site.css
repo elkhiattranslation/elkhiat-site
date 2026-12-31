@@ -247,3 +247,5 @@ tbody tr:nth-child(even){background:#f8faf9}
  .dock{position:static}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+.scene picture{display:block;width:100%;height:100%}

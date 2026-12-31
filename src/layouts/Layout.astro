@@ -65,14 +65,17 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
 <html lang={lang} dir={t('rtl','ltr')}>
 <head>
   <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  {!page&&<link rel="preload" as="image" media="(max-width: 480px)" href="/images/hero-visual-720.webp" fetchpriority="high"/>}
+  {service&&<link rel="preload" as="image" media="(max-width: 480px)" href="/images/services-540.webp" fetchpriority="high"/>}
+  {page==='video'&&<link rel="preload" as="image" href="/assets/video-poster.webp" fetchpriority="high"/>}
   {lang === 'ar' && (
     <>
       <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/ibm-plex-sans-arabic-arabic-400-normal.woff2"/>
-      <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/amiri-arabic-700-normal.woff2"/>
+      {(!page||page==="about")&&<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/amiri-arabic-700-normal.woff2"/>}
       <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/ibm-plex-sans-arabic-arabic-700-normal.woff2"/>
     </>
   )}
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{title}</title>
   <meta name="description" content={description}/>
   <link rel="canonical" href={canonical}/>

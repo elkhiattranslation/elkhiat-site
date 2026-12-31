@@ -229,6 +229,9 @@ for (const { lang, home, route, path } of pages) {
     const links = tags(html, 'link');
     assert.equal(one(links.filter(l => l.rel === 'canonical'), 'canonical URL').href, canonical);
     checkAlternates(links, route);
+    const mobileSources = tags(html,'source').filter(a=>a.srcset?.endsWith('-540.webp'));
+    assert.ok(mobileSources.length && mobileSources.every(a=>a.media==='(max-width: 480px)'));
+    assert.equal(links.filter(a=>a.rel==='stylesheet' && a.href?.startsWith('/_astro/')).length,0);
     const title = titleOf(html);
     const description = meta(html, 'description');
     assert.ok(title.trim() && description.trim());
@@ -406,7 +409,7 @@ for (const { lang, home, route, path } of pages) {
       const player = one(tags(html, 'video'), 'watch page video element');
       assert.equal(player.preload, 'none');
       assert.ok(!('hidden' in player) && !('autoplay' in player) && 'controls' in player && 'playsinline' in player);
-      const src = one(tags(html, 'source'), 'watch page video source');
+      const src = one(tags(html.match(/<video\b[^>]*>.*?<\/video>/s)[0], 'source'), 'watch page video source');
       assert.equal(src.src, '/assets/promo-video.mp4');
       assert.equal(src.type, 'video/mp4');
       assert.deepEqual(tags(html, 'track').map(i => i.srclang), ['ar', 'en']);
