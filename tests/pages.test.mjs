@@ -556,6 +556,25 @@ function schemaNodes(html, type) {
     .filter(n => n['@type'] === type);
 }
 
+test('Service copy presents direct options without referral or recipient-acceptance caveats', () => {
+  const excluded = [
+    /(?:قبلت(?:ها?)?|وافقت|اشترطت|اعتمدت|سمحت|موافقة)\s+(?:الجهة|السفارة|الجامعة)|قرار قبول|مقبول[اةً]*|الجهة (?:المستلمة )?تقبل|هل تقبل السفارة|مترجمًا من قائمة|توافر التخصص|توفر الخدمة|إمكانية التوصيل/u,
+    /(?:^|\s)(?:قارن|لمقارنة|مقارنة عرض|مكتب (?:ترجمة )?آخر|مترجم آخر|عروضًا لنفس اللغة)/u,
+    /\b(?:if accepted|where accepted|if approved|if permitted|(?:recipient|embassy|authority|university) (?:does not )?accepts?|whether to accept|compare|comparing|comparison|confirm availability|delivery availability|another translation office|another translator|other translation agencies)\b/i
+  ];
+  for (const {path} of pages) {
+    const html = load(path);
+    const copy = [visible(html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1].replace(/<(?:script|style)\b[^>]*>.*?<\/(?:script|style)>/gs,'')),
+      titleOf(html), meta(html,'description'), ...schemaNodes(html,'FAQPage').flatMap(f=>f.mainEntity.flatMap(q=>[q.name,q.acceptedAnswer.text]))];
+    for (const part of copy) for (const pattern of excluded) assert.doesNotMatch(part,pattern,path);
+  }
+  for (const [lang,home] of Object.entries(languages)) {
+    for (const slug of ['new-damietta/', 'damietta-delivery/', 'quote/', ...services.map(s=>'services/'+s+'/')])
+      assert.match(visible(load(home+slug)),lang==='ar'?/PDF جاهزة للطباعة/:/printable PDF/i);
+    assert.match(visible(load(home+'guide/')),lang==='ar'?/كيف تطلب عرض سعر من الخياط/:/request a quote from Elkhiat/i);
+  }
+});
+
 test('Price guidance and quote preferences work with a single published price range', () => {
   for (const [lang,home] of Object.entries(languages)) {
     const quote=load(home+'quote/');
