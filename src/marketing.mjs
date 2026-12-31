@@ -16,7 +16,7 @@ export const estimate = {
 export const marketing = {
   Home: {
     title: {
-      ar: "الخياط للترجمة المعتمدة في دمياط | ترجمة للسفارات",
+      ar: "مكتب ترجمة معتمد في دمياط للسفارات والشركات | الخياط",
       en: "Certified Translation in Damietta, Egypt | Elkhiat",
     },
     description: {
@@ -68,8 +68,8 @@ export const marketing = {
       en: "for visas and business",
     },
     intro: {
-      ar: "أرسل نوع المستند واللغة وجهة التقديم لنحدّد السعر قبل البدء. استلم من كفر سعد، أو بالتوصيل لأي محافظة في مصر، أو بصيغة PDF قابلة للطباعة.",
-      en: "Tell us what you need translated, the language and who will receive it. Get a quote before we start. Choose pickup in Kafr Saad, delivery across Egypt or a printable PDF.",
+      ar: "من مكتبنا في كفر سعد نخدم دمياط ودمياط الجديدة. أخبرنا بنوع المستند واللغة لتعرف التكلفة. استلم من المكتب، أو بالتوصيل لأي محافظة في مصر، أو بصيغة PDF إذا قبلتها الجهة.",
+      en: "Our Kafr Saad office serves Damietta and New Damietta. Tell us the document type and language for a quote. Choose pickup, delivery across Egypt or a printable PDF if accepted.",
     },
     assurance: {
       ar: "يمكنك الاستفسار من غير إرسال مستنداتك.",
@@ -178,7 +178,7 @@ export const marketing = {
       en: "per document (based on layout and page count)",
     },
     heading: {
-      ar: "أسعار الترجمة ومدة التسليم",
+      ar: "تكلفة ترجمة المستندات ومدة التجهيز",
       en: "Pricing and turnaround",
     },
     rangeValue: {
@@ -306,8 +306,8 @@ export const marketing = {
       en: "We also take requests for Russian, Chinese, Japanese, Korean, Hindi, Portuguese, Greek, Dutch, Swedish, Polish, Romanian, Ukrainian, Czech, Thai, Malay, Hebrew, Persian, Urdu, Indonesian, Swahili, Vietnamese and more.",
     },
     sources: {
-      ar: "مرجع رسمي للمراجعة",
-      en: "Official reference",
+      ar: "مراجع رسمية للمراجعة",
+      en: "Official references",
     },
     contact: {
       ar: "ملفات الشركات والمشروعات الكبيرة",
@@ -745,6 +745,34 @@ for(const service of services){
  service.ar.faq.push({q,a});
  service.en.faq.push({q:enQ,a:enA});
 }
+const fileExamples = {
+ academic: [
+  'درست بالخارج وسأقدّم شهادتي في مصر. ماذا أرسل؟',
+  'اذكر اسم الجامعة أو الجهة في مصر واللغة التي طلبتها. إذا طلبت ترجمة الشهادة إلى العربية، تحقّق هل تحتاج معها إلى كشف الدرجات ووصف المقررات. أرسل التعليمات وحدّد كتابة اسمك بالعربية كما ترد في أوراقك الرسمية.',
+  'I studied abroad and need to submit my degree in Egypt. What should I send?',
+  'Tell us which Egyptian institution will receive it and the language it requires. If it asks for an Arabic translation, check whether it also needs your transcript and course descriptions. Share its instructions and the Arabic spelling of your name on official records.'
+ ],
+ financial: [
+  'هل أرفق كتالوج الأثاث وشهادة المنشأ مع فاتورة التصدير؟',
+  'ابدأ بقائمة المستندات التي طلبها المستورد. إذا طلب مواصفات طقم سفرة، حدّد صفحة الموديل في الكتالوج ورقم الصنف المقابل في الفاتورة. وإذا طلب شهادة المنشأ، أرفق النسخة التي تخص الشحنة نفسها. هكذا نحدّد الصفحات المطلوبة قبل التسعير.',
+  'Should I include the furniture catalogue and certificate of origin with an export invoice?',
+  'Start with the buyer’s list. For a dining set specification, mark the catalogue page and the matching item code on the invoice. If the buyer requests a certificate of origin, include the one for that shipment. This identifies the pages to quote.'
+ ],
+ embassy: [
+  'ما المطلوب لترجمة برنت التأمينات للعمل بالخارج؟',
+  'إذا طلبت جهة العمل بيان التأمينات، اسألها هل تحتاج كل فترات الاشتراك أم فترة محددة. أرسل تعليماتها مع صورة واضحة لأسماء جهات العمل وتواريخ بداية كل فترة ونهايتها، بما فيها أي أختام على الظهر.',
+  'What do I need to translate a social insurance statement for work abroad?',
+  'Ask the employer whether they need your full contribution history or specific periods. Include their instructions and a clear copy showing employer names, start and end dates and any stamps on the back.'
+ ]
+};
+for (const service of services) {
+ const example = fileExamples[service.slug];
+ if (!example) continue;
+ const [q,a,enQ,enA] = example;
+ service.ar.faq.push({q,a});
+ service.en.faq.push({q:enQ,a:enA});
+}
+const visitorGuide = 'https://www.gov.uk/government/publications/visitor-visa-guide-to-supporting-documents/guide-to-supporting-documents-visiting-the-uk';
 const offices = 'https://www.mfa.gov.eg/ar/ratificationoffices/details';
 const netherlands = 'https://www.netherlandsworldwide.nl/legalisation/foreign-documents/egypt';
 const legalisation = 'https://www.netherlandsworldwide.nl/legalisation/what-is-legalisation';
@@ -773,6 +801,11 @@ export const guide = {
         title: 'كيف تجد مكتب تصديقات الخارجية في دمياط؟',
         text: 'للبحث عن مكتب توثيق الخارجية في دمياط، افتح دليل الوزارة أدناه وراجع بيانات مكتب التصديقات قبل التحرك. مقر الخياط في كفر سعد مخصص للترجمة. تأكّد من أن المكتب يتعامل مع نوع مستندك، واسأل عن المواعيد والرسوم والأوراق المطلوبة قبل الذهاب.',
         link: { url: offices, label: 'دليل مكاتب التصديقات في مصر' },
+      },
+      {
+        title: 'ما المطلوب لترجمة أوراق تأشيرة زيارة بريطانيا؟',
+        text: 'وفق دليل الزيارة البريطاني، أرفق ترجمة كاملة يمكن التحقق منها لكل مستند بغير الإنجليزية أو الويلزية. راجع وجود إقرار بدقة الترجمة وتاريخها واسم المترجم كاملًا وتوقيعه وبيانات الاتصال به. راجع دليل نوع التأشيرة الذي تقدّم عليه.',
+        link: { url: visitorGuide, label: 'دليل مستندات الزيارة على GOV.UK' },
       },
       {
         title: 'راجع المستند قبل تقديمه',
@@ -820,6 +853,11 @@ export const guide = {
         title: 'Choose an attestation office',
         text: 'If you need attestation, use the Egyptian Ministry of Foreign Affairs directory to find a nearby office. Check that it handles your type of document and confirm opening hours, fees and required paperwork before you travel.',
         link: { url: offices, label: 'Find an attestation office in Egypt (Arabic)' },
+      },
+      {
+        title: 'What should a translation for a UK visit visa include?',
+        text: 'The UK visitor guide asks for a full, independently verifiable translation of each document written in a language other than English or Welsh. Check for a statement of accuracy, translation date, translator’s full name, signature and contact details. Consult the guide for your visa type.',
+        link: { url: visitorGuide, label: 'UK visitor supporting documents on GOV.UK' },
       },
       {
         title: 'Review the complete set before submission',
@@ -935,8 +973,8 @@ export const info={
     {q:'What if I cannot find my language?',a:'Enter the target language on the quote form and note the source language in the comments. We will confirm availability and turnaround.'}]}
  },
  quote:{
-  ar:{title:'اطلب عرض سعر للترجمة المعتمدة في دمياط | الخياط',heading:'اطلب عرض سعر للترجمة',description:'أرفق مستنداتك لطلب سعر الترجمة في دمياط. حدّد اللغة المطلوبة واترك رقم واتساب أو هاتف لنتواصل معك بالسعر وموعد تسليم الترجمة.',intro:'أرفق مستنداتك لنراجعها ونحدّد السعر. ولو حابب تستفسر من غير ملفات، راسلنا على واتساب في مواعيد العمل.'},
-  en:{title:'Request a Certified Translation Quote in Damietta | Elkhiat',heading:'Request a translation quote',description:'Upload PDFs or photos for a translation quote in Damietta. Include your WhatsApp or phone number so we can confirm the translation price and delivery date.',intro:'Attach your documents for a quote. For a question without attachments, message us on WhatsApp during office hours.'}
+  ar:{title:'أسعار الترجمة بدمياط وطلب عرض سعر للترجمة المعتمدة | الخياط',heading:'أسعار الترجمة بدمياط',description:'اعرف كيف نحسب سعر الترجمة المعتمدة في دمياط للمستند الواحد. اسأل على واتساب أو أرفق مستنداتك لتأكيد التكلفة وموعد التجهيز ورسوم التوصيل.',intro:'نحدّد سعر كل مستند حسب اللغة وعدد الصفحات والجداول والأختام المطلوبة. اسألنا على واتساب من غير مرفقات، أو أرسل صور المستندات للتسعير.'},
+  en:{title:'Translation Prices in Damietta | Get a Quote from Elkhiat',heading:'Translation prices in Damietta',description:'Check certified translation prices per document in Damietta. Ask on WhatsApp or upload your documents for a quote, preparation time and delivery cost.',intro:'We price each document by language, page count, tables and required stamps. Ask on WhatsApp without attachments or send scans for a quote.'}
  },
  privacy:{
   ar:{title:'خصوصية مستندات الترجمة وطلبات التسعير | الخياط',heading:'خصوصية طلبات الترجمة',description:'تعرف على البيانات التي يستقبلها مكتب الخياط عند طلب عرض سعر للترجمة، وكيف تطلب مراجعة بياناتك أو حذفها.',intro:'نستخدم المعلومات التي ترسلها لمراجعة طلبك وتحديد التكلفة والموعد والتواصل معك.',sections:[

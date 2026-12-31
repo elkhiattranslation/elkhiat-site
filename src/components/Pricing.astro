@@ -23,7 +23,8 @@ const rows=[
    <p>{lang==='ar'?'نجهّز الترجمة خلال 24 ساعة في أيام العمل الرسمية.':'We prepare translations within 24 hours on working days.'}</p>
    <Actions {lang} loc="pricing"/>
   </div>
-  <div class="table-box">
+  <div>
+   <div class="table-box">
     <table><caption class="sr-only">{labels.caption[lang]}</caption>
       <thead><tr><th scope="col">{labels.document[lang]}</th><th scope="col">{labels.turnaround[lang]}</th><th scope="col">{labels.unit[lang]}</th></tr></thead>
       <tbody>{rows.map(([key,slug,item,unit])=>{
@@ -35,6 +36,16 @@ const rows=[
         </tr>
       })}</tbody>
     </table>
+   </div>
+   <div class="price-example">
+    <h3>{lang==='ar'?'شهادة واحدة أم ملف كامل؟':'One certificate or a full application?'}</h3>
+    <p>{lang==='ar'?'شهادة تخرج من صفحة وكشف درجات من صفحتين يعني مستندين وثلاث صفحات. صوّر أي ختم على الظهر، واذكر عدد النسخ المطلوبة من كل مستند. عند مقارنة عرض محسوب بعدد الصفحات، اطلب إجمالي المستندين بنفس عدد النسخ، واسأل عن التوصيل على حدة.':'A one-page degree and a two-page transcript make two documents and three pages. Include any stamps on the back and specify the number of copies of each. To compare a page-based rate, ask for a total covering both documents with the same copies. Check delivery separately.'}</p>
+    <a class="link" href={path(lang,'quote')+'?service=academic#quote-form'} data-track="quote_start" data-loc="academic-example">{lang==='ar'?'اطلب تسعير المستندين':'Request a quote for both documents'}</a>
+   </div>
   </div>
  </div>
 </section>
+<style>
+ .price-example{margin-top:1.2rem;padding:1.1rem 1.25rem;background:var(--mist);border-inline-start:3px solid var(--teal);border-radius:8px}
+ .price-example p{margin:.5rem 0 0}
+</style>
