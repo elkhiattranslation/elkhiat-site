@@ -117,6 +117,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     {page==='privacy'&&<section class="wrap reading analytics-privacy">
       <h2>{t('قياس الزيارات اختياري','Optional website analytics')}</h2>
       <p>{t('إذا سمحت بالقياس، تستخدم إحصاءات Google ملفات تعريف الارتباط لمعرفة مصدر الزيارة والصفحات التي تتصفحها. نقيس النقر على أزرار التواصل والاتجاهات وطلب السعر، وبدء النموذج ونجاح إرساله، وتشغيل الفيديو وتحميل الخريطة. لا نرسل حقول النموذج أو المستندات أو رقم الطلب إلى إحصاءات Google.','If you allow analytics, Google Analytics uses cookies to measure traffic sources and pages visited. We count contact, directions and quote clicks, form starts, successful quote requests, video plays and map loads. We do not send form fields, files or request numbers to Google Analytics.')}</p>
+      <p>{t('بموافقتك نحتفظ مؤقتًا في علامة التبويب برمز منشور Google أو رابط الخرائط لمدة 30 دقيقة لقياس التفاعل وطلبات السعر الناتجة عنه. ينتهي استخدام الرمز عند سحب الموافقة.','With your permission, this tab keeps a Google post or Maps link code for 30 minutes to measure interactions and quote requests following that visit. We stop using the code when you withdraw consent.')}</p>
       {pixel&&<p>{t('بموافقة منفصلة، يستخدم Meta Pixel ملفات تعريف الارتباط لقياس الزيارات والطلبات الناجحة. عند تفعيل قياس الخادم، قد يرسل الخادم كذلك حدث نجاح الطلب إلى Meta لنفس الغرض. تتلقى Meta عنوان الإنترنت ومعلومات المتصفح ومعرّفات الزيارة والإعلان وعنوان الصفحة المسموح بها. لا نرسل حقول الطلب أو الملف أو رقم الطلب إلى Meta.','With separate permission, Meta Pixel measures visits and successful quotes. If enabled, our server may also send the successful quote event to Meta for the same purpose. Meta receives your IP address, browser information, visit and ad identifiers and the eligible page URL. We do not send Meta any form fields, documents or request numbers.')} <a href="https://www.facebook.com/privacy/policy/" rel="noreferrer">{t('سياسة خصوصية Meta','Meta privacy policy')}</a></p>}
       <p>{t('يمكنك رفض القياس واستخدام جميع الخدمات. نحفظ اختيارك على هذا المتصفح لمدة ستة أشهر. لتغيير اختيارك أو سحب الموافقة، استخدم زر إعدادات القياس أسفل أي صفحة.','All services work if you decline. We remember your choice in this browser for six months. To change or withdraw consent, select Analytics settings in the footer of any page.')}</p>
     </section>}
@@ -218,11 +219,50 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       }catch{}
       return null;
     }
+    // Only public, pre-approved campaign identifiers. No free text, form data or raw URL.
+    const sources={price:'/quote/',pickup:'/damietta-delivery/',degree:'/services/academic/',export:'/new-damietta/',maps:'/'};
+    const postKey='elkhiat.post.v1';
+    let post=null;
+    function clearPost(){
+      post=null;
+      try{sessionStorage.removeItem(postKey)}catch{}
+    }
+    function validPost(p){
+      const now=Date.now();
+      return typeof p?.code==='string' && Object.hasOwn(sources,p.code) &&
+        Number.isFinite(p.until) && p.until>now && p.until<=now+1800000;
+    }
+    function identifyPost(params,config){
+      const only=(name,val)=>params.getAll(name).length===1 && params.get(name)===val;
+      const code=params.get('utm_content');
+      const maps=only('utm_source','google_maps') && !params.has('utm_content') && !params.has('utm_campaign') && here.pathname==='/';
+      const tagged=only('utm_source','google') && only('utm_campaign','gbp_jan27') &&
+        code && code!=='maps' && Object.hasOwn(sources,code) && only('utm_content',code) && sources[code]===here.pathname;
+      if(only('utm_medium','organic') && (maps || tagged) && location.pathname===here.pathname){
+        const label=maps?'maps':code;
+        if(tagged){config.campaign_name='gbp_jan27';config.campaign_content=label}
+        post={code:label,until:Date.now()+1800000};
+        try{sessionStorage.setItem(postKey,JSON.stringify(post))}catch{}
+        return true;
+      }
+      // Never carry a tag over a fresh entry, another campaign, or an external referral.
+      if(config.page_referrer!==root+'/' || Array.from(params.keys()).some(k=>/^(utm_|gclid|fbclid)/i.test(k))){
+        clearPost();return false;
+      }
+      try{post=JSON.parse(sessionStorage.getItem(postKey))}catch{}
+      if(!validPost(post))clearPost();
+      return false;
+    }
+    function postEvent(action){
+      if(permitted && readChoice(key)===true && validPost(post))
+        window.gtag('event','gbp_'+post.code+'_'+action,{page_location:canonical});
+    }
     function applyGoogle(value){
       permitted=live && value===true;
       if(!live)return;
       window['ga-disable-'+GA]=!permitted;
       if(!permitted){
+        clearPost();
         if(loaded)window.gtag('consent','update',{analytics_storage:'denied'});
         if(value!==true){
           for(const name of ['_ga','_ga_'+GA.slice(2)]){
@@ -251,7 +291,9 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
         && ['cpc','ppc','social','paid_social','organic','referral','email','messaging'].includes(medium)){
         config.campaign_source=source;config.campaign_medium=medium;
       }
+      const fromPost=identifyPost(params,config);
       window.gtag('config',GA,config);
+      if(fromPost)postEvent('view');
       const script=document.createElement('script');
       script.src='https://www.googletagmanager.com/gtag/js?id='+GA;
       script.async=true;script.referrerPolicy='origin';document.head.append(script);
@@ -370,7 +412,10 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       if(document.visibilityState==='visible' && details.hidden)refresh();
     });
     function recordInteraction(name){
-      if(permitted && readChoice(key)===true)window.gtag('event',name,{page_location:canonical});
+      if(!permitted || readChoice(key)!==true)return;
+      window.gtag('event',name,{page_location:canonical});
+      if(['phone_click','email_click','whatsapp_click'].includes(name))postEvent('contact');
+      if(name==='quote_form_start')postEvent('start');
     }
     document.addEventListener('office:map-load',()=>recordInteraction('map_load'));
     document.addEventListener('play',e=>{
@@ -392,11 +437,11 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     });
     document.addEventListener('quote:success',()=>{started=false});
     const googleLeads=new Set(), metaLeads=new Set();
-    const events={call:'phone_click',whatsapp:'whatsapp_click',email:'email_click',quote_start:'quote_click',directions:'maps_directions_click'};
+    const events={call:'phone_click',whatsapp:'whatsapp_click',email:'email_click',quote_start:'quote_click',directions:'maps_directions_click',review:'review_link_click'};
     document.addEventListener('click',e=>{
       if(!permitted || readChoice(key)!==true)return;
       const method=e.target.closest('a[data-track]')?.dataset.track;
-      if(Object.hasOwn(events,method))window.gtag('event',events[method],{page_location:canonical});
+      if(Object.hasOwn(events,method))recordInteraction(events[method]);
     });
     document.addEventListener('quote:measurement',e=>{
       e.detail.googleAllowed=permitted && readChoice(key)===true;
@@ -409,6 +454,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       if(!e?.detail?.suppressGoogle && permitted && readChoice(key)===true && !googleLeads.has(id)){
         if(hasId)googleLeads.add(id);
         window.gtag('event','generate_lead',{method:'quote',page_location:canonical});
+        if(hasId)postEvent('lead');
       }
       if(!metaLeads.has(id) && !e?.detail?.suppressMeta && adsEnabled && readChoice(adsKey)===true && safeForAds()){
         if(hasId)metaLeads.add(id);
