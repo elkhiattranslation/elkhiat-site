@@ -3,7 +3,7 @@ import { MAX_TOTAL_BYTES, extension, normalizePhone, isValidEmail, validateFiles
 import { quoteAttempt, saveQuoteOnce, buildMetaLead, sendMetaLead } from '../../shared/quote-measurement.js';
 
 const MAX_BODY = MAX_TOTAL_BYTES + 64 * 1024;
-const fields = new Set(['name', 'phone', 'email', 'contact', 'service', 'target', 'notes', 'lang', 'consent', 'website', 'document', 'attempt', 'meta_measurement']);
+const fields = new Set(['name', 'phone', 'email', 'contact', 'service', 'target', 'notes', 'deadline', 'delivery', 'lang', 'consent', 'website', 'document', 'attempt', 'meta_measurement']);
 const services = new Map([
   ['embassy', 'السفارات'], ['legal', 'القانونية'], ['academic', 'الأكاديمية'],
   ['medical', 'الطبية'], ['financial', 'المالية'], ['other', 'أخرى']
@@ -156,6 +156,17 @@ async function handleQuote({ request, env, waitUntil }, meter) {
   data.phone = normalizePhone(data.phone ?? data.contact);
   if (!data.phone) return fail('contact' in data ? 'contact' : 'phone');
   if (data.email && !isValidEmail(data.email)) return fail('email');
+  // Native submissions carry preferences separately. Enhanced forms already merge them.
+  if (data.deadline || data.delivery) {
+    if (data.deadline?.length > 60 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(data.deadline || '')) return fail('fields');
+    if (data.delivery && !['مكتب كفر سعد','التوصيل داخل مصر','PDF قابل للطباعة','Kafr Saad office','Delivery in Egypt','Printable PDF'].includes(data.delivery)) return fail('fields');
+    const ar = data.lang === 'ar';
+    data.notes = [
+      data.deadline && (ar ? 'آخر موعد للاستلام: ' : 'Receive by: ') + data.deadline,
+      data.delivery && (ar ? 'طريقة الاستلام: ' : 'Delivery: ') + data.delivery,
+      data.notes
+    ].filter(Boolean).join('\n');
+  }
   if (!['ar', 'en'].includes(data.lang) || !services.has(data.service)
     || data.name.length > 100 || !data.target || data.target.length > 80
     || data.notes?.length > 1000 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(data.name + data.target)

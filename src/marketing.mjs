@@ -790,7 +790,7 @@ export const guide = {
       },
       {
         title: 'تجهيز وثيقة مصرية للاستخدام في هولندا',
-        text: 'يشرح الدليل الهولندي الرسمي خطوات ترجمة الوثائق المصرية وتصديقها. ابدأ بالقسم الخاص بنوع وثيقتك، وحدّد بلد إجراء الترجمة لترتيب الخطوات.',
+        text: 'ابدأ بنوع الوثيقة ولغة إصدارها. بعض شهادات الأحوال المدنية المصرية ثنائية اللغة لا تحتاج إلى ترجمة إضافية. راجع في الدليل الهولندي مسار التصديق حسب بلد إجراء الترجمة والجهة المختصة بها قبل تجهيز الملف.',
         link: { url: netherlands, label: 'شروط هولندا للوثائق المصرية' },
       },
       {
@@ -842,7 +842,7 @@ export const guide = {
       },
       {
         title: 'Prepare an Egyptian document for use in the Netherlands',
-        text: 'The official Dutch guide explains how to translate and legalise Egyptian documents. Find your document type and the country where you plan to have it translated to identify the steps in order.',
+        text: 'Check the document type and language first. Some bilingual Egyptian civil status certificates need no additional translation. The Dutch guide identifies the authorised translator and legalisation steps according to where the translation is made.',
         link: { url: netherlands, label: 'Dutch requirements for Egyptian documents' },
       },
       {

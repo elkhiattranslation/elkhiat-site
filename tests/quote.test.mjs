@@ -234,3 +234,14 @@ test('A name is optional but phone and consent are required',async()=>{
   for(const name of ['',undefined]) assert.equal((await submit(form({name}))).status,201);
   assert.equal((await submit(form({name:'',consent:''}))).status,400);
 });
+
+test('Native form preserves delivery details in private notes and rejects invalid values',async()=>{
+  for (const [lang,delivery] of [['ar','مكتب كفر سعد'],['en','Delivery in Egypt']]) {
+    const {stored,status}=await submit(form({lang,delivery,deadline:'Monday'}));
+    assert.equal(status,201);
+    const archive=Buffer.from(await stored[0][1].arrayBuffer()).toString();
+    for(const text of ['Monday',delivery,'Test details']) assert.ok(archive.includes(text));
+  }
+  for(const changes of [{delivery:'invalid'},{deadline:'x'.repeat(61)},{deadline:'a\nb'},{deadline:'Monday',notes:'x'.repeat(1000)}])
+    assert.equal((await submit(form(changes))).result.code,'fields');
+});

@@ -584,8 +584,8 @@ test('Price guidance and quote preferences work with a single published price ra
     if(lang==='ar') assert.ok(quote.indexOf('id="price-range"')<quote.indexOf('id="quote-form"'));
     assert.match(quote,/href="#quote-form"/);
     assert.match(quote,/id="quote-form"/);
-    assert.match(quote,/data-deadline/);
-    assert.match(quote,/data-method/);
+    assert.match(quote,/name="deadline" data-deadline/);
+    assert.match(quote,/name="delivery" data-method/);
     assert.match(visible(quote),lang==='ar'?/أسماء المسافرين/:/traveller names/);
     assert.match(visible(load(home)),lang==='ar'?/مستندين وثلاث صفحات/:/two documents and three pages/);
     assert.ok(tags(load(home),'a').some(a=>a.href===home+'quote/?service=academic#quote-form'));
@@ -614,7 +614,7 @@ test('Translation examples and official guide checks are available to both audie
     }
     const guide=load(home+'guide/');
     assert.match(guide,/href="https:\/\/www.gov.uk\/government\/publications\/visitor-visa-guide/);
-    assert.match(guide,/datetime="2026-12-31"/);
+    assert.match(guide,/datetime="2027-01-01"/);
     assert.equal(tags(guide.match(/<section\b[^>]*class="review-list"[^>]*>(.*?)<\/section>/s)[1],'li').length,3);
   }
 });
