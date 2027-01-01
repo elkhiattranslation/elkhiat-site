@@ -1,5 +1,6 @@
 ---
 import { CircleCheck, CloudUpload, LockKeyhole, Send } from '@lucide/astro';
+import { towns } from '../towns.mjs';
 import { services } from '../services.mjs';
 
 interface Props { lang: 'ar' | 'en' }
@@ -48,9 +49,16 @@ const ar = lang === 'ar';
             <select name="delivery" data-method aria-labelledby="quote-label-delivery">
               <option value="">{ar ? 'لم أحدد بعد' : 'Undecided'}</option>
               <option>{ar ? 'مكتب كفر سعد' : 'Kafr Saad office'}</option>
-              <option>{ar ? 'التوصيل داخل مصر' : 'Delivery in Egypt'}</option>
+              <option data-shipping>{ar ? 'التوصيل داخل مصر' : 'Delivery in Egypt'}</option>
               <option>{ar ? 'PDF قابل للطباعة' : 'Printable PDF'}</option>
             </select>
+          </label>
+          <label data-town-field hidden><span id="quote-label-town">{ar ? 'مدينة التوصيل في دمياط (اختياري)' : 'Delivery town in Damietta (optional)'}</span>
+            <select data-destination aria-labelledby="quote-label-town" disabled>
+              <option value="">{ar ? 'مدينة أخرى أو أكتبها في الملاحظات' : 'Other town or specify in notes'}</option>
+              {towns.map(town => <option value={town.id}>{town[lang].name}</option>)}
+            </select>
+            <small>{ar ? 'للقرى، اكتب اسم القرية والمركز في الملاحظات. نوضّح رسوم التوصيل قبل البدء.' : 'For villages, add the village and district in the notes. We confirm delivery fees before work starts.'}</small>
           </label>
         </div>
       </details>
@@ -126,7 +134,26 @@ const ar = lang === 'ar';
     const error = form.querySelector<HTMLElement>('[role=alert]')!;
     const progress = form.querySelector<HTMLElement>('.progress')!;
     const receipt = box.querySelector<HTMLElement>('.receipt')!;
-    const selected = new URLSearchParams(location.search).get('service');
+    const query = new URLSearchParams(location.search);
+    const selected = query.get('service');
+    const destination = form.querySelector<HTMLSelectElement>('[data-destination]')!;
+    const townField = form.querySelector<HTMLElement>('[data-town-field]')!;
+    const shipping = method.querySelector<HTMLOptionElement>('[data-shipping]')!;
+    function syncDelivery() {
+      const shown = shipping.selected;
+      townField.hidden = !shown;
+      destination.disabled = !shown;
+      if (!shown) destination.value = '';
+    }
+    method.addEventListener('change', syncDelivery);
+    const areaId = query.get('area');
+    const preset = Array.from(destination.options).find(option => option.value && option.value === areaId);
+    if (preset && !method.value) {
+      shipping.selected = true;
+      preset.selected = true;
+      form.querySelector<HTMLDetailsElement>('.preferences')!.open = true;
+    }
+    syncDelivery();
     const chooseService = () => {
       if (selected && Array.from(service.options).some(option => option.value === selected)) {
         service.value = selected;
@@ -311,6 +338,7 @@ const ar = lang === 'ar';
       const notes = [
         deadline.value.trim() && (ar ? 'آخر موعد للاستلام: ' : 'Receive by: ') + deadline.value.trim(),
         method.value && (ar ? 'طريقة الاستلام: ' : 'Delivery: ') + method.value,
+        shipping.selected && destination.value && (ar ? 'مدينة التوصيل بمحافظة دمياط: ' : 'Delivery town, Damietta: ') + destination.selectedOptions[0].text,
         value('notes')
       ].filter(Boolean).join('\n').replace(/\r?\n/g, '\r\n');
       if (notes.length > 1000) return report('notes');
@@ -351,6 +379,7 @@ const ar = lang === 'ar';
           const result = await response.json();
           if (response.status === 201 && result.ok && typeof result.id === 'string' && result.id) {
             form.reset();
+            syncDelivery();
             form.querySelector('details')?.removeAttribute('open');
             attachments = [];
             originals = [];
@@ -410,6 +439,8 @@ const ar = lang === 'ar';
     color: var(--ink); background: #fff; border: 1px solid #8699a6; border-radius: 10px;
   }
   textarea { resize: vertical; }
+  [data-town-field] { grid-column:1/-1; }
+  [data-town-field][hidden] { display:none; }
   .preferences { display:block; min-width:0; border:1px solid var(--line); background:var(--mist); border-radius:10px; padding:0 .8rem; }
   .preferences summary { cursor:pointer; padding:.75rem 0; color:var(--teal); font-weight:700; font-size:.95rem; }
   .preferences .fields { padding-block-end:.8rem; }

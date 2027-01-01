@@ -10,6 +10,7 @@ import Actions from './Actions.astro';
 import Faq from './Faq.astro';
 import QuoteForm from './QuoteForm.astro';
 import WhatsApp from './WhatsApp.astro';
+import TownGuide from './TownGuide.astro';
 import Pickup from './Pickup.astro';
 import Layout from '../layouts/Layout.astro';
 const {lang,page,service}=Astro.props;
@@ -40,6 +41,11 @@ const breadcrumbs=[
         :<><a href={href}>{label}</a><span aria-hidden="true">/</span></>)}
     </nav>
     <h1>{heading}</h1>{page!=='about'&&<p>{intro}</p>}
+    {data.towns&&<nav class="office-route" aria-label={t('التوصيل والسعر','Delivery and price')}>
+      <a class="link" href="#towns">{t('اختر مدينتك','Choose your town')}</a>
+      <a class="link" href="#pickup">{t('عنوان المكتب والخريطة','Office and map')}</a>
+      <a class="link" href={lang==='ar'?'/quote/#price-range':'/en/quote/#pricing'} data-track="quote_start" data-loc="delivery-price">{t('أسعار الترجمة بدمياط','Translation prices in Damietta')}</a>
+    </nav>}
     {page==='guide'&&<a href="#attestation" class="link guide-jump">{t('خطوات التصديق ورابط وزارة الخارجية','Attestation steps and ministry directory')}<Arrow size={18} aria-hidden="true"/></a>}
     {isQuote&&<>
      {lang==='ar'?<p id="price-range">{marketing.Pricing.rangeValue.ar}</p>:<a class="link" href="/quote/#price-range" hreflang="ar-EG">View the price range in EGP (Arabic)<Arrow size={18}/></a>}
@@ -48,8 +54,8 @@ const breadcrumbs=[
     </>}
     {page==='new-damietta'&&<p class="quote-reply">{t('نحسب السعر لكل مستند حسب اللغة وعدد الصفحات وطبيعة المحتوى. رسوم التوصيل منفصلة.','We quote each document by language, page count and content. Delivery is priced separately.')} <a class="link" href={lang==='ar'?'/quote/#price-range':'/en/quote/#pricing'} data-track="quote_start" data-loc="local-price">{t('أسعار الترجمة بدمياط للمستند الواحد','See document pricing in Damietta')}</a></p>}
     {page==='new-damietta'&&<div class="actions city-actions">
-     <a class="btn wa" href={cityChat} data-track="whatsapp" data-loc="city-delivery" target="_blank" rel="noopener noreferrer"><WhatsApp/>{t('اسأل عن التوصيل','Ask about delivery')}</a>
-     <a class="btn primary" href={path(lang,'quote')} data-track="quote_start" data-loc="new-damietta">{t('اطلب عرض سعر','Get a quote')}</a>
+     <a class="btn wa" href={cityChat} data-town="new-damietta" data-track="whatsapp" data-loc="city-delivery" target="_blank" rel="noopener noreferrer"><WhatsApp/>{t('اسأل عن التوصيل','Ask about delivery')}</a>
+     <a class="btn primary" href={path(lang,'quote')+'?area=new-damietta#quote-form'} data-town="new-damietta" data-track="quote_start" data-loc="new-damietta">{t('اطلب عرض سعر','Get a quote')}</a>
     </div>}
     {page==='new-damietta'&&<nav class="office-route" aria-label={t('الاستلام من كفر سعد','Pickup in Kafr Saad')}>
      <a class="link" href={SITE.directions} data-track="directions" data-loc="city-office" target="_blank" rel="noopener noreferrer">{t('اتجاهات كفر سعد على خرائط Google','Directions to Kafr Saad on Google Maps')}<ExternalLink size={16} aria-hidden="true"/></a>
@@ -62,13 +68,13 @@ const breadcrumbs=[
    {service&&<Photo name="services" eager/>}
   </div>
  </div>
- {data.rows&&<div class="section wrap reading">
-    {page==='damietta-delivery'&&<><Pickup {lang}/>
+ {(data.rows||data.towns)&&<div class="section wrap reading">
+    {page==='damietta-delivery'&&<><TownGuide {lang}/><Pickup {lang}/>
       <p><a class="link" href={path(lang,'video')}>{t('تعرّف على مكتب الخياط في فيديو من 90 ثانية','Meet Elkhiat in a 90-second video')}</a></p>
     </>}
-    <ol class="guide-steps">{data.rows.map(([h,p,to,label])=><li>
+    {data.rows&&<ol class="guide-steps">{data.rows.map(([h,p,to,label])=><li>
       <h2>{h}</h2><p>{p}</p><a class="link" href={to.startsWith('#')?to:path(lang,to)}>{label}<Arrow size={18} aria-hidden="true"/></a>
-    </li>)}</ol>
+    </li>)}</ol>}
     {page==='new-damietta'&&<section class="practical" id="packing-list">
       <h2>{t('مثال من دمياط لتجهيز أوراق شحنة أثاث','A packing list example for a Damietta furniture shipment')}</h2>
       <p>{t('في هذا المثال، تسجّل الفاتورة 6 كراسٍ من الموديل CH-04. تذكر قائمة التعبئة 3 صناديق، في كل صندوق كرسيان. راجع الكود في المستندين، واكتب وحدة العد بجوار كل رقم حتى يميّز المشتري بين عدد القطع وعدد الصناديق.','The invoice lists six CH-04 chairs. The packing list shows three cartons with two chairs in each. Match the model code on both documents and label each quantity so the buyer can distinguish cartons from pieces.')}</p>
@@ -202,6 +208,23 @@ const breadcrumbs=[
   </section>
  </div>}
  {faq&&<Faq {lang} {faq}/>}
+{(data.towns||page==='new-damietta')&&<script is:inline>
+  document.addEventListener('DOMContentLoaded',()=>{
+    // Reuse the visible, localized links. Closing the town restores the original dock.
+    const dock=Array.from(document.querySelectorAll('.dock a[data-track]'),a=>[a,a.href]);
+    function syncDock(){
+      const panel=document.querySelector('#towns details[open],.city-actions');
+      for(const [a,original] of dock){
+        const source=panel?.querySelector('a[data-town][data-track="'+a.dataset.track+'"]');
+        a.href=source?.href||original;
+        if(source)a.dataset.town=source.dataset.town;
+        else delete a.dataset.town;
+      }
+    }
+    document.getElementById('towns')?.addEventListener('toggle',syncDock,true);
+    syncDock();
+  },{once:true});
+</script>}
 </Layout>
 <style>
  .office-route{display:flex;flex-wrap:wrap;column-gap:1.5rem;margin-block-start:.45rem}

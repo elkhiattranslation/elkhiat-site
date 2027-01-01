@@ -37,6 +37,27 @@ test('The staff bookmark withdraws existing permissions before any tag loads',()
     assert.deepEqual(visit('/',{storage}).loaded,[]);
   }
 });
+
+test('Public town links use consent and fixed event names without URL or form inputs',()=>{
+  for(const path of ['/damietta-delivery/','/en/damietta-delivery/']){
+    for(const [method,suffix] of [['quote_start','quote'],['whatsapp','wa']]){
+      const v=visit(path);
+      const trigger=town=>{
+        v.document.closest=selector=>selector==='a[data-track]' ? {dataset:{track:method,town}} : null;
+        v.document.dispatchEvent(new Event('click'));
+      };
+      const recorded=()=>Array.from(v.window.dataLayer??[]).filter(e=>e[0]==='event'&&e[1].startsWith('town_'));
+      trigger('el-zarqa');
+      assert.equal(recorded().length,0);
+      v.click('allow');
+      trigger('unapproved');
+      assert.equal(recorded().length,0);
+      trigger('el-zarqa');
+      assert.deepEqual(recorded().map(e=>e[1]),['town_el_zarqa_'+suffix]);
+      assert.equal(recorded()[0][2].page_location,root+path);
+    }
+  }
+});
 test('Both languages link the public Facebook profile in the footer and schema',()=>{
   for(const route of ['/','/en/','/quote/','/en/quote/']){
     const html=source(route);
