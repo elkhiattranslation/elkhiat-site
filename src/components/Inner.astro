@@ -9,6 +9,7 @@ import About from './About.astro';
 import Actions from './Actions.astro';
 import Faq from './Faq.astro';
 import QuoteForm from './QuoteForm.astro';
+import WhatsApp from './WhatsApp.astro';
 import Pickup from './Pickup.astro';
 import Layout from '../layouts/Layout.astro';
 const {lang,page,service}=Astro.props;
@@ -19,6 +20,10 @@ const t=copy(lang);
 const Arrow=lang==='ar'?ArrowLeft:ArrowRight;
 const home=path(lang);
 const isQuote=page==='quote';
+const cityChat=page==='new-damietta' ? 'https://wa.me/'+SITE.chat.international.slice(1)+'?text='+encodeURIComponent(t(
+ 'مرحبًا، أريد معرفة تكلفة الترجمة ورسوم التوصيل إلى دمياط الجديدة وموعد الوصول.',
+ 'Hello, could you quote for translation and delivery to New Damietta and confirm when it will arrive?'
+)) : undefined;
 const crumbLabel=data.label??({guide:labels.guide[lang],languages:labels.languages[lang],quote:labels.quote[lang],privacy:labels.privacy[lang],video:labels.video[lang]})[page];
 const breadcrumbs=[
  {label:labels.home[lang],href:home},
@@ -35,16 +40,21 @@ const breadcrumbs=[
         :<><a href={href}>{label}</a><span aria-hidden="true">/</span></>)}
     </nav>
     <h1>{heading}</h1>{page!=='about'&&<p>{intro}</p>}
+    {page==='guide'&&<a href="#attestation" class="link guide-jump">{t('خطوات التصديق ورابط وزارة الخارجية','Attestation steps and ministry directory')}<Arrow size={18} aria-hidden="true"/></a>}
     {isQuote&&<>
      {lang==='ar'?<p id="price-range">{marketing.Pricing.rangeValue.ar}</p>:<a class="link" href="/quote/#price-range" hreflang="ar-EG">View the price range in EGP (Arabic)<Arrow size={18}/></a>}
      <div><Actions {lang} loc="quote"/></div>
      <p class="quote-reply"><strong>{t('ماذا يشمل رد المكتب؟','What will my quote cover?')}</strong>{' '}{t('نؤكد اللغة والمستندات والتكلفة ووقت التجهيز. لو اخترت التوصيل، نوضّح رسومه وموعد الوصول بشكل منفصل. احتفظ برقم الطلب للمتابعة.','We confirm the language, documents, cost and preparation time. Delivery fees and arrival time are separate. Keep your reference to follow up.')}</p>
     </>}
     {page==='new-damietta'&&<p class="quote-reply">{t('نحسب السعر لكل مستند حسب اللغة وعدد الصفحات وطبيعة المحتوى. رسوم التوصيل منفصلة.','We quote each document by language, page count and content. Delivery is priced separately.')} <a class="link" href={lang==='ar'?'/quote/#price-range':'/en/quote/#pricing'} data-track="quote_start" data-loc="local-price">{t('أسعار الترجمة بدمياط للمستند الواحد','See document pricing in Damietta')}</a></p>}
-    {page==='new-damietta'&&<div class="actions">
-     <a class="btn primary" href={path(lang,'quote')} data-track="quote_start" data-loc="new-damietta">{t('اطلب السعر عن بُعد','Get an online quote')}</a>
-     <a class="link" href={path(lang,'damietta-delivery')+'#pickup'}>{t('صورة المدخل وطريق المكتب','Office entrance and directions')}<Arrow size={18}/></a>
+    {page==='new-damietta'&&<div class="actions city-actions">
+     <a class="btn wa" href={cityChat} data-track="whatsapp" data-loc="city-delivery" target="_blank" rel="noopener noreferrer"><WhatsApp/>{t('اسأل عن التوصيل','Ask about delivery')}</a>
+     <a class="btn primary" href={path(lang,'quote')} data-track="quote_start" data-loc="new-damietta">{t('اطلب عرض سعر','Get a quote')}</a>
     </div>}
+    {page==='new-damietta'&&<nav class="office-route" aria-label={t('الاستلام من كفر سعد','Pickup in Kafr Saad')}>
+     <a class="link" href={SITE.directions} data-track="directions" data-loc="city-office" target="_blank" rel="noopener noreferrer">{t('اتجاهات كفر سعد على خرائط Google','Directions to Kafr Saad on Google Maps')}<ExternalLink size={16} aria-hidden="true"/></a>
+     <a class="link" href={path(lang,'damietta-delivery')+'#pickup'}>{t('صورة مدخل المكتب','Office entrance photo')}<Arrow size={18} aria-hidden="true"/></a>
+    </nav>}
     {service&&<Actions {lang} {service} loc="service"/>}
    </div>
    {page==="languages"&&<Photo name="languages" eager/>}
@@ -139,7 +149,7 @@ const breadcrumbs=[
      </ul>
      <a href={path(lang,'quote')+'#quote-form'} class="link" data-track="quote_start" data-loc="guide-list">{t('اطلب عرض سعر من الخياط','Get a quote from Elkhiat')}<Arrow size={18}/></a>
     </section>
-    <ol class="guide-steps">{data.steps.map(step=><li>
+    <ol class="guide-steps">{data.steps.map(step=><li id={step.id}>
      <h2>{step.title}</h2><p>{step.text}</p>
      {step.link&&<a href={step.link.url} class="link" target="_blank" rel="noopener">{step.link.label}<ExternalLink size={16}/></a>}
     </li>)}</ol>
@@ -194,6 +204,12 @@ const breadcrumbs=[
  {faq&&<Faq {lang} {faq}/>}
 </Layout>
 <style>
+ .office-route{display:flex;flex-wrap:wrap;column-gap:1.5rem;margin-block-start:.45rem}
+ .office-route .link,.guide-jump{min-height:44px;text-decoration:underline;text-underline-offset:.25em}
+ .office-route .link{font-size:.94rem}
+ .office-route svg{flex-shrink:0}
+ #attestation{scroll-margin-block-start:7rem}
+ @media(max-width:360px){.city-actions .btn{min-width:100%}}
  .review-list{padding:1.25rem;background:var(--mist);border-inline-start:3px solid var(--teal);border-radius:8px;margin-block-end:2rem}
  .review-list ul{padding-inline-start:1.25rem;margin:.75rem 0}
  .review-list li+li{margin-block-start:.5rem}

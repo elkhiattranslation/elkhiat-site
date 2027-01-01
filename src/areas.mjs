@@ -32,8 +32,8 @@ export const areas = {
   ar: {
    label:'دمياط الجديدة',title:'ترجمة معتمدة في دمياط الجديدة للطلاب والشركات | الخياط',
    heading:'ترجمة معتمدة لطلاب وشركات دمياط الجديدة',
-   description:'جهّز كشف درجات جامعة دمياط أو ملف تصدير من المنطقة الصناعية بدمياط الجديدة. اطلب التسعير عن بُعد واتفق على التوصيل أو الاستلام من كفر سعد.',
-   intro:'يترجم مكتب الخياط شهادات جامعة دمياط ومستندات تصدير الأثاث لعملاء دمياط الجديدة. اطلب التسعير عن بُعد واختر التوصيل إلى عنوانك، أو الاستلام من مقرنا الوحيد في كفر سعد، أو ملف PDF جاهزًا للطباعة.',
+   description:'ترجمة شهادات جامعة دمياط وفواتير تصدير الأثاث. اسأل عن السعر على واتساب، واطلب التوصيل إلى الجامعة أو المصنع في دمياط الجديدة أو استلم من كفر سعد.',
+   intro:'نترجم شهادات جامعة دمياط ومستندات تصدير الأثاث. نوصّل الترجمة إلى الجامعة أو المصنع في دمياط الجديدة. يمكنك أيضًا الاستلام من مقرنا الوحيد في كفر سعد أو طلب نسخة PDF جاهزة للطباعة.',
    rows:[
     ['لخريجي جامعة دمياط','لو موعد التقديم قريب، اكتب آخر وقت تقدر تستلم فيه. صوّر ظهر كشف الدرجات إذا كان يحمل مفتاح التقديرات. أرفق اسم البرنامج بالإنجليزية كما يظهر في طلب الالتحاق حتى نراجع اختلاف التسمية مع الشهادة.','services/academic','ترجمة الشهادة وكشف الدرجات'],
     ['للمصانع في المنطقة الصناعية','عند ترجمة فاتورة وقائمة تعبئة لشحنة أثاث، أرسل النسختين النهائيتين معًا. حدّد أكواد الموديلات التي يجب إبقاؤها كما هي، ووضّح هل الكمية بالقطعة أم بالطقم.','services/financial','ترجمة مستندات التصدير'],
@@ -46,7 +46,7 @@ export const areas = {
    label:'New Damietta',title:'Certified Translation in New Damietta | Elkhiat',
    heading:'University and industrial documents for New Damietta clients',
    description:'Prepare a Damietta University transcript or export papers from New Damietta’s industrial zone. Request a quote online and arrange pickup or delivery.',
-   intro:'Elkhiat translates Damietta University certificates and furniture export documents for New Damietta clients. Request a quote online and choose delivery, pickup from our only office in Kafr Saad, or a printable PDF.',
+   intro:'We translate Damietta University certificates and furniture export documents. Choose delivery to your campus or factory in New Damietta, pickup from our only office in Kafr Saad, or a printable PDF.',
    rows:[
     ['Damietta University graduates','Tell us the latest time you can receive your translation before the application deadline. Scan the back of your transcript if it carries the grading key. Include the English programme name from your application so we can check it against your degree.','services/academic','Degree and transcript translation'],
     ['Factories in the industrial zone','For a furniture shipment, send the final invoice and packing list together. Flag model codes that must stay unchanged and specify whether quantities refer to pieces or sets.','services/financial','Export document translation'],
