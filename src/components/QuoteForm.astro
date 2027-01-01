@@ -15,37 +15,37 @@ const ar = lang === 'ar';
     <fieldset>
       <legend>{ar ? 'بيانات طلب التسعير' : 'Quote details'}</legend>
       <div class="fields">
-        <label>{ar ? 'الاسم (اختياري)' : 'Name (optional)'}
-          <input name="name" dir="auto" autocomplete="name" maxlength="100" />
+        <label><span id="quote-label-name">{ar ? 'الاسم (اختياري)' : 'Name (optional)'}</span>
+          <input name="name" aria-labelledby="quote-label-name" dir="auto" autocomplete="name" maxlength="100" />
         </label>
-        <label>{ar ? 'رقم واتساب أو الهاتف (مطلوب)' : 'WhatsApp or phone number (required)'}
-          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required
+        <label><span id="quote-label-phone">{ar ? 'رقم واتساب أو الهاتف (مطلوب)' : 'WhatsApp or phone number (required)'}</span>
+          <input name="phone" aria-labelledby="quote-label-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required
             maxlength="40" placeholder="010 XXXX XXXX" aria-describedby="phone-hint" />
           <small id="phone-hint">{ar ? 'لو رقمك من خارج مصر، أضف مفتاح الدولة.' : 'For numbers outside Egypt, include the country code.'}</small>
         </label>
-        <label class="email">{ar ? 'البريد الإلكتروني (اختياري)' : 'Email (optional)'}
-          <input name="email" type="email" autocomplete="email" dir="ltr" maxlength="150"
+        <label class="email"><span id="quote-label-email">{ar ? 'البريد الإلكتروني (اختياري)' : 'Email (optional)'}</span>
+          <input name="email" aria-labelledby="quote-label-email" type="email" autocomplete="email" dir="ltr" maxlength="150"
             spellcheck="false" autocapitalize="none" placeholder="name@example.com" />
         </label>
-        <label>{ar ? 'نوع الترجمة' : 'Translation service'}
-          <select name="service" required>
+        <label><span id="quote-label-service">{ar ? 'نوع الترجمة' : 'Translation service'}</span>
+          <select name="service" aria-labelledby="quote-label-service" required>
             <option value="">{ar ? 'اختر الخدمة' : 'Select a service'}</option>
             {services.map(s => <option value={s.slug}>{s[lang].label}</option>)}
             <option value="other">{ar ? 'خدمة أخرى' : 'Other'}</option>
           </select>
         </label>
-        <label>{ar ? 'لغة الترجمة المطلوبة' : 'Translate into'}
-          <input name="target" required dir="auto" maxlength="80" placeholder={ar ? 'مثل الإنجليزية' : 'e.g. Arabic'} />
+        <label><span id="quote-label-target">{ar ? 'لغة الترجمة المطلوبة' : 'Translate into'}</span>
+          <input name="target" aria-labelledby="quote-label-target" required dir="auto" maxlength="80" placeholder={ar ? 'مثل الإنجليزية' : 'e.g. Arabic'} />
         </label>
       </div>
       <details class="preferences">
         <summary>{ar ? 'الموعد وطريقة الاستلام (اختياري)' : 'Deadline and delivery (optional)'}</summary>
         <div class="fields">
-          <label>{ar ? 'آخر موعد للاستلام' : 'Receive by'}
-            <input name="deadline" data-deadline dir="auto" maxlength="60" placeholder={ar ? 'مثلاً الخميس قبل الظهر' : 'e.g. Thursday before noon'} />
+          <label><span id="quote-label-deadline">{ar ? 'آخر موعد للاستلام' : 'Receive by'}</span>
+            <input name="deadline" data-deadline aria-labelledby="quote-label-deadline" dir="auto" maxlength="60" placeholder={ar ? 'مثلاً الخميس قبل الظهر' : 'e.g. Thursday before noon'} />
           </label>
-          <label>{ar ? 'طريقة الاستلام' : 'Delivery preference'}
-            <select name="delivery" data-method>
+          <label><span id="quote-label-delivery">{ar ? 'طريقة الاستلام' : 'Delivery preference'}</span>
+            <select name="delivery" data-method aria-labelledby="quote-label-delivery">
               <option value="">{ar ? 'لم أحدد بعد' : 'Undecided'}</option>
               <option>{ar ? 'مكتب كفر سعد' : 'Kafr Saad office'}</option>
               <option>{ar ? 'التوصيل داخل مصر' : 'Delivery in Egypt'}</option>
@@ -54,10 +54,10 @@ const ar = lang === 'ar';
           </label>
         </div>
       </details>
-      <label>{ar ? 'ملاحظات (اختياري)' : 'Notes (optional)'}
-        <textarea name="notes" dir="auto" rows="3" maxlength="1000"
+      <label><span id="quote-label-notes">{ar ? 'ملاحظات (اختياري)' : 'Notes (optional)'}</span>
+        <textarea name="notes" aria-describedby="quote-notes-hint" aria-labelledby="quote-label-notes" dir="auto" rows="3" maxlength="1000"
           placeholder={ar ? 'مثلاً شهادة تخرج وكشف درجات من صفحتين للتقديم لجامعة، نسخة مختومة من كل مستند.' : 'e.g. A degree and a two-page transcript for university admission. One stamped copy of each.'}></textarea>
-        <small>{ar ? 'اذكر لغة الأصل والجهة المستلمة. للتوصيل يكفي اسم المدينة عند التسعير.' : 'Include the source language and recipient. For a delivery estimate, the town is enough.'}</small>
+        <small id="quote-notes-hint">{ar ? 'اذكر لغة الأصل والجهة المستلمة. للتوصيل يكفي اسم المدينة عند التسعير.' : 'Include the source language and recipient. For a delivery estimate, the town is enough.'}</small>
       </label>
       <div class="upload">
         <label class="drop">
@@ -87,8 +87,8 @@ const ar = lang === 'ar';
         </p>
       </div>
       <label class="agree">
-        <input type="checkbox" name="consent" value="yes" required />
-        <span>{ar ? 'أوافق على استخدام المستندات وبياناتي لطلب التسعير.' : 'I agree to the use of my documents and details for this quote.'}</span>
+        <input type="checkbox" name="consent" aria-labelledby="quote-label-consent" value="yes" required />
+        <span id="quote-label-consent">{ar ? 'أوافق على استخدام المستندات وبياناتي لطلب التسعير.' : 'I agree to the use of my documents and details for this quote.'}</span>
       </label>
       <button class="btn primary" type="submit">
         <Send size={18} aria-hidden="true" />
