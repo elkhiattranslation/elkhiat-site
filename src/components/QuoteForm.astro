@@ -42,10 +42,10 @@ const ar = lang === 'ar';
         <summary>{ar ? 'الموعد وطريقة الاستلام (اختياري)' : 'Deadline and delivery (optional)'}</summary>
         <div class="fields">
           <label>{ar ? 'آخر موعد للاستلام' : 'Receive by'}
-            <input data-deadline dir="auto" maxlength="60" placeholder={ar ? 'مثلاً الخميس قبل الظهر' : 'e.g. Thursday before noon'} />
+            <input name="deadline" data-deadline dir="auto" maxlength="60" placeholder={ar ? 'مثلاً الخميس قبل الظهر' : 'e.g. Thursday before noon'} />
           </label>
           <label>{ar ? 'طريقة الاستلام' : 'Delivery preference'}
-            <select data-method>
+            <select name="delivery" data-method>
               <option value="">{ar ? 'لم أحدد بعد' : 'Undecided'}</option>
               <option>{ar ? 'مكتب كفر سعد' : 'Kafr Saad office'}</option>
               <option>{ar ? 'التوصيل داخل مصر' : 'Delivery in Egypt'}</option>
@@ -249,6 +249,7 @@ const ar = lang === 'ar';
         next.push(item);
       }
       if (next.length>MAX_FILES) return report('file_count');
+      const previous = document.activeElement;
       preparing = true;
       file.disabled = compress.disabled = true;
       progress.textContent = ar ? 'جارٍ تجهيز المرفقات…' : 'Preparing attachments…';
@@ -271,6 +272,7 @@ const ar = lang === 'ar';
         progress.textContent = '';
         preview();
         if (errorCode) report(errorCode);
+        else if (document.activeElement === document.body && (previous === file || previous === compress)) previous.focus();
       }
     }
     file.addEventListener('change', () => {
@@ -310,6 +312,8 @@ const ar = lang === 'ar';
       ].filter(Boolean).join('\n').replace(/\r?\n/g, '\r\n');
       if (notes.length > 1000) return report('notes');
       data.set('notes', notes);
+      data.delete('deadline');
+      data.delete('delivery');
       if (!attachments.length) return report('file_required');
       data.delete('document');
       for (const item of attachments) data.append('document',item);
@@ -377,7 +381,7 @@ const ar = lang === 'ar';
       receipt.querySelector('bdi')!.textContent = '';
       form.hidden = false;
       chooseService();
-      form.querySelector<HTMLInputElement>('[name=name]')!.focus();
+      form.querySelector<HTMLInputElement>('[name=phone]')!.focus();
     });
     form.noValidate = true;
     form.classList.add('ready');
@@ -403,8 +407,7 @@ const ar = lang === 'ar';
     color: var(--ink); background: #fff; border: 1px solid #8699a6; border-radius: 10px;
   }
   textarea { resize: vertical; }
-  .preferences { display:none; }
-  .ready .preferences { display:block; min-width:0; border:1px solid var(--line); background:var(--mist); border-radius:10px; padding:0 .8rem; }
+  .preferences { display:block; min-width:0; border:1px solid var(--line); background:var(--mist); border-radius:10px; padding:0 .8rem; }
   .preferences summary { cursor:pointer; padding:.75rem 0; color:var(--teal); font-weight:700; font-size:.95rem; }
   .preferences .fields { padding-block-end:.8rem; }
   ::placeholder, small { color: var(--muted); opacity: 1; }
