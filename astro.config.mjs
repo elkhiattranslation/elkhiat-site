@@ -1,6 +1,12 @@
 
 import sitemap from '@astrojs/sitemap';
 import { film } from './src/marketing.mjs';
+// Record substantive content edits only. Do not refresh dates for unrelated builds.
+const modified = new Map([
+  ['guide/', '2027-01-01'], ['quote/', '2027-01-01'],
+  ['new-damietta/', '2027-01-01'], ['damietta-delivery/', '2027-01-01'],
+  ['video/', '2027-01-01']
+]);
 export default ({
   site: 'https://elkhiattranslation.com',
   trailingSlash: 'always',
@@ -8,6 +14,7 @@ export default ({
     serialize(item) {
       const page = item.url.replace(/^https:\/\/elkhiattranslation\.com\/(?:en\/)?/, '');
       const root = 'https://elkhiattranslation.com/';
+      if (modified.has(page)) item.lastmod = modified.get(page);
       if (page === 'video/') {
         const lang = item.url === root + 'en/video/' ? 'en' : 'ar';
         item.video = [{

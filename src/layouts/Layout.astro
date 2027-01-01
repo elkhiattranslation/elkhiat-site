@@ -14,7 +14,9 @@ const brand=SITE.name[lang], ogImage=new URL(thumbnail.src,root).href;
 const id=root+'/#office';
 const {dayOfWeek,opens,closes}=SITE.hours;
 const areaServed={'@type':'AdministrativeArea',name:t('محافظة دمياط','Damietta Governorate')};
-const localGuide=['new-damietta','damietta-delivery'].includes(page);
+const cityPage=page==='new-damietta';
+const city={'@type':'City',name:t('دمياط الجديدة','New Damietta'),containedInPlace:areaServed};
+const coverage=cityPage?city:page==='damietta-delivery'?areaServed:null;
 const hours=[{'@type':'OpeningHoursSpecification',dayOfWeek,opens,closes}];
 const org = {
   '@type':'LocalBusiness','@id':id,name:SITE.name.ar,alternateName:SITE.name.en,
@@ -34,7 +36,8 @@ const serviceNodes=(service?[service]:!page?services:[]).map(s=>{
 const schema={'@context':'https://schema.org','@graph':[
   org,{'@type':'WebSite','@id':root+'/#site',name:brand,url:root+'/',publisher:{'@id':id},inLanguage:['ar','en']},
   {'@type':'WebPage','@id':canonical+'#page',url:canonical,name:title,description,inLanguage:lang,isPartOf:{'@id':root+'/#site'},about:{'@id':service?serviceNodes[0]['@id']:id},
-    ...(localGuide?{spatialCoverage:{'@type':'Place',name:page==='new-damietta'?t('دمياط الجديدة','New Damietta'):areaServed.name,containedInPlace:{'@type':'Country',name:t('مصر','Egypt')}}}:{}),
+    ...(coverage?{spatialCoverage:coverage}:{}),
+    ...(cityPage?{mainEntity:{'@id':canonical+'#service'}}:{}),
     ...(page==='video'?{mainEntity:{'@id':canonical+'#film'}}:{}),
     ...(breadcrumbs.length?{breadcrumb:{'@id':canonical+'#breadcrumb'}}:{})},
   ...(breadcrumbs.length?[{
@@ -42,6 +45,12 @@ const schema={'@context':'https://schema.org','@graph':[
     itemListElement:breadcrumbs.map(({label,href},i)=>({'@type':'ListItem',position:i+1,name:label,item:root+href}))
   }]:[]),
   ...serviceNodes,
+  ...(cityPage?[{
+    '@type':'Service','@id':canonical+'#service',url:canonical,
+    name:t('الترجمة المعتمدة والتوصيل لدمياط الجديدة','Certified translation and delivery to New Damietta'),
+    serviceType:t('ترجمة الشهادات ومستندات التصدير','Academic and export document translation'),
+    description,areaServed:city,provider:{'@id':id}
+  }]:[]),
   ...(!page||page==='video'?[{
     '@type':'VideoObject','@id':canonical+'#film',
     name:film.name[lang],

@@ -69,7 +69,11 @@ test('One Kafr Saad office serves Damietta with nationwide delivery across all p
     assert.equal(office.address.addressLocality,names[0]);
     assert.equal(office.address.addressRegion,names[1]);
     const area={'@type':'AdministrativeArea',name:lang==='ar'?'محافظة دمياط':'Damietta Governorate'};
-    for(const node of [office,...schemaNodes(html,'Service')])assert.deepEqual(node.areaServed,area);
+    assert.deepEqual(office.areaServed,area);
+    for(const node of schemaNodes(html,'Service')){
+      const city={'@type':'City',name:lang==='ar'?'دمياط الجديدة':'New Damietta',containedInPlace:area};
+      assert.deepEqual(node.areaServed,path.endsWith('/new-damietta/')?city:area);
+    }
     assert.deepEqual(office.contactPoint.hoursAvailable,office.openingHoursSpecification);
     assert.ok(visible(footer).includes(lang==='ar'?'نرد على واتساب في مواعيد العمل نفسها':'We reply on WhatsApp during office hours'));
     assert.doesNotMatch(html,/01016916270|24\/7|واتساب طوال اليوم/i);
@@ -387,7 +391,20 @@ for (const { lang, home, route, path } of pages) {
     }
     assert.equal(one(nodes('WebSite'), 'website').name, lang === 'ar' ? org.name : org.alternateName);
     const slugs = services.filter(s => !route || route === 'services/' + s + '/');
-    assert.equal(nodes('Service').length, slugs.length);
+    assert.equal(nodes('Service').length, slugs.length+(route==='new-damietta/'?1:0));
+    if(route==='new-damietta/'){
+      const cityService=one(nodes('Service'),'local translation service');
+      assert.equal(cityService.url,canonical);
+      assert.equal(cityService.provider['@id'],org['@id']);
+      assert.deepEqual(cityService.areaServed,page.spatialCoverage);
+      assert.equal(page.mainEntity['@id'],cityService['@id']);
+      assert.ok(!cityService.address && !cityService.geo);
+      const localChat=one(anchors.filter(a=>a['data-loc']==='city-delivery'),'delivery inquiry');
+      assert.match(new URL(localChat.href).searchParams.get('text'),lang==='ar'?/دمياط الجديدة/:/New Damietta/);
+      const routeLink=one(anchors.filter(a=>a['data-loc']==='city-office'),'Kafr Saad map');
+      assert.equal(routeLink.href,SITE.directions);
+      assert.equal(routeLink['data-track'],'directions');
+    }
     for (const slug of slugs) {
       const target = home + 'services/' + slug + '/';
       const service = one(nodes('Service').filter(n => n.url === site + target), slug);
@@ -526,7 +543,7 @@ test('All footers use the official office pin, the page locale and the matching 
     assert.equal(directions.searchParams.get('destination'),'31.3551628,31.6868686');
     assert.equal(directions.searchParams.get('destination_place_id'),'ChIJF5AcUqbh-RQRHRcBKiJFMi8');
     const directionsLinks=tags(load(path),'a').filter(a=>a['data-track']==='directions');
-    assert.equal(directionsLinks.length,path.endsWith('/damietta-delivery/')?2:1);
+    assert.equal(directionsLinks.length,(path.endsWith('/damietta-delivery/')||path.endsWith('/new-damietta/'))?2:1);
     assert.ok(directionsLinks.every(link=>link.href===SITE.directions));
   }
 });
@@ -643,6 +660,14 @@ test('Each watch page is linked from its homepage and office overview in the sam
 
 test('Only watch pages expose sitemap video entries matching the localized player and schema', () => {
   const xml = read('sitemap-0.xml');
+  for (const home of Object.values(languages)) {
+    for(const p of ['quote/','guide/','video/','new-damietta/','damietta-delivery/']){
+      const entry=one(xml.split('<url>').filter(s=>s.startsWith('<loc>'+site+home+p+'</loc>')),home+p);
+      assert.match(entry.split('</url>')[0],/<lastmod>\d{4}-\d{2}-\d{2}/);
+    }
+    const guide=load(home+'guide/');
+    assert.ok(guide.includes('href="#attestation"')&&guide.includes('id="attestation"'));
+  }
   assert.ok(xml.includes('xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"'));
   const found = [];
   for (const [,entry] of xml.matchAll(/<url\b[^>]*>(.*?)<\/url>/gs)) {

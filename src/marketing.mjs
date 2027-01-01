@@ -779,9 +779,9 @@ const legalisation = 'https://www.netherlandsworldwide.nl/legalisation/what-is-l
 
 export const guide = {
   ar: {
-    title: 'توثيق الخارجية في دمياط وترجمة المستندات في مصر | الخياط',
-    description: 'نجهّز ترجمة مستنداتك المعتمدة في دمياط ونساعدك في إجراءات تصديق الخارجية المصرية. تعرّف على ترتيب الترجمة والتصديق وتجهيز أوراق السفارات.',
-    heading: 'كيف تجهّز أوراقك للتصديق والترجمة في مصر؟',
+    title: 'توثيق الخارجية في دمياط وخطوات الترجمة | الخياط',
+    description: 'تبدأ بالترجمة أم بالتصديق؟ راجع خطوات تجهيز شهاداتك في دمياط، ودور مكتب الخياط في الترجمة، ورابط مكاتب التصديقات بوزارة الخارجية المصرية.',
+    heading: 'توثيق الخارجية في دمياط، متى تترجم أوراقك؟',
     intro: 'في الخياط نراجع مستنداتك ونرتّب معك خطوات الترجمة والتصديق، من شهادة الميلاد لملف السفر إلى كشف الدرجات للتقديم الجامعي.',
     steps: [
       {
@@ -800,7 +800,7 @@ export const guide = {
       {
         title: 'كيف يساعدك الخياط في تصديقات الخارجية بدمياط؟',
         text: 'أرسل لنا نوع المستند وبلد الاستخدام وموعد التقديم. نجهّز الترجمة المعتمدة في مكتبنا بكفر سعد ونساعدك في إجراءات التصديق الرسمي الذي تصدره وزارة الخارجية المصرية.',
-        link: { url: offices, label: 'بيانات التصديقات على موقع وزارة الخارجية المصرية' },
+        id: 'attestation', link: { url: offices, label: 'بيانات التصديقات على موقع وزارة الخارجية المصرية' },
       },
       {
         title: 'ما المطلوب لترجمة أوراق تأشيرة زيارة بريطانيا؟',
@@ -852,7 +852,7 @@ export const guide = {
       {
         title: 'How Elkhiat helps with attestation in Damietta',
         text: 'Send us the document type, destination country and submission date. Our Kafr Saad team prepares your certified translation and helps with the attestation process. The Egyptian Ministry of Foreign Affairs issues the official attestation.',
-        link: { url: offices, label: 'Egyptian Ministry of Foreign Affairs attestation information (Arabic)' },
+        id: 'attestation', link: { url: offices, label: 'Egyptian Ministry of Foreign Affairs attestation information (Arabic)' },
       },
       {
         title: 'What should a translation for a UK visit visa include?',
@@ -973,7 +973,7 @@ export const info={
     {q:'How do I request a translation into several languages?',a:'Enter the first target language on the form. Add the source language, other target languages and number of copies in the notes. We confirm the price for each translation and the delivery date.'}]}
  },
  quote:{
-  ar:{title:'أسعار الترجمة بدمياط وطلب عرض سعر للترجمة المعتمدة | الخياط',heading:'أسعار الترجمة بدمياط',description:'اعرف نطاق سعر الترجمة المعتمدة بدمياط للمستند الواحد. اسأل الخياط على واتساب أو أرسل مستنداتك لمعرفة التكلفة وموعد التجهيز ورسوم التوصيل.',intro:'اسأل على واتساب من غير مرفقات أو أرسل مستنداتك. نحدّد السعر النهائي بعد مراجعة اللغة وعدد الصفحات وطبيعة المحتوى والتصديقات.'},
+  ar:{title:'أسعار الترجمة بدمياط للمستند الواحد | الخياط',heading:'أسعار الترجمة بدمياط',description:'اعرف سعر الترجمة المعتمدة في دمياط بمثال لشهادة تخرج وكشف درجات. اسأل على واتساب من غير مرفقات عن التكلفة وموعد التجهيز ورسوم التوصيل.',intro:'اسأل على واتساب من غير مرفقات أو أرسل مستنداتك. نحدّد السعر النهائي بعد مراجعة اللغة وعدد الصفحات وطبيعة المحتوى والتصديقات.'},
   en:{title:'Translation Prices in Damietta | Get a Quote from Elkhiat',heading:'Translation prices in Damietta',description:'Check certified translation prices per document in Damietta. Ask on WhatsApp or upload your documents for a quote, preparation time and delivery cost.',intro:'We price each document by language, page count, tables and required stamps. Ask on WhatsApp without attachments or send scans for a quote.'}
  },
  privacy:{
