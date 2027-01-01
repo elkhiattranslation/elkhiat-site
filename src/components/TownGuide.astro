@@ -1,0 +1,64 @@
+---
+import { ChevronDown, ArrowLeft, ArrowRight } from '@lucide/astro';
+import { SITE, copy, path } from '../config';
+import { towns } from '../towns.mjs';
+import WhatsApp from './WhatsApp.astro';
+const { lang } = Astro.props;
+const t = copy(lang);
+const Arrow = lang === 'ar' ? ArrowLeft : ArrowRight;
+function chat(city: string) {
+  const message = t(
+    'مرحبًا بمكتب الخياط، أريد عرض سعر للترجمة المعتمدة مع توضيح رسوم التوصيل إلى '+city+' بمحافظة دمياط وموعد الوصول. سأوضح نوع المستند واللغة وعدد الصفحات.',
+    'Hello Elkhiat, please quote for certified translation and list the delivery fee and arrival time for '+city+', Damietta Governorate. I will provide the document type, language and page count.'
+  );
+  return 'https://wa.me/'+SITE.chat.international.slice(1)+'?text='+encodeURIComponent(message);
+}
+---
+<section id="towns" aria-labelledby="towns-title">
+  <h2 id="towns-title">{t('اختر مدينتك في محافظة دمياط','Choose your town in Damietta Governorate')}</h2>
+  <p>{t('افتح اسم المدينة لتجهيز مستنداتك وطلب السعر. للقرى، اختر أقرب مدينة في مركزك واكتب اسم القرية في الملاحظات.','Open your town for preparation tips and a quote. For a village, choose the nearest town in your district and add the village in the notes.')}</p>
+  <div class="town-list">
+    {towns.map(town => {
+      const { name, link, tip } = town[lang];
+      return <details id={town.id} name="town" class="town">
+        <summary>{name}<ChevronDown size={20} aria-hidden="true"/></summary>
+        <div class="town-info">
+          <p>{tip}</p>
+          <a class="link" href={town.to.startsWith('#') ? town.to : path(lang,town.to)}>{link}<Arrow size={16} aria-hidden="true"/></a>
+          <div class="actions">
+            <a class="btn wa" href={chat(name)} target="_blank" rel="noopener noreferrer" data-town={town.id} data-track="whatsapp" data-loc="town">{t('اسأل عن التوصيل','Ask about delivery')}<WhatsApp/></a>
+            <a class="btn primary" data-town={town.id} data-track="quote_start" data-loc="town" href={path(lang,'quote')+'?area='+town.id+'#quote-form'}>{t('اطلب عرض سعر','Request a quote')}</a>
+          </div>
+        </div>
+      </details>
+    })}
+  </div>
+</section>
+<script>
+  const showTown = () => {
+    const item = document.getElementById(location.hash.slice(1));
+    if (item instanceof HTMLDetailsElement && item.matches('#towns .town')) {
+      item.open = true;
+      item.scrollIntoView({block:'start',behavior:'instant'});
+    }
+  };
+  showTown();
+  window.addEventListener('hashchange', showTown);
+</script>
+<style>
+  #towns,.town {scroll-margin-top:.75rem}
+  #towns {margin-block-end:2.2rem}
+  .town-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;align-items:start}
+  .town {border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
+  .town[open] {grid-column:1/-1;border-color:var(--teal);background:var(--mist)}
+  .town summary {display:flex;align-items:center;justify-content:space-between;font-size:1rem;font-weight:700;gap:.3rem;min-height:50px;cursor:pointer;padding:.6rem .85rem;color:var(--teal)}
+  .town summary::-webkit-details-marker {display:none}
+  .town summary svg {flex:none}
+  .town[open] summary svg {transform:rotate(180deg)}
+  .town-info {padding:0 1rem 1rem}
+  .town-info p {margin:0 0 .45rem}
+  .town-info .link {min-height:44px;text-decoration:underline;text-underline-offset:.25em}
+  .town-info .actions {margin-top:.65rem;gap:.65rem}
+  @media(max-width:540px){.town-info .btn{width:100%}.town summary{padding-inline:.6rem;font-size:.95rem}}
+  @media(max-width:350px){.town-list{grid-template-columns:1fr}}
+</style>

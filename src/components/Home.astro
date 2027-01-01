@@ -2,6 +2,7 @@
 import { BadgeCheck, Landmark, Scale, GraduationCap, Plane, LockKeyhole, Play, ArrowLeft, ArrowRight, ChevronDown } from '@lucide/astro';
 import { film, info, marketing, services } from '../marketing.mjs';
 import { copy, homeFAQs, path, whatsapp } from '../config';
+import { towns } from '../towns.mjs';
 import Layout from '../layouts/Layout.astro';
 import About from './About.astro';
 import Actions from './Actions.astro';
@@ -94,7 +95,13 @@ const milestones=[
   </div>
  </section>
  <Pricing {lang}/>
- <div class="wrap related"><a class="link" href={path(lang,'damietta-delivery')}>{t('الاستلام من كفر سعد والتوصيل لمحافظات مصر','Kafr Saad pickup and delivery across Egypt')}<Arrow size={18}/></a><a class="link" href={path(lang,'new-damietta')}>{t('ترجمة لطلاب وشركات دمياط الجديدة','Translation for students and businesses in New Damietta')}<Arrow size={18}/></a></div>
+ <div class="wrap related"><a class="link" href={path(lang,'damietta-delivery')}>{t('مكتب الترجمة في كفر سعد والتوصيل بمدن دمياط','Kafr Saad office and delivery across Damietta')}<Arrow size={18}/></a><a class="link" href={path(lang,'new-damietta')}>{t('ترجمة معتمدة في دمياط الجديدة','Certified translation in New Damietta')}<Arrow size={18}/></a></div>
+ <div class="wrap town-links">
+   <p>{t('للتوصيل داخل محافظة دمياط، اختر المدينة لمعرفة تكلفة الترجمة وموعد وصول النسخة المختومة.','Choose your delivery area in Damietta Governorate to ask about translation costs and arrival of your stamped copy.')}</p>
+   <div class="related">
+     {towns.map(town=><a class="link" href={path(lang,'damietta-delivery')+'#'+town.id}>{town[lang].name}</a>)}
+   </div>
+ </div>
  <Evidence {lang}/>
  <div id="about" role="region" aria-labelledby="about-title">
   <About {lang} data={info.about[lang]} embedded/>
@@ -124,3 +131,7 @@ const milestones=[
   </div>
  </section>
 </Layout>
+<style>
+ .town-links{margin-block:1rem}
+ .town-links .link{min-height:44px;text-decoration:underline;text-underline-offset:.25em}
+</style>

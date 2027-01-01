@@ -1,5 +1,6 @@
 // Run after astro build. All assertions use the files destined for the web server.
 import test from 'node:test';
+import { towns } from '../src/towns.mjs';
 import { info, marketing } from '../src/marketing.mjs';
 import { createHash } from 'node:crypto';
 import { SITE, assertUniqueReviews } from '../src/config.ts';
@@ -619,7 +620,7 @@ test('Local pickup uses the office door photo, one pin and three collection meth
     assert.equal(one(schemaNodes(page,'LocalBusiness'),'office').image,site+img.src);
     assert.equal(tags(page.match(/<tbody\b[^>]*>(.*?)<\/tbody>/s)[1],'tr').length,3);
     assert.ok(tags(load(home+'new-damietta/'),'a').some(a=>a.href===home+'damietta-delivery/#pickup'));
-    assert.ok(tags(load(home+'new-damietta/'),'a').some(a=>a.href===home+'quote/' && a['data-loc']==='new-damietta'));
+    assert.ok(tags(load(home+'new-damietta/'),'a').some(a=>a.href===home+'quote/?area=new-damietta#quote-form' && a['data-loc']==='new-damietta'));
   }
 });
 
@@ -761,4 +762,27 @@ test('Regional pages have reciprocal navigation, geographic context and one real
      assert.equal(schemaNodes(html,'LocalBusiness').length,1);
    }
  }
+});
+
+test('Every town has a unique, linked bilingual delivery guide, public chat and quote option',()=>{
+  assert.equal(towns.length,11);
+  assert.equal(new Set(towns.map(t=>t.id)).size,11);
+  for(const [lang,home] of Object.entries(languages)){
+    const guide=load(home+'damietta-delivery/');
+    const links=tags(guide,'a');
+    const quotes=tags(load(home+'quote/'),'option');
+    assert.equal(new Set(towns.map(t=>t[lang].tip)).size,11);
+    for(const town of towns){
+      assert.match(town.id,/^[a-z-]+$/);
+      assert.ok(tags(load(home),'a').some(a=>a.href===home+'damietta-delivery/#'+town.id));
+      assert.ok(tags(guide,'details').some(el=>el.id===town.id));
+      const actions=links.filter(a=>a['data-town']===town.id);
+      assert.equal(actions.length,2);
+      const chat=new URL(actions.find(a=>a['data-track']==='whatsapp').href);
+      assert.equal(chat.origin+chat.pathname,'https://wa.me/201010058050');
+      assert.ok(chat.searchParams.get('text').includes(town[lang].name));
+      assert.ok(actions.some(a=>a.href===home+'quote/?area='+town.id+'#quote-form'));
+      assert.ok(quotes.some(o=>o.value===town.id));
+    }
+  }
 });

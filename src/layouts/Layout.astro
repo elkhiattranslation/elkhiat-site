@@ -1,4 +1,5 @@
 ---
+import { towns } from '../towns.mjs';
 import {businessDescription,film} from '../marketing.mjs';
 import '../styles/site.css';
 import theme from '../../public/assets/style.css?raw';
@@ -15,6 +16,7 @@ const id=root+'/#office';
 const {dayOfWeek,opens,closes}=SITE.hours;
 const areaServed={'@type':'AdministrativeArea',name:t('محافظة دمياط','Damietta Governorate')};
 const cityPage=page==='new-damietta';
+const townIds=page==='damietta-delivery'?towns.map(town=>town.id):cityPage?['new-damietta']:[];
 const city={'@type':'City',name:t('دمياط الجديدة','New Damietta'),containedInPlace:areaServed};
 const coverage=cityPage?city:page==='damietta-delivery'?areaServed:null;
 const hours=[{'@type':'OpeningHoursSpecification',dayOfWeek,opens,closes}];
@@ -48,7 +50,7 @@ const schema={'@context':'https://schema.org','@graph':[
   ...(cityPage?[{
     '@type':'Service','@id':canonical+'#service',url:canonical,
     name:t('الترجمة المعتمدة والتوصيل لدمياط الجديدة','Certified translation and delivery to New Damietta'),
-    serviceType:t('ترجمة الشهادات ومستندات التصدير','Academic and export document translation'),
+    serviceType:t('ترجمة أوراق السفارات والشهادات ومستندات التصدير','Embassy, academic and export document translation'),
     description,areaServed:city,provider:{'@id':id}
   }]:[]),
   ...(!page||page==='video'?[{
@@ -192,7 +194,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
       html:has(.has-dock #analytics-choice:not([hidden])){scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     }
   </style>
-  <script is:inline define:vars={{GA,canonical,lang,root,pixel}}>
+  <script is:inline define:vars={{GA,canonical,lang,root,pixel,townIds}}>
     const choice=document.getElementById('analytics-choice');
     const settings=document.getElementById('analytics-options');
     const allow=document.getElementById('analytics-allow');
@@ -475,7 +477,13 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
     const googleLeads=new Set(), metaLeads=new Set();
     const events={call:'phone_click',whatsapp:'whatsapp_click',email:'email_click',quote_start:'quote_click',directions:'maps_directions_click',review:'review_link_click'};
     document.addEventListener('click',e=>{
-      const method=e.target.closest('a[data-track]')?.dataset.track;
+      const link=e.target.closest('a[data-track]');
+      const method=link?.dataset.track;
+      // Count only clicks on fixed public town links. Never read a form or URL to identify a town.
+      const town=link?.dataset.town;
+      if(townIds.includes(town) && (method==='whatsapp' || method==='quote_start')){
+        recordInteraction('town_'+town.replaceAll('-','_')+(method==='whatsapp'?'_wa':'_quote'));
+      }
       if(['call','whatsapp','email'].includes(method))recordMeta('Contact');
       if(method==='directions')recordMeta('FindLocation');
       if(Object.hasOwn(events,method))recordInteraction(events[method]);

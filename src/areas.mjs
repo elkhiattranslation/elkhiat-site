@@ -2,16 +2,11 @@
 export const areas = {
  'damietta-delivery': {
   ar: {
-   label:'الاستلام في دمياط', title:'استلام الترجمة المعتمدة وتوصيلها في محافظة دمياط | الخياط',
-   heading:'كيف تستلم ترجمتك في محافظة دمياط؟',
-   description:'اختر بين الاستلام من كفر سعد والتوصيل داخل دمياط ونسخة PDF. اعرف متى ترسل موقعك وكيف تحسب وقت التجهيز قبل موعد السفارة أو الجامعة.',
+   label:'الاستلام في دمياط', title:'ترجمة معتمدة وتوصيل بمدن دمياط | مكتب الخياط بكفر سعد',
+   heading:'استلام الترجمة المعتمدة وتوصيلها في مدن دمياط',
+   description:'اطلب ترجمة معتمدة من مكتب الخياط بكفر سعد مع التوصيل إلى فارسكور وكفر البطيخ والزرقا ورأس البر وباقي مدن دمياط. اعرف السعر وموعد الوصول أو اطلب PDF.',
    intro:'مقرنا الوحيد في كفر سعد، ونوصّل الترجمة إلى جميع محافظات مصر. أخبرنا بمدينتك والموعد المطلوب لنحدّد رسوم التوصيل ووقت الوصول. ويمكنك أيضًا طلب نسخة PDF جاهزة للطباعة.',
-   rows:[
-    ['لو جاي من كفر سعد أو ميت أبو غالب','للاستلام بنفسك، توجّه بعد تأكيد الجاهزية إلى شارع الجيش بكفر سعد، بجوار صيدلية الأمانة، أعلى مطعم ابن البلد. نعمل من السبت إلى الخميس من 9 صباحًا إلى 8 مساءً.','#contact','الخريطة ومواعيد المكتب'],
-    ['مدينة دمياط ورأس البر وعزبة البرج','إذا كان لديك موعد سفارة، اذكر موعد السفر إلى السفارة أيضًا. حدّد عدد النسخ الورقية المطلوبة، واترك وقتًا لوصولها قبل مغادرتك.','services/embassy','تجهيز أوراق السفر'],
-    ['فارسكور والروضة والزرقا والسرو','للتوصيل إلى قرية أو عزبة، اكتب اسم المركز مع القرية وأقرب علامة معروفة. يكفي ذلك للاستفسار المبدئي. اتفق معنا على نقطة التسليم قبل إرسال عنوانك التفصيلي.','quote','اطلب السعر وحدّد منطقتك'],
-    ['كفر البطيخ ودمياط الجديدة','للتوصيل إلى مصنع أو جامعة، حدّد البوابة وساعات الاستلام واسم مستلم الظرف. ويمكنك طلب نسخة PDF لإرفاقها بملف التقديم الإلكتروني.','new-damietta','ملفات الجامعة والمنطقة الصناعية']
-   ],
+   towns:true,
    faq:[{q:'هل يشمل سعر الترجمة رسوم التوصيل؟',a:'نوضّح رسوم التوصيل إلى منطقتك بشكل منفصل عن تكلفة الترجمة، ونؤكّد لك موعد الوصول قبل بدء العمل.'},{q:'كيف أطلب الترجمة من مكاني؟',a:'ابدأ بصورة واضحة للتسعير. يمكنك اختيار التوصيل أو استلام نسخة PDF من مكانك. لمطابقة الأصل أو إرفاقه، نسّق معنا موعدًا قبل الحضور.'}]
   },
   en: {
@@ -19,22 +14,18 @@ export const areas = {
    heading:'How to receive your translation in Damietta Governorate',
    description:'Plan pickup in Kafr Saad, ask about delivery to your town or village in Damietta, or request a printable PDF. Check timing before an appointment.',
    intro:'Our only office is in Kafr Saad. We deliver throughout Egypt. Tell us your town and deadline so we can confirm delivery costs and timing. You can also request a printable PDF.',
-   rows:[
-    ['Coming from Kafr Saad or Mit Abu Ghaleb','Wait for confirmation that your papers are ready. Find us on El Geish Street in Kafr Saad above Ibn El Balad Restaurant, next to Al Amana Pharmacy. We open Saturday to Thursday, 9 am to 8 pm.','#contact','Office map and hours'],
-    ['Damietta city, Ras El Bar and Ezbet El Borg','For an embassy appointment, tell us when you plan to leave town and how many paper copies you need. Allow time for delivery before your trip.','services/embassy','Prepare visa documents'],
-    ['Faraskour, El Rawda, El Zarqa and El Serw','For a village or hamlet, give the district, village and a nearby landmark first. Agree on a handover point before sharing your full address.','quote','Request a quote for your area'],
-    ['Kafr El Battikh and New Damietta','For a factory or campus, specify the gate, receiving hours and the person collecting the envelope. You can also request a PDF for an online application.','new-damietta','University and industrial zone documents']
-   ],
+   towns:true,
    faq:[{q:'Is delivery included in the translation price?',a:'We list the delivery fee for your area separately from the translation price and confirm arrival time before work starts.'},{q:'How can I order remotely?',a:'Start with a clear scan for a quote. Choose delivery or a PDF to receive your translation remotely. To have the original checked or attached, arrange a time with us before visiting.'}]
   }
  },
  'new-damietta': {
   ar: {
-   label:'دمياط الجديدة',title:'ترجمة معتمدة في دمياط الجديدة للطلاب والشركات | الخياط',
-   heading:'ترجمة معتمدة لطلاب وشركات دمياط الجديدة',
-   description:'ترجمة شهادات جامعة دمياط وفواتير تصدير الأثاث. اسأل عن السعر على واتساب، واطلب التوصيل إلى الجامعة أو المصنع في دمياط الجديدة أو استلم من كفر سعد.',
-   intro:'نترجم شهادات جامعة دمياط ومستندات تصدير الأثاث. نوصّل الترجمة إلى الجامعة أو المصنع في دمياط الجديدة. يمكنك أيضًا الاستلام من مقرنا الوحيد في كفر سعد أو طلب نسخة PDF جاهزة للطباعة.',
+   label:'دمياط الجديدة',title:'مكتب الخياط للترجمة المعتمدة | خدمة دمياط الجديدة والتوصيل',
+   heading:'ترجمة معتمدة في دمياط الجديدة للسفارات والطلاب والشركات',
+   description:'مكتب الخياط يترجم أوراق السفارات وشهادات جامعة دمياط ومستندات تصدير الأثاث. اطلب السعر على واتساب والتوصيل إلى دمياط الجديدة أو الاستلام من كفر سعد.',
+   intro:'يخدم مكتب الخياط عملاء دمياط الجديدة في ترجمة أوراق السفر وشهادات جامعة دمياط ومستندات تصدير الأثاث. نوصّل الترجمة إلى الجامعة أو المصنع في دمياط الجديدة. يمكنك أيضًا الاستلام من مقرنا الوحيد في كفر سعد أو طلب نسخة PDF جاهزة للطباعة.',
    rows:[
+    ['ترجمة أوراق السفارات في دمياط الجديدة','حدّد السفارة ولغة التقديم ووقت مغادرتك إليها. لو ملف الأسرة فيه شهادات ميلاد وعقد زواج، اكتب أسماء أفراد الأسرة كما في جوازات السفر وحدّد عدد النسخ المختومة لكل ملف. نراجع تطابق الأسماء بين المستندات قبل التسليم.','services/embassy','تجهيز ملف السفارة والتأشيرة'],
     ['لخريجي جامعة دمياط','لو موعد التقديم قريب، اكتب آخر وقت تقدر تستلم فيه. صوّر ظهر كشف الدرجات إذا كان يحمل مفتاح التقديرات. أرفق اسم البرنامج بالإنجليزية كما يظهر في طلب الالتحاق حتى نراجع اختلاف التسمية مع الشهادة.','services/academic','ترجمة الشهادة وكشف الدرجات'],
     ['للمصانع في المنطقة الصناعية','عند ترجمة فاتورة وقائمة تعبئة لشحنة أثاث، أرسل النسختين النهائيتين معًا. حدّد أكواد الموديلات التي يجب إبقاؤها كما هي، ووضّح هل الكمية بالقطعة أم بالطقم.','services/financial','ترجمة مستندات التصدير'],
     ['إذا كان العقد له ملاحق','طابق رقم عرض السعر وتاريخه مع النسخة المذكورة في العقد. علّم الملاحق المطلوبة واذكر أي تعديل موقّع حتى يشمل عرض الترجمة النسخة الصحيحة.','services/legal','ترجمة العقود والملاحق'],
@@ -44,10 +35,11 @@ export const areas = {
   },
   en: {
    label:'New Damietta',title:'Certified Translation in New Damietta | Elkhiat',
-   heading:'University and industrial documents for New Damietta clients',
+   heading:'Certified translation for New Damietta residents and businesses',
    description:'Prepare a Damietta University transcript or export papers from New Damietta’s industrial zone. Request a quote online and arrange pickup or delivery.',
-   intro:'We translate Damietta University certificates and furniture export documents. Choose delivery to your campus or factory in New Damietta, pickup from our only office in Kafr Saad, or a printable PDF.',
+   intro:'We translate visa documents, Damietta University certificates and furniture export documents. Choose delivery to your campus or factory in New Damietta, pickup from our only office in Kafr Saad, or a printable PDF.',
    rows:[
+    ['Embassy applications from New Damietta','Give the embassy, language and time you plan to leave. For a family file with birth and marriage certificates, provide passport spellings and specify the stamped copies for each application. We check names across documents before delivery.','services/embassy','Prepare your visa documents'],
     ['Damietta University graduates','Tell us the latest time you can receive your translation before the application deadline. Scan the back of your transcript if it carries the grading key. Include the English programme name from your application so we can check it against your degree.','services/academic','Degree and transcript translation'],
     ['Factories in the industrial zone','For a furniture shipment, send the final invoice and packing list together. Flag model codes that must stay unchanged and specify whether quantities refer to pieces or sets.','services/financial','Export document translation'],
     ['Contracts with annexes','Check the date and reference of the quotation cited in the contract. Mark the required annexes and any signed amendments so the estimate covers the right version.','services/legal','Contracts and annexes'],
