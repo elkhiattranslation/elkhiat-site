@@ -56,6 +56,15 @@ const breadcrumbs=[
     <ol class="guide-steps">{data.rows.map(([h,p,to,label])=><li>
       <h2>{h}</h2><p>{p}</p><a class="link" href={to.startsWith('#')?to:path(lang,to)}>{label}<Arrow size={18} aria-hidden="true"/></a>
     </li>)}</ol>
+    {page==='new-damietta'&&<section class="practical" id="packing-list">
+      <h2>{t('مثال من دمياط لتجهيز أوراق شحنة أثاث','A packing list example for a Damietta furniture shipment')}</h2>
+      <p>{t('في هذا المثال، تسجّل الفاتورة 6 كراسٍ من الموديل CH-04. تذكر قائمة التعبئة 3 صناديق، في كل صندوق كرسيان. راجع الكود في المستندين، واكتب وحدة العد بجوار كل رقم حتى يميّز المشتري بين عدد القطع وعدد الصناديق.','The invoice lists six CH-04 chairs. The packing list shows three cartons with two chairs in each. Match the model code on both documents and label each quantity so the buyer can distinguish cartons from pieces.')}</p>
+      <p>{t('في الكتالوج، اكتب الخامة بدقة، مثل خشب الزان (beech wood) أو قشرة طبيعية (natural veneer). حدّد ترتيب الأبعاد ووحدتها، مثل عرض 45 سم وعمق 50 سم وارتفاع 90 سم.','In the catalogue, distinguish beech wood (خشب الزان) from natural veneer (قشرة طبيعية). Label each measurement, for example width 45 cm, depth 50 cm and height 90 cm.')}</p>
+    </section>}
+    {page==='damietta-delivery'&&<section class="practical" id="delivery-time">
+      <h2>{t('عندك موعد في دمياط الجديدة؟','Working to a deadline in New Damietta?')}</h2>
+      <p>{t('لو الجامعة محتاجة النسخة الورقية صباح الخميس، اكتب «وصول النسخة إلى الجامعة قبل الخميس صباحًا» في خانة الموعد. نحدّد لك وقت انتهاء الترجمة وموعد وصول الظرف كلًّا على حدة. وللتقديم الإلكتروني نرسل ملف PDF جاهزًا للطباعة بعد التجهيز.','If the university needs a paper copy on Thursday morning, enter “Deliver to campus before Thursday morning” as your deadline. We confirm when the translation will be ready and when the envelope will arrive separately. For online applications we send a printable PDF once prepared.')}</p>
+    </section>}
     <p>{estimate[lang]}</p><Actions {lang} loc={page}/>
  </div>}
  {page==='about'&&<About {lang} {data}/>}
@@ -69,6 +78,18 @@ const breadcrumbs=[
      <p class="tip"><Lightbulb/>{data.tip}</p>
     </div>
   </section>
+  {service.slug==='academic'&&<section id="graduate-list" class="wrap reading practical">
+    <h2>{t('قائمة مراجعة شهادة التخرج وكشف الدرجات','Degree and transcript checklist')}</h2>
+    <p>{t('مثال لكتابة الاسم في المستندين عندما يظهر بهذا الترتيب في جواز السفر','Example for both documents when this is the name order in the passport')} <bdi dir="ltr">Mona Ahmed Ali</bdi></p>
+    <ul>{[
+      t('طابق ترتيب الأسماء وتهجئتها مع جواز السفر في كل مستند.','Match the spelling and order of names to the passport on each document.'),
+      t('راجع اسم الجامعة والكلية والتخصص وتاريخ التخرج.','Check the university, faculty, degree subject and graduation date.'),
+      t('رتّب صفحات كشف الدرجات وصوّر الوجه والظهر بوضوح بما فيهما الأختام.','Put transcript pages in order. Capture both sides clearly, including stamps.'),
+      t('حدّد لغة الترجمة وعدد النسخ الورقية وموعد وصولها أو اطلب ملف PDF.','Specify the target language, paper copies and arrival deadline, or request a PDF.')
+    ].map(item=><li>{item}</li>)}</ul>
+    <p>{t('الخياط للترجمة المعتمدة • كفر سعد، دمياط','Elkhiat Certified Translation • Kafr Saad, Damietta')} · <bdi>01010058050</bdi></p>
+    <button class="btn primary" type="button" id="print-graduate" hidden>{t('طباعة القائمة أو حفظها PDF','Print checklist or save as PDF')}</button>
+  </section>}
   {service.slug==='embassy'&&<section class="wrap reading">
    <h2>{t('ترجمة شهادة الميلاد للسفر مع الأسرة','Birth certificates for family travel')}</h2>
    <p>{t('صوّر الشهادة كاملة مع الأختام على الوجه والظهر. أرسل كتابة اسم الطفل والوالدين كما تظهر في جوازات السفر. لو عندك شهادتان لطفلين، نراجع كتابة اسم العائلة فيهما معًا ونوضح تكلفة كل شهادة وعدد النسخ المختومة وموعد الاستلام.','Send a full scan including stamps on the reverse. Include the passport spelling of each name. For siblings, we check the family name across both certificates and confirm the cost per certificate, stamped copies and pickup time.')}</p>
@@ -123,6 +144,12 @@ const breadcrumbs=[
  {isQuote&&<div class="section wrap form-grid">
   <QuoteForm {lang}/>
   <aside aria-labelledby="quote-business-title"><h2 id="quote-business-title">{labels.contact[lang]}</h2>
+    <details class="practical" id="quote-example">
+      <summary>{t('كيف نحسب سعر شهادة وكشف درجات؟','How do we quote a degree and a transcript?')}</summary>
+      <p>{t('شهادة من صفحة وكشف درجات من صفحتين يعنيان مستندين في 3 صفحات. نراجع اللغة والأختام ونوضح لك بنود العرض قبل البدء.','A one-page degree and a two-page transcript are two documents across three pages. We check the language and stamps before pricing the work.')}</p>
+      <ol><li>{t('تكلفة ترجمة الشهادة.','Degree translation.')}</li><li>{t('تكلفة ترجمة كشف الدرجات بصفحتيه.','Both pages of the transcript.')}</li><li>{t('رسوم التوصيل إلى مدينتك عند اختيار الشحن.','Delivery to your town if you choose shipping.')}</li></ol>
+      <p>{t('عند الاستلام من مكتب كفر سعد يكون الإجمالي مجموع البندين الأول والثاني.','For collection in Kafr Saad, the total is the sum of the first two items.')}</p>
+    </details>
     <p>{labels.business[lang]}</p>
     <h3>{t('عندك ملفات سفر متكررة؟','Do you handle recurring travel applications?')}</h3>
     <p>{t('اكتب مثلًا «دفعة الأحد تضم خمس شهادات ميلاد من العربية للإنجليزية، والثلاثاء ثلاث شهادات عمل». اذكر عدد الصفحات وموعد احتياج كل دفعة من غير أسماء المسافرين. نتفق معك على طريقة إرسال الأوراق والتكلفة قبل البدء.','For example, five birth certificates from Arabic to English by Sunday and three employment letters by Tuesday. Give the page count and deadline for each batch without traveller names. We agree on file transfer and cost before work starts.')}</p>
@@ -163,4 +190,28 @@ const breadcrumbs=[
  .review-list li+li{margin-block-start:.5rem}
  .form-grid aside h3{margin-block-start:1.3rem}
  .subhero .quote-reply{font-size:.96rem;margin:.6rem 0 0}
+</style>
+
+<script>
+ const printList = document.getElementById('print-graduate');
+ if (printList) {
+   printList.hidden = false;
+   printList.addEventListener('click', () => {
+     document.body.classList.add('printing-list');
+     window.print();
+     document.body.classList.remove('printing-list');
+   });
+ }
+</script>
+<style>
+ .practical{border:1px solid #d4d7ce;border-inline-start:4px solid #97722a;padding:1.2rem;border-radius:.75rem;margin-block:1.4rem;background:#fffefa;color:#10243a}
+ .practical summary{cursor:pointer;font-weight:700}
+ #graduate-list ul{list-style:none;padding:0}
+ #graduate-list li{margin-block:1rem}
+ #graduate-list li::before{content:'';display:inline-block;width:.85em;height:.85em;border:1.5px solid currentColor;margin-inline-end:.65em}
+ #print-graduate[hidden]{display:none}
+ @media print{
+  :global(body.printing-list > :not(main)),:global(body.printing-list main > :not(#graduate-list)),#print-graduate{display:none!important}
+  #graduate-list{width:100%;margin:0 auto;break-inside:avoid}
+ }
 </style>
