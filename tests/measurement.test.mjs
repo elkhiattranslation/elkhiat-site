@@ -9,7 +9,7 @@ const source=route=>readFileSync(new URL('../dist'+route+'index.html',import.met
 const yes=JSON.stringify({yes:true,until:Date.now()+60000});
 const gaKey='elkhiat.analytics.v1', adsKey='elkhiat.meta.v2';
 const pixelEnabled=source('/').includes('id="analytics-meta"');
-function visit(path='/quote/',{referrer='',storage=new Map(),preview=false}={}){
+function visit(path='/quote/',{referrer='',storage=new Map(),session=new Map(),preview=false}={}){
   const location=new URL(path,preview?'https://preview.pages.dev':root);
   const html=source(location.pathname);
   const script=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes(adsKey))[1];
@@ -22,7 +22,8 @@ function visit(path='/quote/',{referrer='',storage=new Map(),preview=false}={}){
     createElement:el,head:{append:tag=>loaded.push(tag.src)}});
   Object.defineProperty(document,'cookie',{set:value=>cookies.push(value)});
   const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
-  runInNewContext(script,{window,document,URL,URLSearchParams,location,localStorage});
+  const sessionStorage={getItem:k=>session.get(k)??null,setItem:(k,v)=>session.set(k,v),removeItem:k=>session.delete(k)};
+  runInNewContext(script,{window,document,URL,URLSearchParams,location,localStorage,sessionStorage});
   const click=name=>elem(name).dispatchEvent(new Event('click'));
   const lead=detail=>document.dispatchEvent(new CustomEvent('quote:success',{detail}));
   const events=()=>Array.from(window.fbq?.queue??[],item=>Array.from(item));
@@ -229,5 +230,45 @@ test('Only consented directions clicks record a single canonical URL, never a re
     v.click('options');v.click('decline');track('directions');
     assert.equal(hits().length,1);
     assert.equal(v.events().length,0);
+  }
+});
+
+const tag='?utm_source=google&utm_medium=organic&utm_campaign=gbp_jan27&utm_content=';
+const success={eventId:'9ce7c930-884f-498e-8589-fd73552c7501'};
+const names=v=>Array.from(v.window.dataLayer||[],e=>e[1]).filter(x=>typeof x==='string' && x.startsWith('gbp_'));
+test('Public Google links count only approved pages, after consent, without raw parameters',()=>{
+  for(const [code,page] of Object.entries({price:'/quote/',pickup:'/damietta-delivery/',degree:'/services/academic/',export:'/new-damietta/',maps:'/'})){
+    const session=new Map();
+    const url=page+(code==='maps'?'?utm_source=google_maps&utm_medium=organic':tag+code);
+    const v=visit(url+'&extra=not-for-analytics',{session});
+    assert.equal(session.size,0);
+    assert.deepEqual(names(v),[]);
+    v.click('allow');
+    assert.deepEqual(names(v),['gbp_'+code+'_view']);
+    assert(!JSON.stringify(v.window.dataLayer).includes('not-for-analytics'));
+    const config=v.window.dataLayer.find(e=>e[0]==='config')[2];
+    assert.equal(config.page_location,root+page);
+    if(code!=='maps'){
+      assert.equal(config.campaign_name,'gbp_jan27');
+      assert.equal(config.campaign_content,code);
+    }
+    const q=visit('/quote/',{session,storage:v.storage,referrer:root+page});
+    q.lead(success);q.lead(success);
+    assert.deepEqual(names(q),['gbp_'+code+'_lead']);
+    q.click('decline');
+    assert.equal(session.size,0);
+  }
+});
+test('Reject forged post codes, duplicates, unapproved pages and previews',()=>{
+  for(const path of ['/quote/'+tag+'degree','/quote/'+tag+'price&utm_content=price','/quote/'+tag+'private','/quote/'+tag+'price&utm_source=google','/quote/'+tag+'__proto__','/quote/'+tag+'maps']){
+    const v=visit(path);v.click('allow');v.lead(success);assert.deepEqual(names(v),[]);
+  }
+  const v=visit('/quote/'+tag+'price',{preview:true});v.click('allow');v.lead(success);assert.deepEqual(names(v),[]);
+});
+test('Fresh entries, other campaigns and expired visits cannot inherit a post',()=>{
+  for(const [referrer,suffix,code,until] of [['','','price',5000],['https://example.org/','','price',5000],[root+'/','?utm_source=other','price',5000],[root+'/','','price',-5],[root+'/','','private',5000]]){
+    const session=new Map([['elkhiat.post.v1',JSON.stringify({code,until:Date.now()+until})]]);
+    const v=visit('/quote/'+suffix,{referrer,session,storage:new Map([[gaKey,yes]])});
+    v.lead(success);assert.deepEqual(names(v),[]);assert.equal(session.size,0);
   }
 });

@@ -40,6 +40,7 @@ const breadcrumbs=[
      <div><Actions {lang} loc="quote"/></div>
      <p class="quote-reply"><strong>{t('ماذا يشمل رد المكتب؟','What will my quote cover?')}</strong>{' '}{t('نؤكد اللغة والمستندات والتكلفة ووقت التجهيز. لو اخترت التوصيل، نوضّح رسومه وموعد الوصول بشكل منفصل. احتفظ برقم الطلب للمتابعة.','We confirm the language, documents, cost and preparation time. Delivery fees and arrival time are separate. Keep your reference to follow up.')}</p>
     </>}
+    {page==='new-damietta'&&<p class="quote-reply">{t('نحسب السعر لكل مستند حسب اللغة وعدد الصفحات وطبيعة المحتوى. رسوم التوصيل منفصلة.','We quote each document by language, page count and content. Delivery is priced separately.')} <a class="link" href={lang==='ar'?'/quote/#price-range':'/en/quote/#pricing'} data-track="quote_start" data-loc="local-price">{t('أسعار الترجمة بدمياط للمستند الواحد','See document pricing in Damietta')}</a></p>}
     {page==='new-damietta'&&<div class="actions">
      <a class="btn primary" href={path(lang,'quote')} data-track="quote_start" data-loc="new-damietta">{t('اطلب السعر عن بُعد','Get an online quote')}</a>
      <a class="link" href={path(lang,'damietta-delivery')+'#pickup'}>{t('صورة المدخل وطريق المكتب','Office entrance and directions')}<Arrow size={18}/></a>
@@ -52,7 +53,9 @@ const breadcrumbs=[
   </div>
  </div>
  {data.rows&&<div class="section wrap reading">
-    {page==='damietta-delivery'&&<Pickup {lang}/>}
+    {page==='damietta-delivery'&&<><Pickup {lang}/>
+      <p><a class="link" href={path(lang,'video')}>{t('تعرّف على مكتب الخياط في فيديو من 90 ثانية','Meet Elkhiat in a 90-second video')}</a></p>
+    </>}
     <ol class="guide-steps">{data.rows.map(([h,p,to,label])=><li>
       <h2>{h}</h2><p>{p}</p><a class="link" href={to.startsWith('#')?to:path(lang,to)}>{label}<Arrow size={18} aria-hidden="true"/></a>
     </li>)}</ol>
@@ -66,6 +69,11 @@ const breadcrumbs=[
       <p>{t('لو الجامعة محتاجة النسخة الورقية صباح الخميس، اكتب «وصول النسخة إلى الجامعة قبل الخميس صباحًا» في خانة الموعد. نحدّد لك وقت انتهاء الترجمة وموعد وصول الظرف كلًّا على حدة. وللتقديم الإلكتروني نرسل ملف PDF جاهزًا للطباعة بعد التجهيز.','If the university needs a paper copy on Thursday morning, enter “Deliver to campus before Thursday morning” as your deadline. We confirm when the translation will be ready and when the envelope will arrive separately. For online applications we send a printable PDF once prepared.')}</p>
     </section>}
     <p>{estimate[lang]}</p><Actions {lang} loc={page}/>
+    {page==='damietta-delivery'&&<section class="practical" id="share-experience">
+      <h2>{t('استلمت ترجمتك؟','Received your translation?')}</h2>
+      <p>{t('نرحّب برأيك في الخدمة بعد الاستلام. التقييم اختياري وعلني. حافظ على خصوصيتك وتجنّب نشر بياناتك أو صور مستنداتك.','We welcome your honest feedback after delivery. Reviews are optional and public. Please leave out personal details and document photos.')}</p>
+      <a class="link" href="https://g.page/r/CR0XASoiRTIvEBE/review" target="_blank" rel="noopener noreferrer" data-track="review" data-loc="after-delivery">{t('شارك تجربتك على Google','Share your experience on Google')}</a>
+    </section>}
  </div>}
  {page==='about'&&<About {lang} {data}/>}
  {service&&<>
@@ -174,6 +182,7 @@ const breadcrumbs=[
   </div>
   <div class="video-cta">
    <Actions {lang} loc="video"/>
+   <a class="link" href={path(lang,'damietta-delivery')}>{t('صورة المكتب وخيارات استلام الترجمة','Office photo and translation delivery options')}</a>
    <a class="link" href={home}>{labels.backHome[lang]}<Arrow size={18} aria-hidden="true"/></a>
   </div>
   <p class="reading">{t('أرسل لنا نوع المستند واللغة وموعد التقديم لنحدّد معك التكلفة وموعد الاستلام. مدة التجهيز لا تشمل التوصيل.','Tell us the document type, language and submission date so we can confirm the cost and collection time. Delivery time is separate.')}</p>
