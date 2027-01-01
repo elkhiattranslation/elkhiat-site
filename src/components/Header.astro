@@ -12,7 +12,7 @@ const links=[
   ...(info.about?[[page?path(lang,'about'):'#about',info.about[lang].label,page==='about']]:[]),
   [home+'#services',t('خدماتنا','Services'),!!service],
   [path(lang,'languages'),t('اللغات','Languages'),page==='languages'],
-  [home+'#pricing',t('الأسعار','Pricing')],
+  [path(lang,'quote'),t('الأسعار','Pricing'),page==='quote'],
   [path(lang,'guide'),t('دليل التوثيق','Attestation guide'),page==='guide'],
   ['#contact',t('تواصل معنا','Contact')]
 ];

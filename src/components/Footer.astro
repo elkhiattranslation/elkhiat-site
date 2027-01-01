@@ -18,10 +18,12 @@ const map=officeMap(lang);
       <address><MapPin/>{SITE.city[lang]}{t('، ',', ')}{SITE.region[lang]}{t('، مصر',' Governorate, Egypt')}<br/>{SITE.street[lang]}{t(' — الرمز البريدي ', ', Postal Code ')}<bdi dir="ltr">{SITE.postalCode}</bdi></address>
       <p><Clock/>{labels.hours(lang, SITE.hours)}</p>
       </div><Photo name="contact"/></div>
-      <h3><Phone/>{t('اتصل بنا على أحد الأرقام الستة','Call any of our six numbers')}</h3>
+      <h3>{t('اتصل بالمكتب','Call the office')}</h3>
+      <a class="footwa" href={SITE.chat.tel} data-track="call" data-loc="footer" dir="ltr">{lang==='ar'?SITE.chat.phone:SITE.chat.international}</a>
+      <details class="other-lines"><summary>{t('أرقام إضافية','More phone numbers')}</summary>
       <ul class="phone-lines">
-        {SITE.lines.map(number=><li><a href={number.tel} data-track="call" data-loc="footer" dir="ltr">{lang==='ar'?number.phone:number.international}</a></li>)}
-      </ul>
+        {SITE.lines.filter(number=>number.tel!==SITE.chat.tel).map(number=><li><a href={number.tel} data-track="call" data-loc="footer" dir="ltr">{lang==='ar'?number.phone:number.international}</a></li>)}
+      </ul></details>
       <a href={wa} class="footwa" data-track="whatsapp" data-loc="footer" target="_blank" rel="noopener"><WhatsApp/><span>{labels.whatsapp[lang]}</span><bdi dir="ltr">{lang==='ar'?SITE.chat.phone:SITE.chat.international}</bdi></a>
       <p><Mail/>{labels.business[lang]}<br/><Fragment set:html="<!--email_off-->"/><a href={'mailto:'+SITE.email} dir="ltr" data-track="email" data-loc="footer">{SITE.email}</a><Fragment set:html="<!--/email_off-->"/></p>
     </div>
@@ -71,6 +73,7 @@ const map=officeMap(lang);
  .reveal-map svg{color:#735310}
  .reveal-map:focus-visible{outline:3px solid #F3DC99;outline-offset:4px}
  #contact h3{color:#fff;font-size:1rem;margin-block:1rem .4rem}
+ .other-lines summary{cursor:pointer;padding:.7rem 0;font-weight:700}
  .phone-lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:31rem;gap:.4rem;list-style:none;padding:0;margin:0 0 .65rem}
  .phone-lines a,.footwa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;font-size:1rem;font-weight:750;font-variant-numeric:tabular-nums}
  .phone-lines a{background:#ffffff0c;border:1px solid #ffffff42;letter-spacing:.025em;text-decoration:none}
