@@ -63,6 +63,7 @@ test('server sends at most one Lead; API failure does not affect receipt',async(
     assert.doesNotMatch(JSON.stringify(attempted),/DEMO NAME|01012345678|demo@example.org|demo-secret|DEMO NOTES/);
     assert.equal((await submit(store,fresh(),{env:envOn,jobs})).status,201);
     assert.equal((await submit(store,fresh(),optionsWithMedical(options))).status,201);
+    assert.equal((await submit(store,fresh(),{...options,fields:{...options.fields,service:"financial"}})).status,201);
     assert.equal(attempted.length,1);
   }finally{globalThis.fetch=orig;}
 });

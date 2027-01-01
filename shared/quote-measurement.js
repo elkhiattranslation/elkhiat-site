@@ -3,7 +3,7 @@ const DATASET = '1879355569769661';
 export const uuid = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
 const limits = {
   utm_source: /^(facebook|instagram)$/, utm_medium: /^paid_social$/,
-  utm_campaign: /^eg_translation$/, utm_content: /^passport_names$/,
+  utm_campaign: /^eg_translation$/, utm_content: /^(passport_names|documents|price|delivery)$/,
   fbclid: /^[A-Za-z0-9_-]{12,600}$/
 };
 

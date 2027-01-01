@@ -80,7 +80,7 @@ const ar = lang === 'ar';
       <div class="privacy">
         <LockKeyhole size={19} aria-hidden="true" />
         <p>
-          {ar ? 'نستخدم مستنداتك وبياناتك لتقدير التكلفة وموعد التسليم والتواصل معك. يمكنك إخفاء البيانات غير الضرورية قبل الرفع.' : 'We use your files and contact details to estimate the price and delivery time and reply to you. You can redact unnecessary details before uploading.'}
+          {ar ? 'للتسعير والرد عليك فقط. يمكنك إخفاء التفاصيل غير الضرورية.' : 'For your quote and our reply only. You can hide unnecessary details.'}
           {' '}<a href={ar ? '/privacy/' : '/en/privacy/'} target="_blank" rel="noopener">
             {ar ? 'سياسة الخصوصية' : 'Privacy policy'}
           </a>
@@ -88,7 +88,7 @@ const ar = lang === 'ar';
       </div>
       <label class="agree">
         <input type="checkbox" name="consent" aria-labelledby="quote-label-consent" value="yes" required />
-        <span id="quote-label-consent">{ar ? 'أوافق على استخدام المستندات وبياناتي لطلب التسعير.' : 'I agree to the use of my documents and details for this quote.'}</span>
+        <span id="quote-label-consent">{ar ? 'أوافق على استخدام بياناتي ومستنداتي للتسعير.' : 'I agree to the use of my documents and details for this quote.'}</span>
       </label>
       <button class="btn primary" type="submit">
         <Send size={18} aria-hidden="true" />
@@ -161,6 +161,9 @@ const ar = lang === 'ar';
     }
     function report(code: string) {
       clearError();
+      if (!['medical','financial'].includes(service.value)) {
+        document.dispatchEvent(new Event('quote:problem'));
+      }
       error.textContent = Object.hasOwn(messages, code) ? messages[code as keyof typeof messages] : messages.unavailable;
       const name = code.startsWith('file_') ? 'document' : code;
       const control = form.elements.namedItem(name);
@@ -335,7 +338,7 @@ const ar = lang === 'ar';
           const measurement = { metaAllowed: false, googleAllowed: false };
           document.dispatchEvent(new CustomEvent('quote:measurement', { detail: measurement }));
           allowGoogle = (!retry || allowGoogle) && measurement.googleAllowed && value('service') !== 'medical';
-          allowMeta = (!retry || allowMeta) && measurement.metaAllowed && value('service') !== 'medical';
+          allowMeta = (!retry || allowMeta) && measurement.metaAllowed && !['medical','financial'].includes(value('service'));
           if (typeof crypto.randomUUID === 'function') {
             attempt ||= Date.now() + '.' + crypto.randomUUID();
             data.set('attempt', attempt);

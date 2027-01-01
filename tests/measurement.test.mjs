@@ -272,3 +272,47 @@ test('Fresh entries, other campaigns and expired visits cannot inherit a post',(
     v.lead(success);assert.deepEqual(names(v),[]);assert.equal(session.size,0);
   }
 });
+
+function trackedClick(v,method){
+  const ev=new Event('click');
+  v.document.closest=()=>({dataset:{track:method}});
+  v.document.dispatchEvent(ev);
+}
+test('Public Egypt channels preserve attribution through internal navigation and never send raw URL values',()=>{
+  for(const [code,medium] of Object.entries({google:'cpc',bing:'cpc',instagram:'paid_social',facebook:'paid_social',apple_maps:'organic',bing_places:'organic'})){
+    const session=new Map();
+    const url='/?utm_source='+code+'&utm_medium='+medium+(medium==='organic'?'':'&utm_campaign=eg_translation&utm_content=documents');
+    const v=visit(url+'&unknown=never-send',{session});
+    assert.equal(session.size,0);
+    v.click('allow');
+    const q=visit('/quote/',{session,storage:v.storage,referrer:root+'/'});
+    trackedClick(q,'whatsapp');q.lead(success);q.lead(success);
+    const all=[...v.window.dataLayer,...q.window.dataLayer];
+    assert.deepEqual(all.map(a=>a[1]).filter(x=>String(x).startsWith('src_')),['view','contact','lead'].map(k=>'src_'+code+'_'+k));
+    assert(!JSON.stringify(all).includes('never-send'));
+    assert.equal(all.filter(x=>x[1]==='generate_lead').length,1);
+    q.click('decline');trackedClick(q,'call');assert.equal(session.size,0);
+  }
+});
+test('Meta contact and direction intent are independent of analytics and never include link text',{skip:!pixelEnabled},()=>{
+  for(const path of ['/','/new-damietta/','/en/damietta-delivery/','/quote/?utm_source=facebook&utm_medium=paid_social&utm_campaign=eg_translation&utm_content=documents']){
+    const v=visit(path);trackedClick(v,'whatsapp');assert.equal(v.events().length,0);
+    v.elem('meta').checked=true;v.click('save');
+    trackedClick(v,'call');trackedClick(v,'whatsapp');trackedClick(v,'directions');trackedClick(v,'review');
+    const measured=()=>v.events().filter(x=>x[0]==='trackSingle');
+    assert.deepEqual(measured().map(x=>x[2]),['PageView','Contact','Contact','FindLocation']);
+    assert.ok(measured().every(e=>e.length===3));assert.equal(v.window.dataLayer,undefined);
+    v.click('decline');trackedClick(v,'email');assert.equal(measured().length,4);
+  }
+});
+test('Google-only consent counts generic issues and never enables Meta',()=>{
+  const v=visit('/quote/');v.elem('google').checked=true;v.click('save');
+  trackedClick(v,'email');v.document.dispatchEvent(new Event('quote:problem'));
+  assert.deepEqual(Array.from(v.window.dataLayer).filter(e=>e[0]==='event').map(e=>e[1]),['email_click','quote_problem']);
+  assert.deepEqual(v.events(),[]);
+});
+test('Untrusted ad values and private referrers cannot enable the advertising SDK',()=>{
+  for(const path of ['/quote/?utm_content=email_address','/quote/?utm_content=price&utm_content=delivery','/services/medical/','/services/financial/','/quote/?service=financial']){
+    const v=visit(path);v.click('allow');trackedClick(v,'whatsapp');assert.deepEqual(v.events(),[]);
+  }
+});
