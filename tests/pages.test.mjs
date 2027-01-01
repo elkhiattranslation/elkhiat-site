@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 const dist = new URL('../dist/', import.meta.url);
 const read = path => readFileSync(new URL(path.replace(/^\//, ''), dist), 'utf8');
 const site = 'https://elkhiattranslation.com';
-const officeLines = ['01200014211', '01211101499', '01203999044', '01010058050', '01093367089', '01101167089'];
+const officeLines = ['01010058050', '01200014211', '01211101499', '01203999044', '01093367089', '01101167089'];
 const internationalLines = officeLines.map(n => '+20' + n.slice(1));
 const phone = '+201010058050';
 const chat = '+201010058050';
@@ -304,7 +304,7 @@ for (const { lang, home, route, path } of pages) {
     assert.deepEqual(phoneLinks.map(a=>a.text),lang==='ar'?officeLines:internationalLines);
     assert.ok(phoneLinks.every(a=>a.dir==='ltr' && a['data-track']==='call' && a['data-loc']==='footer'));
     const waFooter = one(numbers.filter(a=>a['data-track']==='whatsapp'),'footer WhatsApp');
-    assert.ok(waFooter.text.includes(lang==='ar'?officeLines[3]:chat));
+    assert.ok(waFooter.text.includes(lang==='ar'?officeLines[0]:chat));
     assert.deepEqual(calls.map(a=>a.href),internationalLines.map(n=>'tel:'+n));
     assert.ok(calls.every(a=>a['data-loc']==='footer'));
     assert.ok(chats.some(a=>a['data-loc']==='header'));
@@ -368,7 +368,7 @@ for (const { lang, home, route, path } of pages) {
       const pricingSection=one([...html.matchAll(/<section\b[^>]*id="pricing"[^>]*>(.*?)<\/section>/gs)],'pricing section')[1];
       const pricingText=visible(pricingSection);
       if (lang === 'ar') {
-        assert.equal(pricingText.split('من 150 إلى 350 جنيهًا مصريًا للمستند الواحد').length - 1, 1);
+        assert.ok(pricingText.includes('اعرف السعر الاسترشادي بالجنيه'));
         assert.ok(pricingText.includes('يُحدّد السعر النهائي بعد مراجعة المستند وفقًا للغة المطلوبة وعدد الصفحات وطبيعة المحتوى ومتطلبات التصديق.'));
         assert.doesNotMatch(pricingText, /للصفحة/);
       } else {
@@ -440,7 +440,8 @@ for (const { lang, home, route, path } of pages) {
       assert.equal(form.method.toLowerCase(), 'post');
       assert.equal(form.enctype, 'multipart/form-data');
       const inputs = tags(html, 'input');
-      for (const name of ['name', 'phone', 'target', 'document', 'consent']) {
+      assert.ok(!('required' in one(inputs.filter(i => i.name === 'name'), 'optional name')));
+      for (const name of ['phone', 'target', 'document', 'consent']) {
         assert.ok('required' in one(inputs.filter(i => i.name === name), name));
       }
       const tel = one(inputs.filter(i => i.name === 'phone'), 'phone');
@@ -579,7 +580,8 @@ test('Price guidance and quote preferences work with a single published price ra
   for (const [lang,home] of Object.entries(languages)) {
     const quote=load(home+'quote/');
     assert.match(titleOf(quote),lang==='ar'?/^أسعار الترجمة بدمياط/:/^Translation Prices in Damietta/);
-    assert.ok(quote.indexOf('href="/#pricing"')<quote.indexOf('<form '));
+    assert.ok(quote.includes(lang==='ar'?'id="price-range"':'href="/quote/#price-range"'));
+    if(lang==='ar') assert.ok(quote.indexOf('id="price-range"')<quote.indexOf('id="quote-form"'));
     assert.match(quote,/href="#quote-form"/);
     assert.match(quote,/id="quote-form"/);
     assert.match(quote,/data-deadline/);
@@ -700,7 +702,7 @@ test('robots and sitemap index expose all and only the bilingual page URLs', () 
   assert.deepEqual(found.sort(), pages.map(p => site + p.path).sort());
 });
 
-test('Only the Arabic homepage shows one indicative price, with office email and postal code across all 28 pages', () => {
+test('Only the Arabic quote page shows one indicative price, with office email and postal code across all 28 pages', () => {
   for (const { lang, path } of pages) {
     const html = load(path);
     const scripts = Array.from(html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs))
@@ -708,7 +710,7 @@ test('Only the Arabic homepage shows one indicative price, with office email and
     const graph = scripts.flatMap(s => s['@graph'] ?? [s]);
     const office = one(graph.filter(n => n['@type'] === 'LocalBusiness'), path + ' LocalBusiness');
     assert.equal('priceRange' in office,false);
-    assert.equal((html.match(/150.{1,14}350/g)||[]).length,Number(path==='/'));
+    assert.equal((html.match(/150.{1,14}350/g)||[]).length,Number(path==='/quote/'));
     assert.equal(office.address.postalCode, '34621');
     assert.equal(office.email, email);
     assert.equal(office.contactPoint.email, email);
@@ -717,7 +719,7 @@ test('Only the Arabic homepage shows one indicative price, with office email and
     assert.ok(visible(footer).includes('34621'), path + ' footer postal code');
     if (path === '/' || path === '/en/') {
       const pricing = visible(one([...html.matchAll(/<section\b[^>]*id="pricing"[^>]*>(.*?)<\/section>/gs)], path + ' pricing')[1]);
-      assert.ok(pricing.includes(lang === 'ar' ? 'من 150 إلى 350 جنيهًا مصريًا للمستند الواحد' : 'indicative price in Egyptian pounds'));
+      assert.ok(pricing.includes(lang === 'ar' ? 'اعرف السعر الاسترشادي بالجنيه' : 'indicative price in Egyptian pounds'));
     }
   }
 });

@@ -148,6 +148,7 @@ async function handleQuote({ request, env, waitUntil }, meter) {
     if (!fields.has(key) || key in data || typeof value !== 'string') return fail('fields');
     data[key] = value.trim().replace(/\r\n?/g, '\n');
   }
+  data.name ||= '—';
   if (data.website) return fail('forbidden', 403);
   if (data.consent !== 'yes') return fail('consent');
   // A form left open before deployment used "contact" for both kinds of input.
@@ -156,7 +157,7 @@ async function handleQuote({ request, env, waitUntil }, meter) {
   if (!data.phone) return fail('contact' in data ? 'contact' : 'phone');
   if (data.email && !isValidEmail(data.email)) return fail('email');
   if (!['ar', 'en'].includes(data.lang) || !services.has(data.service)
-    || !data.name || data.name.length > 100 || !data.target || data.target.length > 80
+    || data.name.length > 100 || !data.target || data.target.length > 80
     || data.notes?.length > 1000 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(data.name + data.target)
     || /[\u0000\u202a-\u202e\u2066-\u2069]/u.test(data.name + data.target + (data.notes || ''))) {
     return fail('fields');

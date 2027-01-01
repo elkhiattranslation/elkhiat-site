@@ -129,7 +129,7 @@ test('rejects bad input and missing consent without storing files', async () => 
   for (const [changes, expected] of [
     [{ website: 'spam' }, 'forbidden'], [{ consent: undefined }, 'consent'],
     [{ consent: 'no' }, 'consent'], [{ phone: 'abc' }, 'phone'],
-    [{ name: '  ' }, 'fields'], [{ target: 'A\nB' }, 'fields'], [{ lang: 'fr' }, 'fields'],
+    [{ name: 'x'.repeat(101) }, 'fields'], [{ target: 'A\nB' }, 'fields'], [{ lang: 'fr' }, 'fields'],
     [{ service: 'unknown' }, 'fields'], [{ notes: 'x'.repeat(1001) }, 'fields'],
     [{ document: undefined }, 'file_required'], [{ document: new File([], 'abc.pdf') }, 'file_required'],
     [{ unknown: 'x' }, 'fields'], [{ target: sample }, 'fields']
@@ -228,4 +228,9 @@ test('A later invalid file takes priority over an aggregate error before JPEG co
   assert.equal(await validateFiles(over),'file_total');
   assert.equal(await validateFiles([...over,new File(['x'],'bad.txt')]),'file_type');
   assert.equal(await validateFiles([...over,new File([pdf,'x'],'too-large.pdf')]),'file_size');
+});
+
+test('A name is optional but phone and consent are required',async()=>{
+  for(const name of ['',undefined]) assert.equal((await submit(form({name}))).status,201);
+  assert.equal((await submit(form({name:'',consent:''}))).status,400);
 });

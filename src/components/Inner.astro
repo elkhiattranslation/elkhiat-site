@@ -27,7 +27,7 @@ const breadcrumbs=[
 ];
 ---
 <Layout {lang} {page} {service} {faq} {title} {description} {breadcrumbs}>
- <div class="subhero">
+ <div class="subhero" id={isQuote?"pricing":undefined}>
   <div class:list={["wrap",{"inner-composition":service || page==="guide" || page==="languages"}]}><div>
     <nav aria-label={labels.breadcrumb[lang]} class="crumb">
      {breadcrumbs.map(({label,href},i)=>i===breadcrumbs.length-1
@@ -36,7 +36,7 @@ const breadcrumbs=[
     </nav>
     <h1>{heading}</h1>{page!=='about'&&<p>{intro}</p>}
     {isQuote&&<>
-     <a class="link" href="/#pricing" hreflang="ar-EG">{t('اعرف نطاق السعر بالجنيه وأمثلة المستندات','View the price range in EGP and examples (Arabic)')}<Arrow size={18}/></a>
+     {lang==='ar'?<p id="price-range">{marketing.Pricing.rangeValue.ar}</p>:<a class="link" href="/quote/#price-range" hreflang="ar-EG">View the price range in EGP (Arabic)<Arrow size={18}/></a>}
      <div><Actions {lang} loc="quote"/></div>
      <p class="quote-reply"><strong>{t('ماذا يشمل رد المكتب؟','What will my quote cover?')}</strong>{' '}{t('نؤكد اللغة والمستندات والتكلفة ووقت التجهيز. لو اخترت التوصيل، نوضّح رسومه وموعد الوصول بشكل منفصل. احتفظ برقم الطلب للمتابعة.','We confirm the language, documents, cost and preparation time. Delivery fees and arrival time are separate. Keep your reference to follow up.')}</p>
     </>}
@@ -69,6 +69,11 @@ const breadcrumbs=[
      <p class="tip"><Lightbulb/>{data.tip}</p>
     </div>
   </section>
+  {service.slug==='embassy'&&<section class="wrap reading">
+   <h2>{t('ترجمة شهادة الميلاد للسفر مع الأسرة','Birth certificates for family travel')}</h2>
+   <p>{t('صوّر الشهادة كاملة مع الأختام على الوجه والظهر. أرسل كتابة اسم الطفل والوالدين كما تظهر في جوازات السفر. لو عندك شهادتان لطفلين، نراجع كتابة اسم العائلة فيهما معًا ونوضح تكلفة كل شهادة وعدد النسخ المختومة وموعد الاستلام.','Send a full scan including stamps on the reverse. Include the passport spelling of each name. For siblings, we check the family name across both certificates and confirm the cost per certificate, stamped copies and pickup time.')}</p>
+   <a class="link" href={path(lang,'quote')+'?service=embassy#quote-form'} data-track="quote_start" data-loc="service">{t('اطلب سعر ترجمة شهادة الميلاد','Get a birth certificate quote')}</a>
+  </section>}
   <div class="section tint"><div class="wrap related">
    <h2>{labels.plan[lang]}</h2>
    <div><p>{estimate[lang]}</p><p>{delivery[lang]}</p></div>
@@ -76,7 +81,7 @@ const breadcrumbs=[
    <a class="link" href={path(lang,'guide')}>{labels.guideLink[lang]}<Arrow size={18}/></a>
    <a class="link" href={path(lang,'languages')}>{labels.languagesLink[lang]}<Arrow size={18}/></a>
    {['academic','financial'].includes(service.slug)&&<a class="link" href={path(lang,'new-damietta')}>{t('الطلاب والشركات في دمياط الجديدة','New Damietta students and businesses')}<Arrow size={18}/></a>}
-   <a class="link" href={home+'#pricing'}>{labels.pricing[lang]}<Arrow size={18}/></a>
+   <a class="link" href={path(lang,'quote')+'?service='+service.slug+'#pricing'} data-track="quote_start" data-loc="service">{t('اعرف تكلفة الترجمة','Check translation prices')}<Arrow size={18}/></a>
   </div></div>
  </>}
  {page==='languages'&&<section class="section wrap">

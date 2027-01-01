@@ -68,6 +68,7 @@ const pixel=/^[0-9]{10,20}$/.test(configuredPixel) ? configuredPixel : '';
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   {!page&&<link rel="preload" as="image" media="(max-width: 480px)" href="/images/hero-visual-720.webp" fetchpriority="high"/>}
+  {!page&&<link rel="preload" as="image" media="(width > 480px)" imagesrcset="/images/hero-visual-720.webp 720w, /images/hero-visual-1536.webp 1536w" imagesizes="(max-width: 760px) 100vw, 63vw" fetchpriority="high"/>}
   {service&&<link rel="preload" as="image" media="(max-width: 480px)" href="/images/services-540.webp" fetchpriority="high"/>}
   {page==='video'&&<link rel="preload" as="image" href="/assets/video-poster.webp" fetchpriority="high"/>}
   {lang === 'ar' && (
