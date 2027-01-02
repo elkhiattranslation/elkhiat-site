@@ -3,8 +3,8 @@ import sitemap from '@astrojs/sitemap';
 import { film } from './src/marketing.mjs';
 // Record substantive content edits only. Do not refresh dates for unrelated builds.
 const modified = new Map([
-  ['guide/', '2027-01-01'], ['quote/', '2027-01-01'],
-  ['new-damietta/', '2027-01-01'], ['damietta-delivery/', '2027-01-01'],
+  ['guide/', '2027-01-02'], ['quote/', '2027-01-01'],
+  ['new-damietta/', '2027-01-02'], ['damietta-delivery/', '2027-01-02'],
   ['video/', '2027-01-01']
 ]);
 export default ({

@@ -11,6 +11,7 @@ import Faq from './Faq.astro';
 import QuoteForm from './QuoteForm.astro';
 import WhatsApp from './WhatsApp.astro';
 import TownGuide from './TownGuide.astro';
+import { towns } from '../towns.mjs';
 import Pickup from './Pickup.astro';
 import Layout from '../layouts/Layout.astro';
 const {lang,page,service}=Astro.props;
@@ -46,7 +47,10 @@ const breadcrumbs=[
       <a class="link" href="#pickup">{t('عنوان المكتب والخريطة','Office and map')}</a>
       <a class="link" href={lang==='ar'?'/quote/#price-range':'/en/quote/#pricing'} data-track="quote_start" data-loc="delivery-price">{t('أسعار الترجمة بدمياط','Translation prices in Damietta')}</a>
     </nav>}
-    {page==='guide'&&<a href="#attestation" class="link guide-jump">{t('خطوات التصديق ورابط وزارة الخارجية','Attestation steps and ministry directory')}<Arrow size={18} aria-hidden="true"/></a>}
+    {page==='guide'&&<nav class="office-route" aria-label={t('مقر التصديقات وخطوات الترجمة','Attestation office and translation steps')}>
+      <a class="link" href="https://www.mfa.gov.eg/ar/Ministers/Details/0/4264" target="_blank" rel="noopener noreferrer">{t('بيان الخارجية عن مقر مكتب دمياط','Ministry notice about the Damietta office (Arabic)')}<ExternalLink size={16} aria-hidden="true"/></a>
+      <a href="#attestation" class="link guide-jump">{t('خطوات التصديق ورابط وزارة الخارجية','Attestation steps and ministry directory')}<Arrow size={18} aria-hidden="true"/></a>
+    </nav>}
     {isQuote&&<>
      {lang==='ar'?<p id="price-range">{marketing.Pricing.rangeValue.ar}</p>:<a class="link" href="/quote/#price-range" hreflang="ar-EG">View the price range in EGP (Arabic)<Arrow size={18}/></a>}
      <div><Actions {lang} loc="quote"/></div>
@@ -72,8 +76,10 @@ const breadcrumbs=[
     {page==='damietta-delivery'&&<><TownGuide {lang}/><Pickup {lang}/>
       <p><a class="link" href={path(lang,'video')}>{t('تعرّف على مكتب الخياط في فيديو من 90 ثانية','Meet Elkhiat in a 90-second video')}</a></p>
     </>}
-    {data.rows&&<ol class="guide-steps">{data.rows.map(([h,p,to,label])=><li>
-      <h2>{h}</h2><p>{p}</p><a class="link" href={to.startsWith('#')?to:path(lang,to)}>{label}<Arrow size={18} aria-hidden="true"/></a>
+    {data.rows&&<ol class="guide-steps">{data.rows.map(([h,p,to,label])=><li id={page==='new-damietta'&&to.startsWith('services/')?'new-'+to.split('/')[1]:undefined}>
+      <h2>{h}</h2><p>{p}</p><div class="office-route"><a class="link" href={to.startsWith('#')?to:path(lang,to)}>{label}<Arrow size={18} aria-hidden="true"/></a>
+        {page==='new-damietta'&&to.startsWith('services/')&&<a class="link" data-track="quote_start" data-town="new-damietta" data-loc="city-service" href={path(lang,'quote')+'?area=new-damietta&service='+to.split('/')[1]+'#quote-form'}>{t('اطلب السعر مع التوصيل','Quote with delivery')}<Arrow size={18} aria-hidden="true"/></a>}
+      </div>
     </li>)}</ol>}
     {page==='new-damietta'&&<section class="practical" id="packing-list">
       <h2>{t('مثال من دمياط لتجهيز أوراق شحنة أثاث','A packing list example for a Damietta furniture shipment')}</h2>
@@ -123,9 +129,10 @@ const breadcrumbs=[
    <h2>{labels.plan[lang]}</h2>
    <div><p>{estimate[lang]}</p><p>{delivery[lang]}</p></div>
    <a class="link" href={path(lang,'damietta-delivery')}>{t('اختيار طريقة الاستلام','Choose a delivery method')}<Arrow size={18}/></a>
+   {towns.filter(town=>town.to==='services/'+service.slug).map(town=><a class="link" href={path(lang,'damietta-delivery')+'#'+town.id}>{t('تجهيز الطلب والتوصيل إلى '+town.ar.name,'Prepare an order for '+town.en.name)}<Arrow size={18}/></a>)}
    <a class="link" href={path(lang,'guide')}>{labels.guideLink[lang]}<Arrow size={18}/></a>
    <a class="link" href={path(lang,'languages')}>{labels.languagesLink[lang]}<Arrow size={18}/></a>
-   {['academic','financial'].includes(service.slug)&&<a class="link" href={path(lang,'new-damietta')}>{t('الطلاب والشركات في دمياط الجديدة','New Damietta students and businesses')}<Arrow size={18}/></a>}
+   {['academic','financial','embassy','legal'].includes(service.slug)&&<a class="link" href={path(lang,'new-damietta')+'#new-'+service.slug}>{t('تجهيز المستندات والتوصيل إلى دمياط الجديدة','Document preparation and delivery to New Damietta')}<Arrow size={18}/></a>}
    <a class="link" href={path(lang,'quote')+'?service='+service.slug+'#pricing'} data-track="quote_start" data-loc="service">{t('اعرف تكلفة الترجمة','Check translation prices')}<Arrow size={18}/></a>
   </div></div>
  </>}
@@ -146,6 +153,12 @@ const breadcrumbs=[
    <Actions {lang} loc="languages"/>
  </section>}
  {page==='guide'&&<div class="section wrap reading">
+    <section class="practical" id="stamp-order">
+      <h2>{t('أبدأ بالتصديق أم بالترجمة؟','Which comes first, attestation or translation?')}</h2>
+      <p><strong>{t('ترجمة الختم على الأصل','Translating the stamp on the original')}</strong>{' '}{t('لو المطلوب ترجمة شهادة التخرج مع ختم الخارجية، صدّق أصل الشهادة أولًا ثم صوّر الوجه والظهر حتى نترجم بيانات الختم وتاريخه.','When the translation must include the Ministry stamp on a degree, have the original attested first. Send both sides so we can translate the stamp and its date.')}</p>
+      <p><strong>{t('تصديق النسخة المترجمة','Attesting the translation')}</strong>{' '}{t('لو المطلوب تصديق الترجمة نفسها، نجهّز النسخة المترجمة أولًا. أرسل نص المتطلبات مع طلبك لنرتّب الخطوات قبل مشوارك إلى دمياط.','When the translation itself needs attestation, we prepare the translation first. Send the written instructions so we can plan the steps before your trip to Damietta.')}</p>
+      <a class="link" href={path(lang,'damietta-delivery')+'#towns'}>{t('طريقة استلام الترجمة في مدينتك','Delivery options in your town')}<Arrow size={16}/></a>
+    </section>
     <section class="review-list">
      <h2>{t('كيف تطلب عرض سعر من الخياط؟','How to request a quote from Elkhiat')}</h2>
      <ul>
@@ -231,7 +244,7 @@ const breadcrumbs=[
  .office-route .link,.guide-jump{min-height:44px;text-decoration:underline;text-underline-offset:.25em}
  .office-route .link{font-size:.94rem}
  .office-route svg{flex-shrink:0}
- #attestation{scroll-margin-block-start:7rem}
+ #attestation,.guide-steps li[id]{scroll-margin-block-start:7rem}
  @media(max-width:360px){.city-actions .btn{min-width:100%}}
  .review-list{padding:1.25rem;background:var(--mist);border-inline-start:3px solid var(--teal);border-radius:8px;margin-block-end:2rem}
  .review-list ul{padding-inline-start:1.25rem;margin:.75rem 0}

@@ -51,7 +51,7 @@ export const SITE = {
   name: { ar: 'الخياط للترجمة المعتمدة', en: 'Elkhiat Certified Translation' },
   url: 'https://elkhiattranslation.com',
   ...primary, lines, chat,
-  email: 'elkhiattranslation@gmail.com',
+  email: 'info@elkhiattranslation.com',
   street: { ar:'شارع الجيش، بجوار صيدلية الأمانة، أعلى مطعم ابن البلد', en:'El Geish Street, next to Al Amana Pharmacy, above Ibn El Balad Restaurant' },
   city: { ar:'مدينة كفر سعد', en:'Kafr Saad' },
   region: { ar:'دمياط', en:'Damietta' },

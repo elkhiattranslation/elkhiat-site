@@ -779,10 +779,10 @@ const legalisation = 'https://www.netherlandsworldwide.nl/legalisation/what-is-l
 
 export const guide = {
   ar: {
-    title: 'توثيق الخارجية في دمياط وخطوات الترجمة | الخياط',
-    description: 'تبدأ بالترجمة أم بالتصديق؟ راجع خطوات تجهيز شهاداتك في دمياط، ودور مكتب الخياط في الترجمة، ورابط مكاتب التصديقات بوزارة الخارجية المصرية.',
+    title: 'مكتب توثيق الخارجية بدمياط ومتى تترجم أوراقك | الخياط',
+    description: 'مكتب تصديقات الخارجية بدمياط في مبنى الغرفة التجارية. اعرف متى تصدّق الأصل ومتى تطلب ترجمة الختم، وراجع بيان الوزارة قبل الذهاب.',
     heading: 'توثيق الخارجية في دمياط، متى تترجم أوراقك؟',
-    intro: 'في الخياط نراجع مستنداتك ونرتّب معك خطوات الترجمة والتصديق، من شهادة الميلاد لملف السفر إلى كشف الدرجات للتقديم الجامعي.',
+    intro: 'يقع مكتب تصديقات وزارة الخارجية بدمياط في مبنى الغرفة التجارية. في مكتب الخياط بكفر سعد نراجع معك الأختام ونجهّز الترجمة المعتمدة لملف السفر أو الدراسة.',
     steps: [
       {
         title: 'جهّز بيانات طلب الترجمة',
@@ -831,10 +831,10 @@ export const guide = {
     ],
   },
   en: {
-    title: 'Document Attestation and Translation in Egypt | Elkhiat',
-    description: 'Elkhiat helps you prepare certified translations in Damietta and plan Egyptian Ministry of Foreign Affairs attestation for your documents.',
+    title: 'Damietta Attestation Office and Translation | Elkhiat',
+    description: 'Find the Damietta attestation office at the Chamber of Commerce and see when to translate a certificate or a Ministry of Foreign Affairs stamp.',
     heading: 'How to prepare Egyptian documents for use abroad',
-    intro: 'At Elkhiat, we review your documents and plan translation and attestation with you, from a birth certificate for a visa to a transcript for university admission.',
+    intro: 'The Ministry of Foreign Affairs attestation office is in the Damietta Chamber of Commerce building. At our Kafr Saad office, Elkhiat checks the stamps and prepares certified translations for travel and study.',
     steps: [
       {
         title: 'Prepare your translation request',
