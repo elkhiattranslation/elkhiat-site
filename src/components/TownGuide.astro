@@ -21,7 +21,7 @@ function chat(city: string) {
     {towns.map(town => {
       const { name, link, tip } = town[lang];
       return <details id={town.id} name="town" class="town">
-        <summary>{name}<ChevronDown size={20} aria-hidden="true"/></summary>
+        <summary><span>{name}<small>{link}</small></span><ChevronDown size={20} aria-hidden="true"/></summary>
         <div class="town-info">
           <p>{tip}</p>
           <a class="link" href={town.to.startsWith('#') ? town.to : path(lang,town.to)}>{link}<Arrow size={16} aria-hidden="true"/></a>
@@ -33,6 +33,23 @@ function chat(city: string) {
       </details>
     })}
   </div>
+  <section class="examples">
+    <h3>{t('ترجمة أوراق السفر في فارسكور والروضة','Travel documents for Faraskour and El Rawda')}</h3>
+    <p>{t('لو بتجهّز ملف تأشيرة لأسرة من مركز فارسكور، اكتب بجوار كل شهادة اسم صاحبها وعدد النسخ. مثلًا، شهادتا ميلاد وعقد زواج لملف واحد تعني ثلاثة مستندات. لو هتقدّم عقد الزواج في ملفين، حدّد عدد النسخ المختومة منه. للتوصيل إلى الروضة، اختر الروضة بدل مدينة فارسكور.','For a family visa, list the traveller and copy count for each document. Two birth certificates and a marriage certificate make three documents. If the marriage certificate goes into two applications, state how many stamped copies you need. For delivery to El Rawda, select that town instead of Faraskour city.')}</p>
+    <div>{['faraskour','el-rawda'].map(id=><a class="link" data-track="quote_start" data-loc="town-example" data-town={id} href={path(lang,'quote')+'?area='+id+'&service=embassy#quote-form'}>{t('اطلب ترجمة أوراق السفر إلى ','Visa translation delivered to ')}{towns.find(o=>o.id===id)![lang].name}<Arrow size={16} aria-hidden="true"/></a>)}</div>
+    <h3>{t('ترجمة الشهادات في الزرقا والسرو بمحافظة دمياط','Certificates for El Zarqa and El Serw in Damietta')}</h3>
+    <p>{t('للتقديم في جامعة خارج مصر، اجمع شهادة التخرج وكشف الدرجات ومفتاح التقديرات. اكتب اسم التخصص كما يظهر في طلب الالتحاق. لو مطلوب رفع الملف يوم الأحد وتسليم الورق يوم الثلاثاء، اذكر الموعدين حتى نرتّب إرسال ملف PDF والتوصيل إلى الزرقا أو السرو.','For a university application abroad, include your degree, transcript and grading key. Use the programme name from the application. If your upload is due on Sunday and the paper copy on Tuesday, give us both dates so we can plan the PDF and delivery to El Zarqa or El Serw.')}</p>
+    <div>{['el-zarqa','el-serw'].map(id=><a class="link" data-track="quote_start" data-loc="town-example" data-town={id} href={path(lang,'quote')+'?area='+id+'&service=academic#quote-form'}>{t('اطلب ترجمة الشهادات إلى ','Certificate translation delivered to ')}{towns.find(o=>o.id===id)![lang].name}<Arrow size={16} aria-hidden="true"/></a>)}</div>
+  </section>
+  <section class="village">
+    <h3>{t('التوصيل إلى قرى مراكز دمياط','Delivery to villages in Damietta Governorate')}</h3>
+    <p>{t('اختر المركز ثم اكتب اسم القرية في الملاحظات. مثلًا، لو العنوان في قرية تابعة لمركز فارسكور، اختر فارسكور واكتب اسم القرية وآخر موعد للاستلام. نؤكّد لك تكلفة الترجمة ورسوم التوصيل وموعد الوصول قبل البدء.','Choose the district centre and add your village in the notes. For a village in Faraskour district, select Faraskour and give the village name and your deadline. We confirm translation cost, delivery fee and arrival time before starting.')}</p>
+    <nav aria-label={t('اختر مركز التوصيل','Select a delivery district')}>
+      {towns.filter(town=>['damietta','kafr-saad','kafr-el-battikh','faraskour','el-zarqa'].includes(town.id)).map(town=>
+        <a class="link" href={'#'+town.id}>{lang==='ar'?'مركز '+(town.id==='damietta'?'دمياط':town.ar.name):(town.id==='damietta'?'Damietta':town.en.name)+' district'}</a>
+      )}
+    </nav>
+  </section>
 </section>
 <script>
   const showTown = () => {
@@ -54,11 +71,16 @@ function chat(city: string) {
   .town summary {display:flex;align-items:center;justify-content:space-between;font-size:1rem;font-weight:700;gap:.3rem;min-height:50px;cursor:pointer;padding:.6rem .85rem;color:var(--teal)}
   .town summary::-webkit-details-marker {display:none}
   .town summary svg {flex:none}
+  .town summary small{display:block;color:var(--ink,#10243a);font-size:.84rem;font-weight:500;line-height:1.55}
+  .village{margin-block:1.7rem}
+  .examples h3{margin-block:1.6rem .5rem}
+  .village nav,.examples div{display:flex;flex-wrap:wrap;column-gap:1.1rem}
+  .village a,.examples a{min-height:44px;text-decoration:underline;text-underline-offset:.22em}
   .town[open] summary svg {transform:rotate(180deg)}
   .town-info {padding:0 1rem 1rem}
   .town-info p {margin:0 0 .45rem}
   .town-info .link {min-height:44px;text-decoration:underline;text-underline-offset:.25em}
   .town-info .actions {margin-top:.65rem;gap:.65rem}
   @media(max-width:540px){.town-info .btn{width:100%}.town summary{padding-inline:.6rem;font-size:.95rem}}
-  @media(max-width:350px){.town-list{grid-template-columns:1fr}}
+  @media(max-width:420px){.town-list{grid-template-columns:1fr}}
 </style>

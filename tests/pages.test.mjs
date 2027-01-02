@@ -14,7 +14,7 @@ const officeLines = ['01010058050', '01200014211', '01211101499', '01203999044',
 const internationalLines = officeLines.map(n => '+20' + n.slice(1));
 const phone = '+201010058050';
 const chat = '+201010058050';
-const email = 'elkhiattranslation@gmail.com';
+const email = 'info@elkhiattranslation.com';
 const services = ['embassy', 'legal', 'academic', 'medical', 'financial'];
 const routes = ['', 'about/', 'new-damietta/', 'damietta-delivery/', 'guide/', 'languages/', 'privacy/', 'quote/', 'video/', ...services.map(s => 'services/' + s + '/')];
 const languages = { ar: '/', en: '/en/' };
@@ -776,13 +776,48 @@ test('Every town has a unique, linked bilingual delivery guide, public chat and 
       assert.match(town.id,/^[a-z-]+$/);
       assert.ok(tags(load(home),'a').some(a=>a.href===home+'damietta-delivery/#'+town.id));
       assert.ok(tags(guide,'details').some(el=>el.id===town.id));
-      const actions=links.filter(a=>a['data-town']===town.id);
+        const actions=links.filter(a=>a['data-town']===town.id && a['data-loc']==='town');
       assert.equal(actions.length,2);
       const chat=new URL(actions.find(a=>a['data-track']==='whatsapp').href);
       assert.equal(chat.origin+chat.pathname,'https://wa.me/201010058050');
       assert.ok(chat.searchParams.get('text').includes(town[lang].name));
       assert.ok(actions.some(a=>a.href===home+'quote/?area='+town.id+'#quote-form'));
       assert.ok(quotes.some(o=>o.value===town.id));
+    }
+  }
+});
+
+test('Delivery districts link to genuine towns and relevant services link back to the right section',()=>{
+  for(const home of Object.values(languages)){
+    const delivery=load(home+'damietta-delivery/');
+    const examples=tags(delivery,'a').filter(a=>a['data-loc']==='town-example');
+    assert.equal(examples.length,4);
+    for (const [area,service] of Object.entries({faraskour:'embassy','el-rawda':'embassy','el-zarqa':'academic','el-serw':'academic'})){
+      assert.ok(examples.some(a=>a['data-town']===area && a['data-track']==='quote_start' && a.href===home+'quote/?area='+area+'&service='+service+'#quote-form'));
+    }
+    const nav=one([...delivery.matchAll(/<section\b[^>]*class="village"[^>]*>(.*?)<\/section>/gs)],'district navigation')[1];
+    assert.deepEqual(tags(nav,'a').map(a=>a.href),['#damietta','#kafr-saad','#kafr-el-battikh','#faraskour','#el-zarqa']);
+    for (const town of towns.filter(t=>t.to.startsWith('services/'))) {
+      assert.ok(tags(load(home+town.to+'/'),'a').some(a=>a.href===home+'damietta-delivery/#'+town.id));
+    }
+    const guide=load(home+'guide/');
+    assert.match(guide,home==='/'?/مبنى الغرفة التجارية/:/Chamber of Commerce/);
+    assert.ok(tags(guide,'a').some(a=>a.href==='https://www.mfa.gov.eg/ar/Ministers/Details/0/4264'));
+  }
+});
+
+test('New Damietta service links prefill a valid service and town in Arabic and English',()=>{
+  for(const home of Object.values(languages)){
+    const city=load(home+'new-damietta/');
+    const actions=tags(city,'a').filter(a=>a['data-loc']==='city-service');
+    assert.equal(actions.length,4);
+    for(const slug of ['academic','financial','legal','embassy']){
+      const step='new-'+slug;
+      assert.ok(tags(city,'li').some(s=>s.id===step));
+      assert.ok(tags(load(home+'services/'+slug+'/'),'a').some(a=>a.href===home+'new-damietta/#'+step));
+      const a=one(actions.filter(a=>a.href===home+'quote/?area=new-damietta&service='+slug+'#quote-form'),slug);
+      assert.equal(a['data-track'],'quote_start');
+      assert.equal(a['data-town'],'new-damietta');
     }
   }
 });
